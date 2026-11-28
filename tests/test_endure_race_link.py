@@ -74,3 +74,15 @@ def test_listed_races_still_get_a_link_from_normalized_page_data():
     for slug in offer.ENDURE_PLAN_RACES:
         rd = normalize_race_data({"race": _race(slug)})
         assert offer.endure_plan_url(rd, TODAY), slug
+
+
+def test_unbound_100_primary_link_carries_the_confirmed_race():
+    race = _race("unbound-100")
+    query = parse_qs(urlparse(offer.endure_plan_url(race, TODAY)).query)
+    assert query["race"] == ["unbound-100"]
+    assert query["race_date"] == ["2027-06-05"]
+    assert query["distance_mi"] == ["103"]
+    assert query["elevation_ft"] == ["4373"]
+    html = generate_page(normalize_race_data({"race": race}), [])
+    assert "race=unbound-100" in html
+    assert offer.ENDURE_RACE_CTA in html

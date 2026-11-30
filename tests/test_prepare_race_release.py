@@ -300,7 +300,8 @@ def test_real_generator_active_and_suppressed_custom_ctas():
     import sys
     sys.path.insert(0,str(release.ROOT/"wordpress"))
     import generate_neo_brutalist as generator
-    normal=generator.load_race_data(release.ROOT/"race-data/barry-roubaix.json")
+    from endure_offer import endure_plan_url
+    normal=generator.load_race_data(release.ROOT/"race-data/gravel-worlds.json")
     assert normal.get("race_plan_eligible",True) and not normal.get("taking_a_break")
     offer=release.Markup(); offer.feed(generator.build_custom_plan_offer(normal))
     expected=[a["href"] for a in offer.anchors if a.get("data-cta")=="approved_custom_plan"]
@@ -311,6 +312,11 @@ def test_real_generator_active_and_suppressed_custom_ctas():
         if field=="course_status":rd["vitals"][field]=value
         else:rd[field]=value
         release.verify_page_contract(generator.generate_page(rd),rd["slug"],[])
+    # Endure-primary races carry the approved Endure plan CTA instead.
+    primary=generator.load_race_data(release.ROOT/"race-data/barry-roubaix.json")
+    endure_href=endure_plan_url(primary,campaign="race_profile")
+    assert endure_href
+    release.verify_page_contract(generator.generate_page(primary),primary["slug"],[],expected_endure_href=endure_href)
 
 
 def test_real_generator_shared_asset_layout(tmp_path):
@@ -430,14 +436,14 @@ def test_real_single_scope_generators_emit_page_assets_and_companion(tmp_path):
     package=tmp_path/"package"
     for script,folder in [("wordpress/generate_neo_brutalist.py","pages"),("wordpress/generate_prep_kit.py","prep-kit")]:
         release.disk_guard()
-        result=subprocess.run([sys.executable,str(release.ROOT/script),"barry-roubaix","--output-dir",str(package/folder)],cwd=release.ROOT,env={**os.environ,"PYTHONDONTWRITEBYTECODE":"1"},capture_output=True,text=True,check=True,timeout=30)
-        assert (package/folder/"barry-roubaix.html").is_file(),result.stdout
+        result=subprocess.run([sys.executable,str(release.ROOT/script),"gravel-worlds","--output-dir",str(package/folder)],cwd=release.ROOT,env={**os.environ,"PYTHONDONTWRITEBYTECODE":"1"},capture_output=True,text=True,check=True,timeout=30)
+        assert (package/folder/"gravel-worlds.html").is_file(),result.stdout
         assert len(list((package/folder).glob("*.html")))==1
     release.verify_assets(package)
-    parsed=release.Markup();parsed.feed((package/"pages/barry-roubaix.html").read_text())
+    parsed=release.Markup();parsed.feed((package/"pages/gravel-worlds.html").read_text())
     expected=[a["href"] for a in parsed.anchors if a.get("data-cta")=="approved_custom_plan"]
     assert expected
-    release.verify_page_contract((package/"pages/barry-roubaix.html").read_text(),"barry-roubaix",expected)
+    release.verify_page_contract((package/"pages/gravel-worlds.html").read_text(),"gravel-worlds",expected)
 
 
 def test_existing_publisher_reads_the_exported_ssh_variable_names(tmp_path,monkeypatch):

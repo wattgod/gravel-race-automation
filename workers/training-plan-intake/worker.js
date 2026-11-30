@@ -16,8 +16,11 @@ export default {
     if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
 
     const origin = request.headers.get('Origin');
-    const allowedOrigins = (env.ALLOWED_ORIGINS || 'https://wattgod.github.io').split(',').map(o => o.trim());
-    if (!allowedOrigins.some(allowed => origin?.startsWith(allowed))) {
+    const allowedOrigins = (env.ALLOWED_ORIGINS || 'https://wattgod.github.io')
+      .split(',')
+      .map(o => o.trim())
+      .filter(Boolean);
+    if (!origin || !allowedOrigins.includes(origin)) {
       return new Response('Forbidden', { status: 403 });
     }
 
@@ -278,17 +281,26 @@ async function sendNotificationEmail(env, req) {
   }
 }
 
+function esc(str) {
+  if (str == null) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 function formatEmailBody(req) {
-  const longDays = req.schedule.long_ride_days.join(', ') || 'None';
-  const intervalDays = req.schedule.interval_days.join(', ') || 'None';
-  const offDays = req.schedule.off_days.length > 0 ? req.schedule.off_days.join(', ') : 'None required';
+  const longDays = req.schedule.long_ride_days.map(esc).join(', ') || 'None';
+  const intervalDays = req.schedule.interval_days.map(esc).join(', ') || 'None';
+  const offDays = req.schedule.off_days.length > 0 ? req.schedule.off_days.map(esc).join(', ') : 'None required';
   
   const blindspotHtml = req.blindspots.length > 0 
-    ? `<h2>⚠️ Blindspots Detected</h2><div class="blindspots">${req.blindspots.map(b => `<div class="blindspot"><strong>${b.label}</strong> — ${b.desc}</div>`).join('')}</div>`
+    ? `<h2>⚠️ Blindspots Detected</h2><div class="blindspots">${req.blindspots.map(b => `<div class="blindspot"><strong>${esc(b.label)}</strong> — ${esc(b.desc)}</div>`).join('')}</div>`
     : '';
   
   const powerHtml = req.fitness.watts_per_kg 
-    ? `<div class="power-box"><span class="power-value">${req.fitness.watts_per_kg} W/kg</span><span class="power-cat">${req.fitness.estimated_category}</span></div>`
+    ? `<div class="power-box"><span class="power-value">${esc(req.fitness.watts_per_kg)} W/kg</span><span class="power-cat">${esc(req.fitness.estimated_category)}</span></div>`
     : '';
 
   return `
@@ -323,43 +335,43 @@ function formatEmailBody(req) {
 <body>
   <div class="card">
     <h1>🏁 Training Plan Request</h1>
-    <p style="margin: 0 0 12px 0; font-size: 12px;"><strong>ID:</strong> ${req.request_id}</p>
+    <p style="margin: 0 0 12px 0; font-size: 12px;"><strong>ID:</strong> ${esc(req.request_id)}</p>
     
     <h2>Athlete</h2>
     <div class="grid">
       <div>
-        <div class="row"><span class="label">Name:</span><span class="value">${req.athlete.name}</span></div>
-        <div class="row"><span class="label">Email:</span><span class="value">${req.athlete.email}</span></div>
-        <div class="row"><span class="label">Sex / Age:</span><span class="value">${req.athlete.sex} / ${req.athlete.age}</span></div>
+        <div class="row"><span class="label">Name:</span><span class="value">${esc(req.athlete.name)}</span></div>
+        <div class="row"><span class="label">Email:</span><span class="value">${esc(req.athlete.email)}</span></div>
+        <div class="row"><span class="label">Sex / Age:</span><span class="value">${esc(req.athlete.sex)} / ${esc(req.athlete.age)}</span></div>
       </div>
       <div>
-        <div class="row"><span class="label">Height:</span><span class="value">${req.athlete.height_ft}'${req.athlete.height_in}" (${req.athlete.height_cm}cm)</span></div>
-        <div class="row"><span class="label">Weight:</span><span class="value">${req.athlete.weight_lbs}lbs (${req.athlete.weight_kg}kg)</span></div>
-        <div class="row"><span class="label">Experience:</span><span class="value">${req.athlete.years_cycling}</span></div>
+        <div class="row"><span class="label">Height:</span><span class="value">${esc(req.athlete.height_ft)}'${esc(req.athlete.height_in)}" (${esc(req.athlete.height_cm)}cm)</span></div>
+        <div class="row"><span class="label">Weight:</span><span class="value">${esc(req.athlete.weight_lbs)}lbs (${esc(req.athlete.weight_kg)}kg)</span></div>
+        <div class="row"><span class="label">Experience:</span><span class="value">${esc(req.athlete.years_cycling)}</span></div>
       </div>
     </div>
-    <div class="row" style="margin-top: 8px;"><span class="label">Sleep:</span><span class="value">${req.athlete.sleep_quality}</span></div>
-    <div class="row"><span class="label">Stress:</span><span class="value">${req.athlete.stress_level}</span></div>
+    <div class="row" style="margin-top: 8px;"><span class="label">Sleep:</span><span class="value">${esc(req.athlete.sleep_quality)}</span></div>
+    <div class="row"><span class="label">Stress:</span><span class="value">${esc(req.athlete.stress_level)}</span></div>
     
     <h2>Race</h2>
-    <div class="row"><span class="label">Race:</span><span class="value"><span class="highlight">${req.race.name}</span></span></div>
-    <div class="row"><span class="label">Date:</span><span class="value">${req.race.date} <strong>(${req.race.weeks_until} weeks)</strong></span></div>
-    <div class="row"><span class="label">Distance:</span><span class="value">${req.race.distance}</span></div>
-    <div class="row"><span class="label">Goal:</span><span class="value"><span class="goal-tag">${req.race.goal}</span></span></div>
+    <div class="row"><span class="label">Race:</span><span class="value"><span class="highlight">${esc(req.race.name)}</span></span></div>
+    <div class="row"><span class="label">Date:</span><span class="value">${esc(req.race.date)} <strong>(${esc(req.race.weeks_until)} weeks)</strong></span></div>
+    <div class="row"><span class="label">Distance:</span><span class="value">${esc(req.race.distance)}</span></div>
+    <div class="row"><span class="label">Goal:</span><span class="value"><span class="goal-tag">${esc(req.race.goal)}</span></span></div>
     
     <h2>Fitness</h2>
-    <div class="row"><span class="label">Longest Ride:</span><span class="value">${req.fitness.longest_recent_ride} (last 4 wks)</span></div>
+    <div class="row"><span class="label">Longest Ride:</span><span class="value">${esc(req.fitness.longest_recent_ride)} (last 4 wks)</span></div>
     <div class="metrics">
-      <span class="metric"><span class="metric-value">${req.fitness.ftp || '—'}</span> <span class="metric-label">FTP</span></span>
-      <span class="metric"><span class="metric-value">${req.fitness.hr_max || '—'}</span> <span class="metric-label">Max HR</span></span>
-      <span class="metric"><span class="metric-value">${req.fitness.hr_threshold || '—'}</span> <span class="metric-label">LTHR</span></span>
-      <span class="metric"><span class="metric-value">${req.fitness.hr_resting || '—'}</span> <span class="metric-label">Rest HR</span></span>
+      <span class="metric"><span class="metric-value">${esc(req.fitness.ftp) || '—'}</span> <span class="metric-label">FTP</span></span>
+      <span class="metric"><span class="metric-value">${esc(req.fitness.hr_max) || '—'}</span> <span class="metric-label">Max HR</span></span>
+      <span class="metric"><span class="metric-value">${esc(req.fitness.hr_threshold) || '—'}</span> <span class="metric-label">LTHR</span></span>
+      <span class="metric"><span class="metric-value">${esc(req.fitness.hr_resting) || '—'}</span> <span class="metric-label">Rest HR</span></span>
     </div>
     ${powerHtml}
     
     <h2>Schedule</h2>
-    <div class="row"><span class="label">Hours/Week:</span><span class="value">${req.schedule.hours_per_week}</span></div>
-    <div class="row"><span class="label">Trainer:</span><span class="value">${req.schedule.trainer_access}</span></div>
+    <div class="row"><span class="label">Hours/Week:</span><span class="value">${esc(req.schedule.hours_per_week)}</span></div>
+    <div class="row"><span class="label">Trainer:</span><span class="value">${esc(req.schedule.trainer_access)}</span></div>
     <div class="row"><span class="label">Long Rides:</span></div>
     <div class="days-list">${longDays}</div>
     <div class="row"><span class="label">Intervals:</span></div>
@@ -368,18 +380,18 @@ function formatEmailBody(req) {
     <div class="days-list">${offDays}</div>
     
     <h2>Strength</h2>
-    <div class="row"><span class="label">Current:</span><span class="value">${req.strength.current}</span></div>
-    <div class="row"><span class="label">Include:</span><span class="value">${req.strength.want_in_plan}</span></div>
-    <div class="row"><span class="label">Equipment:</span><span class="value">${req.strength.equipment || 'Not specified'}</span></div>
+    <div class="row"><span class="label">Current:</span><span class="value">${esc(req.strength.current)}</span></div>
+    <div class="row"><span class="label">Include:</span><span class="value">${esc(req.strength.want_in_plan)}</span></div>
+    <div class="row"><span class="label">Equipment:</span><span class="value">${esc(req.strength.equipment) || 'Not specified'}</span></div>
     
     ${blindspotHtml}
     
-    ${req.notes.injuries ? `<h2>Injuries/Limitations</h2><div class="notes-box">${req.notes.injuries}</div>` : ''}
-    ${req.notes.additional ? `<h2>Additional Notes</h2><div class="notes-box">${req.notes.additional}</div>` : ''}
+    ${req.notes.injuries ? `<h2>Injuries/Limitations</h2><div class="notes-box">${esc(req.notes.injuries)}</div>` : ''}
+    ${req.notes.additional ? `<h2>Additional Notes</h2><div class="notes-box">${esc(req.notes.additional)}</div>` : ''}
     
     <div class="footer">
-      <p>↩️ Reply to contact ${req.athlete.name} directly</p>
-      <p>Submitted: ${req.timestamp}</p>
+      <p>↩️ Reply to contact ${esc(req.athlete.name)} directly</p>
+      <p>Submitted: ${esc(req.timestamp)}</p>
     </div>
   </div>
 </body>
@@ -405,8 +417,11 @@ async function triggerGitHubAction(token, request) {
 
 function handleCORS(request, env) {
   const origin = request.headers.get('Origin');
-  const allowedOrigins = (env.ALLOWED_ORIGINS || 'https://wattgod.github.io').split(',').map(o => o.trim());
-  const isAllowed = allowedOrigins.some(allowed => origin?.startsWith(allowed));
+  const allowedOrigins = (env.ALLOWED_ORIGINS || 'https://wattgod.github.io')
+    .split(',')
+    .map(o => o.trim())
+    .filter(Boolean);
+  const isAllowed = Boolean(origin && allowedOrigins.includes(origin));
   
   return new Response(null, {
     status: 204,
@@ -422,6 +437,6 @@ function handleCORS(request, env) {
 function jsonResponse(data, status, origin) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': origin || '*' }
+    headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': origin || '' }
   });
 }

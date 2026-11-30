@@ -1068,7 +1068,22 @@
   function renderActivePills() {
     var f = getFilters();
     var container = document.getElementById('gg-active-filters');
-    var pills = [];
+    if (!container) return;
+    container.textContent = '';
+    var pillCount = 0;
+
+    function addPill(text, onRemove) {
+      var span = document.createElement('span');
+      span.className = 'gg-filter-pill';
+      span.appendChild(document.createTextNode(text));
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = '\u00d7';
+      btn.addEventListener('click', onRemove);
+      span.appendChild(btn);
+      container.appendChild(span);
+      pillCount++;
+    }
 
     var distLabels = { '0-50': 'Under 50 mi', '50-100': '50-100 mi', '100-200': '100-200 mi', '200-999': '200+ mi' };
     var discLabels = { gravel: 'Gravel', mtb: 'MTB', bikepacking: 'Bikepacking' };
@@ -1083,12 +1098,16 @@
 
     // Add favorites pill
     if (showFavoritesOnly) {
-      pills.push('<span class="gg-filter-pill">Favorites (' + favorites.length + ')<button onclick="toggleFavoritesFilter()">×</button></span>');
+      addPill('Favorites (' + favorites.length + ')', function() {
+        toggleFavoritesFilter();
+      });
     }
 
     // Add near me pill
     if (userLat !== null) {
-      pills.push('<span class="gg-filter-pill">Near Me (' + nearMeRadius + ' mi)<button onclick="activateNearMe()">×</button></span>');
+      addPill('Near Me (' + nearMeRadius + ' mi)', function() {
+        activateNearMe();
+      });
     }
 
     Object.entries(filterLabels).forEach(function(pair) {
@@ -1096,15 +1115,26 @@
       if (label) {
         var inputId = key === 'search' ? 'gg-search' : 'gg-' + key;
         var resetVal = key === 'discipline' ? 'gravel' : '';
-        pills.push('<span class="gg-filter-pill">' + label + '<button onclick="document.getElementById(\'' + inputId + '\').value=\'' + resetVal + '\';document.getElementById(\'' + inputId + '\').dispatchEvent(new Event(\'change\'))">×</button></span>');
+        addPill(label, function() {
+          var el = document.getElementById(inputId);
+          if (el) {
+            el.value = resetVal;
+            el.dispatchEvent(new Event('change'));
+          }
+        });
       }
     });
 
-    if (pills.length > 1) {
-      pills.push('<button class="gg-clear-all" onclick="clearAllFilters()">Clear all</button>');
+    if (pillCount > 1) {
+      var clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.className = 'gg-clear-all';
+      clearBtn.textContent = 'Clear all';
+      clearBtn.addEventListener('click', function() {
+        clearAllFilters();
+      });
+      container.appendChild(clearBtn);
     }
-
-    container.innerHTML = pills.join('');
   }
 
   // ── Compare functions ──

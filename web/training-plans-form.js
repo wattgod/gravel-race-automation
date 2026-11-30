@@ -387,52 +387,100 @@
     var entry = document.createElement('div');
     entry.className = 'gg-race-entry';
     entry.dataset.raceIndex = index;
-    entry.innerHTML =
-      '<div class="gg-race-entry-header">' +
-        '<span class="gg-race-number">Race ' + (index + 1) + '</span>' +
-        '<button type="button" class="gg-remove-race" onclick="removeRace(' + index + ')">Remove</button>' +
-      '</div>' +
-      '<div class="gg-race-fields">' +
-        '<div class="gg-form-group">' +
-          '<label>Race Name <span class="required">*</span></label>' +
-          '<input type="text" name="race_' + index + '_name" required placeholder="' + RACE_PLACEHOLDER + '">' +
-        '</div>' +
-        '<div class="gg-form-group">' +
-          '<label>Date <span class="required">*</span></label>' +
-          '<input type="date" name="race_' + index + '_date" required>' +
-        '</div>' +
-        '<div class="gg-form-group">' +
-          '<label>Distance</label>' +
-          '<select name="race_' + index + '_distance">' +
-            '<option value="">Select</option>' +
-            '<option value="50">~50 mi</option>' +
-            '<option value="75">~75 mi</option>' +
-            '<option value="100">~100 mi</option>' +
-            '<option value="130">~130 mi</option>' +
-            '<option value="150">~150 mi</option>' +
-            '<option value="200">200+ mi</option>' +
-          '</select>' +
-        '</div>' +
-        '<div class="gg-form-group">' +
-          '<label>Goal</label>' +
-          '<select name="race_' + index + '_goal">' +
-            '<option value="">Select</option>' +
-            '<option value="survive">Survive</option>' +
-            '<option value="finish-strong">Finish Strong</option>' +
-            '<option value="compete">Compete</option>' +
-            '<option value="podium">Podium</option>' +
-          '</select>' +
-        '</div>' +
-        '<div class="gg-form-group">' +
-          '<label>Priority <span class="required">*</span></label>' +
-          '<select name="race_' + index + '_priority" required>' +
-            '<option value="">Select</option>' +
-            '<option value="A">A - Main Goal</option>' +
-            '<option value="B">B - Important</option>' +
-            '<option value="C">C - Training</option>' +
-          '</select>' +
-        '</div>' +
-      '</div>';
+
+    var header = document.createElement('div');
+    header.className = 'gg-race-entry-header';
+
+    var numSpan = document.createElement('span');
+    numSpan.className = 'gg-race-number';
+    numSpan.textContent = 'Race ' + (index + 1);
+    header.appendChild(numSpan);
+
+    var removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'gg-remove-race';
+    removeBtn.textContent = 'Remove';
+    removeBtn.addEventListener('click', function() {
+      removeRace(parseInt(entry.dataset.raceIndex, 10));
+    });
+    header.appendChild(removeBtn);
+    entry.appendChild(header);
+
+    var fields = document.createElement('div');
+    fields.className = 'gg-race-fields';
+
+    function makeGroup(labelText, required, control) {
+      var group = document.createElement('div');
+      group.className = 'gg-form-group';
+      var label = document.createElement('label');
+      label.appendChild(document.createTextNode(labelText));
+      if (required) {
+        label.appendChild(document.createTextNode(' '));
+        var reqSpan = document.createElement('span');
+        reqSpan.className = 'required';
+        reqSpan.textContent = '*';
+        label.appendChild(reqSpan);
+      }
+      group.appendChild(label);
+      group.appendChild(control);
+      return group;
+    }
+
+    function makeSelect(name, options, required) {
+      var sel = document.createElement('select');
+      sel.name = name;
+      if (required) sel.required = true;
+      options.forEach(function(opt) {
+        var o = document.createElement('option');
+        o.value = opt[0];
+        o.textContent = opt[1];
+        sel.appendChild(o);
+      });
+      return sel;
+    }
+
+    var nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.name = 'race_' + index + '_name';
+    nameInput.required = true;
+    nameInput.placeholder = RACE_PLACEHOLDER;
+    fields.appendChild(makeGroup('Race Name', true, nameInput));
+
+    var dateInput = document.createElement('input');
+    dateInput.type = 'date';
+    dateInput.name = 'race_' + index + '_date';
+    dateInput.required = true;
+    fields.appendChild(makeGroup('Date', true, dateInput));
+
+    var distanceOptions = [
+      ['', 'Select'],
+      ['50', '~50 mi'],
+      ['75', '~75 mi'],
+      ['100', '~100 mi'],
+      ['130', '~130 mi'],
+      ['150', '~150 mi'],
+      ['200', '200+ mi']
+    ];
+    fields.appendChild(makeGroup('Distance', false, makeSelect('race_' + index + '_distance', distanceOptions, false)));
+
+    var goalOptions = [
+      ['', 'Select'],
+      ['survive', 'Survive'],
+      ['finish-strong', 'Finish Strong'],
+      ['compete', 'Compete'],
+      ['podium', 'Podium']
+    ];
+    fields.appendChild(makeGroup('Goal', false, makeSelect('race_' + index + '_goal', goalOptions, false)));
+
+    var priorityOptions = [
+      ['', 'Select'],
+      ['A', 'A - Main Goal'],
+      ['B', 'B - Important'],
+      ['C', 'C - Training']
+    ];
+    fields.appendChild(makeGroup('Priority', true, makeSelect('race_' + index + '_priority', priorityOptions, true)));
+
+    entry.appendChild(fields);
     return entry;
   }
 
@@ -454,7 +502,6 @@
     entries.forEach(function(entry, i) {
       entry.dataset.raceIndex = i;
       entry.querySelector('.gg-race-number').textContent = 'Race ' + (i + 1);
-      entry.querySelector('.gg-remove-race').setAttribute('onclick', 'removeRace(' + i + ')');
       entry.querySelectorAll('input, select').forEach(function(field) {
         field.name = field.name.replace(/race_\d+_/, 'race_' + i + '_');
       });
@@ -476,6 +523,30 @@
   addRaceBtn.addEventListener('click', addRace);
 
   // ---- Pre-populate from ?race= URL param ----
+  function mapDistanceOption(distanceMi) {
+    var n = parseFloat(distanceMi);
+    if (!isFinite(n) || n <= 0) return '';
+    if (n >= 200) return '200';
+    var opts = [50, 75, 100, 130, 150, 200];
+    var best = opts[0];
+    var bestDiff = Math.abs(n - opts[0]);
+    for (var i = 1; i < opts.length; i++) {
+      var diff = Math.abs(n - opts[i]);
+      if (diff < bestDiff) {
+        best = opts[i];
+        bestDiff = diff;
+      }
+    }
+    return String(best);
+  }
+
+  function parseFutureIsoDate(rawDate) {
+    if (typeof rawDate !== 'string') return '';
+    var trimmed = rawDate.trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return '';
+    return ggPlanQuote(trimmed) ? trimmed : '';
+  }
+
   (function prefillFromURL() {
     var params = new URLSearchParams(window.location.search);
     var raceSlug = params.get('race');
@@ -485,36 +556,49 @@
     // Humanize slug as fallback name: "unbound-200" → "Unbound 200"
     var fallbackName = raceSlug.replace(/-/g, ' ').replace(/\b\w/g, function(c) { return c.toUpperCase(); });
 
-    // Try to fetch race-index.json for accurate display name + date
-    fetch('/wp-content/uploads/race-index.json')
-      .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
-      .then(function(races) {
-        var match = races.find(function(r) { return r.slug === raceSlug; });
-        prefilledRaceName = match ? match.name : fallbackName;
-        var nameField = form.querySelector('input[name="race_0_name"]');
-        if (nameField && !nameField.value) {
-          nameField.value = prefilledRaceName;
-        }
-        var priorityField = form.querySelector('select[name="race_0_priority"]');
-        if (priorityField && !priorityField.value) {
-          priorityField.value = 'A';
-        }
-        updatePriceDisplay();
-        track('tp_race_prefill', { race_slug: raceSlug, matched: !!match });
-      })
-      .catch(function() {
-        // Fallback: use humanized slug
-        prefilledRaceName = fallbackName;
-        var nameField = form.querySelector('input[name="race_0_name"]');
-        if (nameField && !nameField.value) {
-          nameField.value = fallbackName;
-        }
-        var priorityField = form.querySelector('select[name="race_0_priority"]');
-        if (priorityField && !priorityField.value) {
-          priorityField.value = 'A';
-        }
-        track('tp_race_prefill', { race_slug: raceSlug, matched: false });
-      });
+    function applyPrefill(match, raceDates) {
+      prefilledRaceName = (match && match.name) ? match.name : fallbackName;
+      var nameField = form.querySelector('input[name="race_0_name"]');
+      if (nameField && !nameField.value) {
+        nameField.value = prefilledRaceName;
+      }
+
+      var rawDate = (raceDates && raceDates[raceSlug]) || (match && match.date) || '';
+      var futureDate = parseFutureIsoDate(rawDate);
+      var dateField = form.querySelector('input[name="race_0_date"]');
+      if (dateField && !dateField.value && futureDate) {
+        dateField.value = futureDate;
+      }
+
+      var distOpt = match && match.distance_mi ? mapDistanceOption(match.distance_mi) : '';
+      var distField = form.querySelector('select[name="race_0_distance"]');
+      if (distField && !distField.value && distOpt) {
+        distField.value = distOpt;
+      }
+
+      var priorityField = form.querySelector('select[name="race_0_priority"]');
+      if (priorityField && !priorityField.value) {
+        priorityField.value = 'A';
+      }
+
+      updatePriceDisplay();
+      track('tp_race_prefill', { race_slug: raceSlug, matched: !!match, date_prefilled: !!futureDate });
+    }
+
+    // Fetch race-index.json (display name + distance) and race-dates.json (exact YYYY-MM-DD)
+    var indexPromise = fetch('/wp-content/uploads/race-index.json')
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .catch(function() { return null; });
+    var datesPromise = fetch('/wp-content/uploads/race-dates.json')
+      .then(function(r) { return r.ok ? r.json() : {}; })
+      .catch(function() { return {}; });
+
+    Promise.all([indexPromise, datesPromise]).then(function(results) {
+      var races = Array.isArray(results[0]) ? results[0] : [];
+      var raceDates = (results[1] && typeof results[1] === 'object') ? results[1] : {};
+      var match = races.find(function(r) { return r.slug === raceSlug; }) || null;
+      applyPrefill(match, raceDates);
+    });
   })();
 
   // ---- Update price when race fields change ----
@@ -720,10 +804,6 @@
         sections_reached: Object.keys(sectionsSeen).length,
         last_section: Object.keys(sectionsSeen).pop() || '0'
       });
-      // Beacon for reliability
-      if (navigator.sendBeacon && typeof gtag === 'function') {
-        navigator.sendBeacon('https://www.google-analytics.com/collect', '');
-      }
     }
   });
 

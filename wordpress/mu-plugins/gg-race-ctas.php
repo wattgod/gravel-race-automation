@@ -73,25 +73,21 @@ function gg_build_race_cta() {
         3483 => 'ned-gravel',
         2324 => 'steamboat-gravel',
         3520 => 'steamboat-gravel',
-        3796 => 'big-horn-gravel',
+        3796 => 'bighorn-gravel',
         2065 => 'gunni-grinder',
-        2790 => 'iron-horse-bicycle-classic',
         2209 => 'red-granite-grinder',
         2844 => 'red-granite-grinder',
         3537 => 'red-granite-grinder',
-        3504 => 'foco-fondo',
     );
 
     $names = array(
-        'unbound-200'               => 'Unbound 200',
-        'bwr-california'            => 'Belgian Waffle Ride',
-        'ned-gravel'                => 'Ned Gravel',
-        'steamboat-gravel'          => 'SBT GRVL',
-        'big-horn-gravel'           => 'Big Horn Gravel',
-        'gunni-grinder'             => 'Gunni Grinder',
-        'iron-horse-bicycle-classic' => 'Iron Horse Bicycle Classic',
-        'red-granite-grinder'       => 'Red Granite Grinder',
-        'foco-fondo'                => 'FoCo Fondo',
+        'unbound-200'         => 'Unbound 200',
+        'bwr-california'      => 'Belgian Waffle Ride',
+        'ned-gravel'          => 'Ned Gravel',
+        'steamboat-gravel'    => 'SBT GRVL',
+        'bighorn-gravel'      => 'Bighorn Gravel',
+        'gunni-grinder'       => 'Gunni Grinder',
+        'red-granite-grinder' => 'Red Granite Grinder',
     );
 
     if ( isset( $race_map[ $post_id ] ) ) {
@@ -106,8 +102,9 @@ function gg_build_race_cta() {
         return gg_hydration_cta_html();
     }
 
-    // High-traffic non-race posts get a general race database CTA
-    $general_cta_posts = array( 4060, 3594, 3581, 5033 ); // FasCat review, Nate Wilson, Beckham, Big Three
+    // High-traffic non-race / unrated-event posts get a general race database CTA
+    // (2790 = Iron Horse Bicycle Classic, 3504 = FoCo Fondo — no /race/ profile in DB)
+    $general_cta_posts = array( 4060, 3594, 3581, 5033, 2790, 3504 ); // FasCat review, Nate Wilson, Beckham, Big Three, Iron Horse, FoCo Fondo
     if ( in_array( $post_id, $general_cta_posts, true ) ) {
         return gg_general_race_cta_html();
     }

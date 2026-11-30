@@ -12,15 +12,50 @@ const DISPOSABLE_DOMAINS = [
   'yopmail.com', 'temp-mail.org', 'getnada.com', 'mohmal.com'
 ];
 
+const RACE_SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{0,98}[a-z0-9]?$/;
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const RATE_LIMIT_MAX = 10;
+const RATE_LIMIT_MAX_KEYS = 2048;
+const ipBuckets = new Map();
+
+function isRateLimited(ip) {
+  if (!ip) return false;
+  const now = Date.now();
+  const cutoff = now - RATE_LIMIT_WINDOW_MS;
+  if (ipBuckets.size >= RATE_LIMIT_MAX_KEYS) {
+    for (const [key, timestamps] of ipBuckets) {
+      if (!timestamps.length || timestamps[timestamps.length - 1] <= cutoff) {
+        ipBuckets.delete(key);
+      }
+    }
+  }
+  const recent = (ipBuckets.get(ip) || []).filter(t => t > cutoff);
+  if (recent.length >= RATE_LIMIT_MAX) {
+    ipBuckets.set(ip, recent);
+    return true;
+  }
+  recent.push(now);
+  ipBuckets.set(ip, recent);
+  return false;
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === 'OPTIONS') return handleCORS(request, env);
     if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
 
     const origin = request.headers.get('Origin');
-    const allowedOrigins = (env.ALLOWED_ORIGINS || 'https://gravelgodcycling.com').split(',').map(o => o.trim());
-    if (!allowedOrigins.some(allowed => origin?.startsWith(allowed))) {
+    const allowedOrigins = (env.ALLOWED_ORIGINS || 'https://gravelgodcycling.com')
+      .split(',')
+      .map(o => o.trim())
+      .filter(Boolean);
+    if (!origin || !allowedOrigins.includes(origin)) {
       return new Response('Forbidden', { status: 403 });
+    }
+
+    const clientIp = (request.headers.get('CF-Connecting-IP') || '').trim();
+    if (isRateLimited(clientIp)) {
+      return jsonResponse({ error: 'Too many submissions. Please try again later.' }, 429, origin);
     }
 
     // Parse JSON — return honest 400 if body is malformed
@@ -120,6 +155,9 @@ function esc(str) {
 function validateReview(data) {
   if (!data.email) return { valid: false, error: 'Missing: email' };
   if (!data.race_slug) return { valid: false, error: 'Missing: race slug' };
+  if (!RACE_SLUG_PATTERN.test(data.race_slug)) {
+    return { valid: false, error: 'Invalid race slug format' };
+  }
   if (!data.stars || data.stars < 1 || data.stars > 5) return { valid: false, error: 'Invalid star rating' };
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
@@ -215,8 +253,11 @@ async function sendNotificationEmail(env, review) {
 
 function handleCORS(request, env) {
   const origin = request.headers.get('Origin');
-  const allowedOrigins = (env.ALLOWED_ORIGINS || 'https://gravelgodcycling.com').split(',').map(o => o.trim());
-  const allowOrigin = allowedOrigins.find(a => origin?.startsWith(a)) || '';
+  const allowedOrigins = (env.ALLOWED_ORIGINS || 'https://gravelgodcycling.com')
+    .split(',')
+    .map(o => o.trim())
+    .filter(Boolean);
+  const allowOrigin = origin && allowedOrigins.includes(origin) ? origin : '';
   return new Response(null, {
     status: 204,
     headers: {
@@ -233,7 +274,7 @@ function jsonResponse(body, status, origin) {
     status,
     headers: {
       'Content-Type': 'application/json',
-      'Access-Control-Allow-Origin': origin || '*'
+      'Access-Control-Allow-Origin': origin || ''
     }
   });
 }

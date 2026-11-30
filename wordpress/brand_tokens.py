@@ -288,9 +288,12 @@ def get_ab_bootstrap_js() -> str:
         'if(!s)return;try{var a=JSON.parse(s);'
         'var c=localStorage.getItem("gg_ab_cache");'
         'if(!c)return;var cache=JSON.parse(c);'
-        'for(var eid in a){if(!cache[eid])continue;'
+        'function apply(){for(var eid in a){if(!cache[eid])continue;'
         'var el=document.querySelector(cache[eid].sel);'
-        'if(el)el.textContent=cache[eid].txt;}'
+        'if(el)el.textContent=cache[eid].txt;}}'
+        'if(document.readyState==="loading"){'
+        'document.addEventListener("DOMContentLoaded",apply);'
+        '}else{apply();}'
         '}catch(e){}})();'
     )
 

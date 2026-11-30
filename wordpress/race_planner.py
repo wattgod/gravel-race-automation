@@ -362,7 +362,7 @@ def planner_config(rd: dict, show_offer: bool) -> dict | None:
     summary = _course_summary(slug)
     names = asset_names()
     gear = _gear()
-    endure_href = endure_plan_url(rd, campaign="race_planner") if show_offer and slug in ENDURE_PRIMARY_RACES else None
+    endure_href = endure_plan_url(rd, campaign="race_planner") if show_offer else None
     return {
         "slug": slug,
         "race": str(rd.get("name") or slug),

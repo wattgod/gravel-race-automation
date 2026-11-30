@@ -201,7 +201,10 @@ def test_rating_citations_resolve(unbound_html):
 
 
 def test_custom_plan_offer_shows_only_the_rate(race_index):
+    # Confirmed future races use Endure-primary; an active race with an unconfirmed
+    # date still renders the custom-plan fallback showing only the rate.
     rd = gnb.load_race_data(ROOT / "race-data" / "leadville-100.json")
+    rd["vitals"]["date_specific"] = "2027: TBD"
     html = _body(gnb.generate_page(rd, race_index))
     yours = html[html.index('gg-cd-yours'):html.index('class="gg-cd-route"')]
     assert cd.PRICE_RATE == "$49.99 / four weeks"

@@ -82,32 +82,100 @@ def load_sitemap():
     return urls
 
 
-def count_output_pages():
-    """Count generated page types in wordpress/output/."""
-    output_dir = PROJECT_ROOT / "wordpress" / "output"
-    if not output_dir.exists():
-        return {}
-
-    counts = {"vs_pages": 0, "state_hubs": 0, "series_hubs": 0, "other": 0}
-    series_dir = output_dir / "race" / "series"
-    if series_dir.exists():
-        counts["series_hubs"] = sum(1 for d in series_dir.iterdir()
-                                    if d.is_dir() and (d / "index.html").exists())
-
-    for d in output_dir.iterdir():
-        if not d.is_dir():
-            continue
-        name = d.name
-        if "-vs-" in name:
-            counts["vs_pages"] += 1
-        elif name.startswith("best-gravel-races-"):
+def _count_sitemap_pages(sitemap_urls):
+    """Derive published page counts from web/sitemap.xml URLs."""
+    counts = {
+        "vs_pages": 0,
+        "state_hubs": 0,
+        "series_hubs": 0,
+        "tier_hubs": 0,
+        "calendar": 0,
+        "power_rankings": 0,
+        "prep_kits": 0,
+        "tire_guides": 0,
+        "training_plans": 0,
+        "other": 0,
+    }
+    for url in sitemap_urls or []:
+        path = url.replace(SITE_BASE_URL, "")
+        if path.startswith("/race/series/"):
+            counts["series_hubs"] += 1
+        elif path.startswith("/race/tier-"):
+            counts["tier_hubs"] += 1
+        elif path.startswith("/race/best-gravel-races-"):
             counts["state_hubs"] += 1
-        elif name.startswith("power-rankings-"):
-            counts["power_rankings"] = 1
-        elif name == "calendar":
-            counts["calendar"] = 1
-        elif name.startswith("tier-"):
-            counts["tier_hubs"] = counts.get("tier_hubs", 0) + 1
+        elif path.startswith("/race/power-rankings"):
+            counts["power_rankings"] += 1
+        elif path.startswith("/race/calendar/"):
+            counts["calendar"] += 1
+        elif path.startswith("/race/") and "-vs-" in path:
+            counts["vs_pages"] += 1
+        elif path.endswith("/prep-kit/"):
+            counts["prep_kits"] += 1
+        elif path.endswith("/tires/"):
+            counts["tire_guides"] += 1
+        elif path.endswith("/training-plan/"):
+            counts["training_plans"] += 1
+        else:
+            counts["other"] += 1
+    return counts
+
+
+def count_output_pages(sitemap_urls=None):
+    """Count generated page types in wordpress/output/, falling back to web/sitemap.xml
+    when gitignored wordpress/output/ is absent or empty.
+    """
+    output_dir = PROJECT_ROOT / "wordpress" / "output"
+    counts = {
+        "vs_pages": 0,
+        "state_hubs": 0,
+        "series_hubs": 0,
+        "tier_hubs": 0,
+        "calendar": 0,
+        "power_rankings": 0,
+        "prep_kits": 0,
+        "tire_guides": 0,
+        "training_plans": 0,
+        "other": 0,
+    }
+
+    if output_dir.exists():
+        series_dir = output_dir / "race" / "series"
+        if series_dir.exists():
+            counts["series_hubs"] = sum(
+                1 for d in series_dir.iterdir()
+                if d.is_dir() and (d / "index.html").exists()
+            )
+        pk_dir = output_dir / "prep-kit"
+        if pk_dir.exists():
+            counts["prep_kits"] = sum(1 for _ in pk_dir.glob("*.html"))
+        tires_dir = output_dir / "tires"
+        if tires_dir.exists():
+            counts["tire_guides"] = sum(1 for _ in tires_dir.glob("*.html"))
+
+        for d in output_dir.iterdir():
+            if not d.is_dir():
+                continue
+            name = d.name
+            if "-vs-" in name:
+                counts["vs_pages"] += 1
+            elif name.startswith("best-gravel-races-"):
+                counts["state_hubs"] += 1
+            elif name.startswith("power-rankings-"):
+                counts["power_rankings"] += 1
+            elif name == "calendar":
+                counts["calendar"] += 1
+            elif name.startswith("tier-"):
+                counts["tier_hubs"] += 1
+
+    # Derive published counts from web/sitemap.xml whenever local output is absent/partial
+    if sitemap_urls is None:
+        sitemap_urls = load_sitemap()
+    if sitemap_urls:
+        sm_counts = _count_sitemap_pages(sitemap_urls)
+        for key, sm_val in sm_counts.items():
+            if counts.get(key, 0) == 0 and sm_val > 0:
+                counts[key] = sm_val
 
     return counts
 
@@ -115,9 +183,38 @@ def count_output_pages():
 # ── Content gap analysis ─────────────────────────────────────────
 
 
-def analyze_content_gaps(races, blogs):
+def _extract_blog_race_slugs(blogs, sitemap_urls=None):
+    """Extract race slugs covered by blog-index.json entries or sitemap /blog/ URLs."""
+    slugs = set()
+    suffixes = ("-preview", "-recap", "-race-preview", "-race-recap")
+    for b in blogs or []:
+        raw_slug = b.get("slug") or ""
+        if raw_slug:
+            slugs.add(raw_slug)
+            for suf in suffixes:
+                if raw_slug.endswith(suf):
+                    slugs.add(raw_slug[:-len(suf)])
+        if b.get("race_slug"):
+            slugs.add(b["race_slug"])
+    for url in sitemap_urls or []:
+        path = url.replace(SITE_BASE_URL, "")
+        if path.startswith("/blog/"):
+            parts = [p for p in path.split("/") if p]
+            if len(parts) >= 2:
+                s = parts[1]
+                slugs.add(s)
+                for suf in suffixes:
+                    if s.endswith(suf):
+                        slugs.add(s[:-len(suf)])
+    return slugs
+
+
+def analyze_content_gaps(races, blogs, sitemap_urls=None):
     """Find races missing blog posts, prep kits, and other content."""
-    blog_slugs = {b["slug"] for b in blogs}
+    if sitemap_urls is None:
+        sitemap_urls = load_sitemap()
+
+    blog_slugs = _extract_blog_race_slugs(blogs, sitemap_urls)
     race_slugs = {r["slug"] for r in races}
 
     # Races without blog previews
@@ -126,11 +223,27 @@ def analyze_content_gaps(races, blogs):
         if r["slug"] not in blog_slugs:
             races_without_blog.append(r)
 
-    # Prep kit coverage
+    # Prep kit coverage — local output if present, else sitemap /race/{slug}/prep-kit/
     pk_dir = PROJECT_ROOT / "wordpress" / "output" / "prep-kit"
     pk_slugs = set()
     if pk_dir.exists():
         pk_slugs = {f.stem for f in pk_dir.glob("*.html")}
+    if not pk_slugs and sitemap_urls:
+        for url in sitemap_urls:
+            path = url.replace(SITE_BASE_URL, "")
+            if path.startswith("/race/") and path.endswith("/prep-kit/"):
+                parts = [p for p in path.split("/") if p]
+                if len(parts) >= 3:
+                    pk_slugs.add(parts[1])
+
+    tp_slugs = set()
+    if sitemap_urls:
+        for url in sitemap_urls:
+            path = url.replace(SITE_BASE_URL, "")
+            if path.startswith("/race/") and path.endswith("/training-plan/"):
+                parts = [p for p in path.split("/") if p]
+                if len(parts) >= 3:
+                    tp_slugs.add(parts[1])
 
     races_without_pk = [r for r in races if r["slug"] not in pk_slugs]
 
@@ -155,8 +268,10 @@ def analyze_content_gaps(races, blogs):
         "races_without_pk": races_without_pk,
         "t1t2_without_blog": t1t2_without_blog,
         "upcoming_without_blog": upcoming_without_blog,
+        "total_blog_posts": len(blogs),
         "total_blog_coverage": len(blog_slugs & race_slugs),
         "total_pk_coverage": len(pk_slugs & race_slugs),
+        "total_tp_coverage": len(tp_slugs & race_slugs),
     }
 
 
@@ -251,7 +366,10 @@ def fetch_ga4_data():
     except ImportError:
         return {"error": "pip install google-analytics-data"}
 
-    client = BetaAnalyticsDataClient()
+    try:
+        client = BetaAnalyticsDataClient()
+    except Exception as e:
+        return {"error": str(e)}
 
     # Last 7 days vs previous 7 days
     today = CURRENT_DATE
@@ -319,7 +437,8 @@ def fetch_ga4_data():
         events = run_report(seven_ago, today, ["eventName"], ["eventCount"])
         event_list = []
         target_events = {"guide_unlock", "tp_form_submit", "pk_fueling_submit",
-                         "tp_form_start", "tp_form_abandon"}
+                         "tp_form_start", "tp_form_abandon",
+                         "endure_plan_click", "endure_trial_click", "subscribe_click"}
         for row in events.rows:
             name = row.dimension_values[0].value
             if name in target_events:
@@ -466,7 +585,7 @@ def build_report(args) -> str:
     races = load_race_index()
     blogs = load_blog_index()
     sitemap_urls = load_sitemap()
-    output_pages = count_output_pages()
+    output_pages = count_output_pages(sitemap_urls)
 
     tier_counts = Counter(r.get("tier") for r in races)
     disc_counts = Counter(r.get("discipline", "gravel") for r in races)
@@ -510,8 +629,21 @@ def build_report(args) -> str:
     elif "error" in ga4:
         lines.append(f"**GA4 error:** {ga4['error']}")
     else:
+        rendered_any_ga4 = False
+        ga4_error_fields = [
+            ("traffic_error", "Traffic"),
+            ("top_pages_error", "Top Pages"),
+            ("sources_error", "Traffic Sources"),
+            ("events_error", "Conversion Events"),
+        ]
+        for err_key, err_label in ga4_error_fields:
+            if ga4.get(err_key):
+                lines.append(f"**GA4 {err_label} error:** {ga4[err_key]}")
+                rendered_any_ga4 = True
+
         t = ga4.get("traffic", {})
         if t:
+            rendered_any_ga4 = True
             s_cur = t.get("sessions_7d", 0)
             s_prev = t.get("sessions_prev_7d", 0)
             s_change = ((s_cur - s_prev) / max(s_prev, 1)) * 100
@@ -537,7 +669,7 @@ def build_report(args) -> str:
             if s_change < -10:
                 lines.append(f"**Action needed:** Sessions dropped {s_change:.0f}% week-over-week. "
                              f"Check if recent deploys broke any pages. Verify sitemap.xml "
-                             f"is accessible and all 526 URLs resolve.")
+                             f"is accessible and all {len(sitemap_urls)} URLs resolve.")
             elif s_change > 20:
                 lines.append(f"**Good news:** Sessions up {s_change:.0f}% week-over-week. "
                              f"Check top pages to see what's driving growth and double down.")
@@ -545,6 +677,7 @@ def build_report(args) -> str:
         # Top pages
         top_pages = ga4.get("top_pages", [])
         if top_pages:
+            rendered_any_ga4 = True
             lines.append("")
             lines.append("### Top 10 Pages (Last 7 Days)")
             lines.append("| Page | Views |")
@@ -555,6 +688,7 @@ def build_report(args) -> str:
         # Conversion events
         events = ga4.get("conversion_events", [])
         if events:
+            rendered_any_ga4 = True
             lines.append("")
             lines.append("### Conversion Events (Last 7 Days)")
             lines.append("| Event | Count | Why It Matters |")
@@ -565,6 +699,9 @@ def build_report(args) -> str:
                 "pk_fueling_submit": "Fueling calculator leads",
                 "tp_form_start": "Started training plan form (top of funnel)",
                 "tp_form_abandon": "Abandoned form (lost conversions)",
+                "endure_plan_click": "Endure race-plan CTA clicks",
+                "endure_trial_click": "Endure 14-day trial footer clicks",
+                "subscribe_click": "Newsletter subscription CTA clicks",
             }
             for e in events:
                 why = event_explanations.get(e["event"], "")
@@ -573,12 +710,16 @@ def build_report(args) -> str:
         # Traffic sources
         sources = ga4.get("sources", [])
         if sources:
+            rendered_any_ga4 = True
             lines.append("")
             lines.append("### Traffic Sources")
             lines.append("| Source | Sessions |")
             lines.append("|--------|----------|")
             for s in sources[:10]:
                 lines.append(f"| {s['source']} | {s['sessions']:,} |")
+
+        if not rendered_any_ga4:
+            lines.append("**GA4 returned no data** for the last 7 days (check property ID, credentials, or API quota).")
     lines.append("")
 
     # ── 3. Google Search Console
@@ -644,7 +785,7 @@ def build_report(args) -> str:
     # ── 4. Content gaps
     lines.append("## 4. Content Gaps & Opportunities")
     lines.append("")
-    gaps = analyze_content_gaps(races, blogs)
+    gaps = analyze_content_gaps(races, blogs, sitemap_urls)
 
     lines.append(f"**Blog coverage:** {gaps['total_blog_coverage']}/{len(races)} races have blog posts "
                  f"({gaps['total_blog_coverage']/max(len(races),1)*100:.0f}%)")

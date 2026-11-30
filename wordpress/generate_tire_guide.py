@@ -40,6 +40,7 @@ from brand_tokens import (
     get_ga4_head_snippet,
 )
 from season import season_year
+from endure_offer import ENDURE_TRIAL_NOTE, endure_plan_url, endure_signup_url
 from cookie_consent import get_consent_banner_html
 
 # ── Constants ──────────────────────────────────────────────────
@@ -1250,6 +1251,50 @@ a:hover { text-decoration: underline; }
 }
 .tg-email-capture-link:hover { background: var(--gg-color-light-teal); text-decoration: none; }
 
+/* Endure Training Plan CTA */
+.tg-endure-cta {
+  background: var(--gg-color-dark-brown);
+  color: var(--gg-color-warm-paper);
+  border: 2px solid var(--gg-color-teal);
+  padding: var(--gg-spacing-lg) var(--gg-spacing-xl);
+  text-align: center;
+  margin-bottom: var(--gg-spacing-lg);
+}
+.tg-endure-cta-badge {
+  display: inline-block;
+  font-family: var(--gg-font-data);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  background: var(--gg-color-teal);
+  color: var(--gg-color-white);
+  padding: 3px 10px;
+  margin-bottom: var(--gg-spacing-xs);
+}
+.tg-endure-cta h3 {
+  font-family: var(--gg-font-editorial);
+  font-size: var(--gg-font-size-xl);
+  font-weight: 700;
+  color: var(--gg-color-warm-paper);
+  margin: 0 0 var(--gg-spacing-xs);
+}
+.tg-endure-cta p {
+  font-family: var(--gg-font-editorial);
+  font-size: var(--gg-font-size-sm);
+  color: var(--gg-color-tan);
+  line-height: var(--gg-line-height-relaxed);
+  max-width: 560px;
+  margin: 0 auto var(--gg-spacing-md);
+}
+.tg-endure-cta-fine {
+  font-family: var(--gg-font-data);
+  font-size: 11px !important;
+  color: var(--gg-color-tan);
+  margin: var(--gg-spacing-sm) auto 0 !important;
+  letter-spacing: 0.5px;
+}
+
 @media (max-width: 480px) {
   .tg-email-capture-row { flex-direction: column; gap: 8px; }
   .tg-email-capture-input { border-right: 2px solid var(--gg-color-tan); }
@@ -1569,6 +1614,28 @@ def build_alternatives_section(alts: dict) -> str:
 </section>'''
 
 
+def build_endure_cta_section(rd: dict, raw_race: dict) -> str:
+    """Build contextual Endure training plan CTA for the race tire guide."""
+    slug = rd["slug"]
+    name = rd["name"]
+    endure_url = (
+        endure_plan_url(raw_race, medium="tire-guide", campaign="endure_plan")
+        or endure_plan_url(rd, medium="tire-guide", campaign="endure_plan")
+        or endure_signup_url(medium="tire-guide", campaign="endure_plan", content=slug)
+    )
+    return f'''<section class="tg-section">
+  <div class="tg-container">
+    <div class="tg-endure-cta">
+      <div class="tg-endure-cta-badge">ENDURE TRAINING PLAN</div>
+      <h3>Training for {esc(name)}?</h3>
+      <p>Dialed tires get you to the finish; structured training gets you there fast. Build an adaptive plan for {esc(name)} in Endure.</p>
+      <a href="{esc(endure_url)}" class="tg-btn tg-btn--primary" data-ga="endure_plan_click" data-ga-surface="tire-guide" data-ga-race="{esc(slug)}">Start Free 14-Day Trial</a>
+      <p class="tg-endure-cta-fine">{esc(ENDURE_TRIAL_NOTE)}. Cancel anytime.</p>
+    </div>
+  </div>
+</section>'''
+
+
 def build_email_capture_section(rd: dict) -> str:
     """Build email capture CTA — unlocks the race-day tire setup guide."""
     slug = esc(rd["slug"])
@@ -1817,6 +1884,7 @@ def generate_tire_guide_page(rd: dict, raw_race: dict, weather: dict,
     alts = get_condition_alternatives(tire_db, profile, top_picks)
     alternatives = build_alternatives_section(alts)
 
+    endure_cta = build_endure_cta_section(rd, raw_race)
     email_capture = build_email_capture_section(rd)
     inline_js = build_inline_js()
     footer = build_footer_cta(rd)
@@ -1872,6 +1940,7 @@ def generate_tire_guide_page(rd: dict, raw_race: dict, weather: dict,
 {pressure}
 {setup}
 {alternatives}
+{endure_cta}
 {email_capture}
 </main>
 {footer}

@@ -84,6 +84,16 @@ function gg_cookie_consent_banner() {
 </div>
 <script>
 (function(){
+  if(!window.__ggGaDelegated){
+    window.__ggGaDelegated=true;
+    document.addEventListener('click',function(e){
+      var el=e.target&&e.target.closest?e.target.closest('[data-ga]'):null;
+      if(!el||typeof gtag!=='function')return;
+      var evt=el.dataset&&el.dataset.ga;
+      if(!evt)return;
+      gtag('event',evt,{surface:el.dataset.gaSurface||el.dataset.gaLabel||'',race_slug:el.dataset.gaRace||'',link_url:el.href||el.getAttribute('href')||''});
+    });
+  }
   var b=document.getElementById('gg-consent-banner');
   var p=document.getElementById('gg-privacy-choices');
   if(!b)return;

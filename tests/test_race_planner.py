@@ -216,8 +216,13 @@ def test_analytics_events_go_through_gtag_behind_consent():
 
 
 def test_other_plan_buttons_go_to_the_existing_checkout():
+    # Active confirmed future races dynamically use Endure; an active race without
+    # a confirmed future date falls back to the existing checkout with rate-only copy.
     slug = "leadville-100"
-    cfg = config(page(slug))
+    rd = load_race_data(ROOT / "race-data" / f"{slug}.json")
+    assert config(generate_page(rd))["offer"]["endure"] is True
+    rd["vitals"]["date_specific"] = "2027: TBD"
+    cfg = config(generate_page(rd))
     assert cfg["offer"]["href"] == f"https://gravelgodcycling.com/questionnaire/?race={slug}&src=race_planner"
     import plan_offer
     # Rate only, in the race page's one price form (issue #675).
@@ -390,9 +395,10 @@ def test_release_contract_accepts_the_planner_in_place_of_the_calculator():
     html = page(slug)
     parsed = release.Markup(); parsed.feed(html)
     hrefs = [a["href"] for a in parsed.anchors if a.get("data-cta") == "approved_custom_plan"]
-    release.verify_page_contract(html, slug, hrefs)
+    endure_hrefs = [a["href"] for a in parsed.anchors if a.get("data-cta") == "approved_endure_plan"]
+    release.verify_page_contract(html, slug, hrefs, expected_endure_href=endure_hrefs[0] if endure_hrefs else None)
     with pytest.raises(ValueError, match="Calculator"):
-        release.verify_page_contract(html, "other-race", hrefs)
+        release.verify_page_contract(html, "other-race", hrefs, expected_endure_href=endure_hrefs[0] if endure_hrefs else None)
 
     unbound = page("unbound-200")
     from endure_offer import endure_plan_url

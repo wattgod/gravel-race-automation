@@ -303,10 +303,17 @@ def test_real_generator_active_and_suppressed_custom_ctas():
     from endure_offer import endure_plan_url
     normal=generator.load_race_data(release.ROOT/"race-data/gravel-worlds.json")
     assert normal.get("race_plan_eligible",True) and not normal.get("taking_a_break")
-    offer=release.Markup(); offer.feed(generator.build_custom_plan_offer(normal))
+    # Active confirmed future race dynamically uses Endure-primary CTA.
+    gw_endure=endure_plan_url(normal,campaign="race_profile")
+    assert gw_endure
+    release.verify_page_contract(generator.generate_page(normal),normal["slug"],[],expected_endure_href=gw_endure)
+    # Active race without a confirmed future date falls back to custom-plan CTA.
+    undated=copy.deepcopy(normal)
+    undated["vitals"]["date_specific"]="2027: TBD"
+    offer=release.Markup(); offer.feed(generator.build_custom_plan_offer(undated))
     expected=[a["href"] for a in offer.anchors if a.get("data-cta")=="approved_custom_plan"]
     assert len(expected) >= 1
-    release.verify_page_contract(generator.generate_page(normal),normal["slug"],expected)
+    release.verify_page_contract(generator.generate_page(undated),undated["slug"],expected)
     for field,value in [("taking_a_break",{"label":"Paused","line":"Not racing this year"}),("race_plan_eligible",False),("course_status","source_blocked")]:
         rd=copy.deepcopy(normal)
         if field=="course_status":rd["vitals"][field]=value
@@ -441,9 +448,15 @@ def test_real_single_scope_generators_emit_page_assets_and_companion(tmp_path):
         assert len(list((package/folder).glob("*.html")))==1
     release.verify_assets(package)
     parsed=release.Markup();parsed.feed((package/"pages/gravel-worlds.html").read_text())
-    expected=[a["href"] for a in parsed.anchors if a.get("data-cta")=="approved_custom_plan"]
-    assert expected
-    release.verify_page_contract((package/"pages/gravel-worlds.html").read_text(),"gravel-worlds",expected)
+    expected_custom=[a["href"] for a in parsed.anchors if a.get("data-cta")=="approved_custom_plan"]
+    expected_endure=[a["href"] for a in parsed.anchors if a.get("data-cta")=="approved_endure_plan"]
+    assert expected_custom or expected_endure
+    release.verify_page_contract(
+        (package/"pages/gravel-worlds.html").read_text(),
+        "gravel-worlds",
+        expected_custom,
+        expected_endure_href=expected_endure[0] if expected_endure else None,
+    )
 
 
 def test_existing_publisher_reads_the_exported_ssh_variable_names(tmp_path,monkeypatch):

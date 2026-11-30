@@ -21,7 +21,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 sys.path.append(str(Path(__file__).parent.parent / "scripts"))
 from race_facts import is_ranked  # noqa: E402
 from brand_tokens import COLORS, get_favicon_head_snippet, get_font_face_css, get_ga4_head_snippet, get_tokens_css
+from endure_offer import ENDURE_TRIAL_NOTE, endure_signup_url
 from shared_header import get_site_header_css, get_site_header_html, get_site_header_js
+from shared_footer import get_mega_footer_css, get_mega_footer_html
 from cookie_consent import get_consent_banner_html
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -165,6 +167,7 @@ def build_hub_page(tier: int, races: list, all_races: list) -> str:
     tier_nav = "\n      ".join(tier_nav_items)
 
     canonical = f"https://gravelgodcycling.com/race/{meta['slug']}/"
+    endure_url = endure_signup_url(medium="tier-hub", campaign="endure_plan", content=meta["slug"])
 
     font_face = get_font_face_css()
     tokens = get_tokens_css()
@@ -438,16 +441,81 @@ def build_hub_page(tier: int, races: list, all_races: list) -> str:
   color: var(--gg-color-dark-brown);
 }}
 
+/* Endure CTA band */
+.gg-hub-cta {{
+  background: var(--gg-color-dark-brown);
+  color: var(--gg-color-warm-paper);
+  padding: 36px 32px;
+  margin: 36px -24px 0;
+  border-top: 3px solid var(--gg-color-teal);
+  border-bottom: 3px solid var(--gg-color-teal);
+  text-align: center;
+}}
+.gg-hub-cta-kicker {{
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gg-color-light-teal);
+  margin-bottom: 8px;
+}}
+.gg-hub-cta h2 {{
+  font-family: var(--gg-font-editorial);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--gg-color-warm-paper);
+  margin: 0 0 10px;
+}}
+.gg-hub-cta p {{
+  font-family: var(--gg-font-editorial);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--gg-color-tan);
+  max-width: 560px;
+  margin: 0 auto 18px;
+}}
+.gg-hub-cta-btn {{
+  display: inline-block;
+  padding: 12px 28px;
+  background: var(--gg-color-teal);
+  color: var(--gg-color-white);
+  border: 2px solid var(--gg-color-teal);
+  font-family: var(--gg-font-data);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}}
+.gg-hub-cta-btn:hover {{
+  background: var(--gg-color-warm-paper);
+  color: var(--gg-color-dark-brown);
+  border-color: var(--gg-color-warm-paper);
+}}
+.gg-hub-cta-terms {{
+  font-family: var(--gg-font-data);
+  font-size: 11px;
+  color: var(--gg-color-tan);
+  margin: 12px auto 0 !important;
+  letter-spacing: 0.5px;
+}}
+
+{get_mega_footer_css()}
+
 /* Mobile */
 @media (max-width: 768px) {{
   .gg-hub-hero {{ padding: 32px 20px; }}
   .gg-hub-hero h1 {{ font-size: 28px; }}
   .gg-hub-tier-nav a {{ font-size: 9px; padding: 8px 4px; }}
+  .gg-hub-cta {{ padding: 28px 20px; }}
 }}
 @media (max-width: 480px) {{
   .gg-hub-page {{ padding: 0 12px; }}
   .gg-hub-hero {{ padding: 24px 12px; margin: 0 -12px; }}
   .gg-hub-hero h1 {{ font-size: 22px; }}
+  .gg-hub-cta {{ margin: 28px -12px 0; padding: 24px 16px; }}
   .gg-hub-card-score {{ min-width: 48px; font-size: 18px; }}
   .gg-hub-card-body {{ padding: 10px 12px; }}
   .gg-hub-card-name {{ font-size: 14px; }}
@@ -481,6 +549,14 @@ def build_hub_page(tier: int, races: list, all_races: list) -> str:
     {cards}
   </div>
 
+  <section class="gg-hub-cta">
+    <span class="gg-hub-cta-kicker">ENDURE TRAINING PLANS</span>
+    <h2>Training for a Tier {tier} Race?</h2>
+    <p>Build an adaptive gravel training plan in Endure calibrated to your target race, calendar, and weekly hours.</p>
+    <a href="{esc(endure_url)}" class="gg-hub-cta-btn" data-ga="endure_plan_click" data-ga-surface="tier-hub">Start Free 14-Day Trial</a>
+    <p class="gg-hub-cta-terms">{esc(ENDURE_TRIAL_NOTE)}. Cancel anytime.</p>
+  </section>
+
   <footer class="gg-hub-footer">
     <a href="/">Gravel God</a> &middot; {len(all_races)} races rated &middot;
     <a href="/gravel-races/">Search All</a> &middot;
@@ -490,6 +566,8 @@ def build_hub_page(tier: int, races: list, all_races: list) -> str:
   </footer>
 
 </div>
+
+{get_mega_footer_html()}
 
 ''' + '<script>' + get_site_header_js() + '</script>' + '''
 

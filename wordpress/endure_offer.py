@@ -28,19 +28,19 @@ def get_endure_offer_html() -> str:
 
 
 ENDURE_RACE_CTA = "Train for this race in Endure"
-ENDURE_PRIMARY_RACES = frozenset({"unbound-100", "unbound-200"})
 
 ENDURE_PLAN_COPY = "Or train in Endure: $24/month, 14 days free"
 
-# Beta: only these race pages carry the secondary Endure link (spec G-A, 10-20 races).
-# Each has a single confirmed 2027 date, a distance and a climbing figure, so the
-# sign-up can be pre-filled. Pages whose date lapses drop the link on their own.
+# Beta: these verified race pages carry the primary Endure race-signup link
+# (spec G-A, 10-20 races). Each has a single confirmed 2027 date, distance, and
+# climbing figure so sign-up is pre-filled. Pages whose date lapses drop it.
 ENDURE_PLAN_RACES = frozenset({
-    "unbound-100", "unbound-200", "ukiah-mendo-gravel-epic",
+    "unbound-100", "unbound-200", "mid-south", "ukiah-mendo-gravel-epic",
     "bootlegger-100", "the-gralloch", "low-gap-grasshopper", "huffmaster-grasshopper",
     "dirty-30", "bend-dirt-fest", "coast-to-coast", "sasquatch-duro",
     "oregon-coast-gravel-epic", "barry-roubaix", "hungry-bear-100",
 })
+ENDURE_PRIMARY_RACES = ENDURE_PLAN_RACES
 
 _MONTHS = {m: i for i, m in enumerate(
     ["January", "February", "March", "April", "May", "June", "July", "August",

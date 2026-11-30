@@ -45,7 +45,7 @@ def test_every_listed_race_builds_a_valid_link_and_is_in_the_2_year_window():
 
 
 def test_no_link_for_unlisted_races_unsure_dates_or_past_dates():
-    assert offer.endure_plan_url(_race("mid-south"), TODAY) is None  # not on the list
+    assert offer.endure_plan_url(_race("leadville-100"), TODAY) is None  # not on the list
     r = _race("unbound-200")
     for text in ["2027: TBD", "2027: June 5 (PATTERN ESTIMATE)", "2027: June 5-7", "June 5", "2027: Feb 30", "2026: June 5"]:
         r2 = {**r, "vitals": {**r["vitals"], "date_specific": text}}
@@ -56,17 +56,22 @@ def test_no_link_for_unlisted_races_unsure_dates_or_past_dates():
         assert offer.endure_plan_url(r3, TODAY) is None, key
 
 
-def test_other_race_page_has_one_plan_ask_and_no_endure_link():
-    """Course Dossier (mock 6, #675): the plan card carries one ask; the
-    Endure cross-sell under it is retired from race pages."""
-    html = generate_page(normalize_race_data({"race": _race("the-gralloch")}), [])
-    assert 'data-cta="approved_custom_plan"' in html
-    assert 'data-cta="endure_plan"' not in html
-    assert "Or train in Endure" not in html
+def test_beta_race_page_uses_primary_endure_cta_with_one_plan_ask():
+    """Course Dossier (mock 6, #675): beta race pages carry one primary Endure
+    CTA and no retired secondary cross-sell link."""
+    for slug in ("the-gralloch", "mid-south", "low-gap-grasshopper", "huffmaster-grasshopper"):
+        html = generate_page(normalize_race_data({"race": _race(slug)}), [])
+        assert 'data-cta="approved_endure_plan"' in html, slug
+        assert f"race={slug}" in html, slug
+        assert offer.ENDURE_RACE_CTA in html, slug
+        assert 'data-cta="endure_plan"' not in html, slug
+        assert "Or train in Endure" not in html, slug
 
 
 def test_page_without_listing_has_no_endure_link():
-    html = generate_page(normalize_race_data({"race": _race("mid-south")}), [])
+    html = generate_page(normalize_race_data({"race": _race("leadville-100")}), [])
+    assert 'data-cta="approved_custom_plan"' in html
+    assert 'data-cta="approved_endure_plan"' not in html
     assert 'data-cta="endure_plan"' not in html and "Or train in Endure" not in html
 
 

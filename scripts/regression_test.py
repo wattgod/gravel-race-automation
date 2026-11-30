@@ -146,7 +146,6 @@ def test_workflow_files_exist() -> Tuple[bool, str]:
     workflows = [
         ".github/workflows/research-race.yml",
         ".github/workflows/batch-process.yml",
-        ".github/workflows/update-existing.yml",
     ]
     
     missing = []

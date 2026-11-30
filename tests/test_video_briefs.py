@@ -617,12 +617,18 @@ class TestPickAvatar:
         assert tier1_pose != tier4_pose
 
     def test_cta_always_pointing(self):
-        # CTA should always be "pointing" per heuristics
-        # But the function returns "presenting" for unknown beat types
-        # which is fine — the CTA beat hardcodes "pointing" directly
-
-
-        pass
+        # CTA beats in generated briefs must always use the "pointing" avatar pose
+        rd = _load("unbound-200")
+        for fn in (brief_tier_reveal, brief_suffering_map, brief_roast, brief_should_you_race):
+            brief = fn(rd)
+            cta_beats = [b for b in brief["beats"] if b["id"] == "cta"]
+            assert cta_beats, f"{fn.__name__} missing cta beat"
+            for beat in cta_beats:
+                assert beat["avatar_pose"] == "pointing", (
+                    f"{fn.__name__} cta avatar_pose={beat['avatar_pose']!r}"
+                )
+        # _pick_avatar itself falls back to "presenting" for unhandled beat types
+        assert _pick_avatar("cta", "tier_reveal", 1) == "presenting"
 
     def test_returns_string(self):
         result = _pick_avatar("hook", "tier_reveal", 1)

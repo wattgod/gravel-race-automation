@@ -165,7 +165,7 @@ def test_staging_rejects_invalid_json_and_symlinks(tmp_path):
         validate_outputs(tmp_path, paths)
 
 
-@pytest.mark.parametrize("kind", ["auto-process", "update-existing", "research-race"])
+@pytest.mark.parametrize("kind", ["batch-process", "research-race"])
 def test_publish_step_writes_only_review_ref_and_stops_if_push_fails(tmp_path, kind):
     jobs = yaml.safe_load((ROOT / ".github/workflows/publish-race-review.yml").read_text())
     publish = jobs["jobs"]["publish"]
@@ -216,7 +216,7 @@ def test_publish_step_writes_only_review_ref_and_stops_if_push_fails(tmp_path, k
     assert git(remote, "rev-parse", "main") == main
 
 
-@pytest.mark.parametrize("name", ["auto-process-races", "batch-process", "aggressive-process", "fast-process-races"])
+@pytest.mark.parametrize("name", ["batch-process"])
 def test_prepare_job_honors_both_completion_formats(tmp_path, name):
     workflow = yaml.safe_load((ROOT / f".github/workflows/{name}.yml").read_text())
     step = next(step for step in workflow["jobs"]["prepare"]["steps"] if step.get("id") == "set-matrix")
@@ -275,10 +275,7 @@ def test_disjoint_review_batches_merge_without_completion_conflicts(tmp_path):
     assert legacy.read_text() == "Earlier Race\n"
 
 @pytest.mark.parametrize("name,kind", [
-    ("auto-process-races", "auto-process"),
     ("batch-process", "batch-process"),
-    ("aggressive-process", "aggressive-process"),
-    ("fast-process-races", "fast-process-races"),
 ])
 def test_generation_jobs_use_shared_scanner_and_separate_publisher(name, kind):
     workflow = yaml.safe_load((ROOT / f".github/workflows/{name}.yml").read_text())
@@ -292,37 +289,6 @@ def test_generation_jobs_use_shared_scanner_and_separate_publisher(name, kind):
     assert publish["permissions"] == {"contents": "write"}
     assert publish["uses"] == "./.github/workflows/publish-race-review.yml"
     assert publish["with"]["review_kind"] == kind
-
-
-def test_manual_refresh_scans_the_existing_stale_brief_selection(tmp_path):
-    workflow = yaml.safe_load((ROOT / ".github/workflows/update-existing.yml").read_text())
-    assert set(workflow[True]) == {"workflow_dispatch"}
-    assert workflow["permissions"] == {"contents": "read"}
-    jobs = workflow["jobs"]
-    assert jobs["find-races"]["if"] == "github.ref == 'refs/heads/main'"
-    assert jobs["refresh"]["steps"][0]["with"]["persist-credentials"] is False
-    assert jobs["refresh"]["steps"][-1]["uses"] == "./.github/actions/stage-race-review"
-    assert jobs["publish"]["needs"] == ["find-races", "refresh"]
-    assert jobs["publish"]["uses"] == "./.github/workflows/publish-race-review.yml"
-    assert jobs["publish"]["with"]["review_kind"] == "update-existing"
-
-    brief_dir = tmp_path / "briefs"
-    brief_dir.mkdir()
-    stale = brief_dir / "older-race-brief.md"
-    stale.touch()
-    (brief_dir / "recent-race-brief.md").touch()
-    older = time.time() - 31 * 86400
-    os.utime(stale, (older, older))
-    output = tmp_path / "outputs"
-    step = next(step for step in jobs["find-races"]["steps"] if step.get("id") == "find")
-    env = {**os.environ, "GITHUB_OUTPUT": str(output), "PYTHONPATH": str(ROOT / "scripts")}
-    subprocess.run(["bash", "-e", "-c", step["run"]], cwd=tmp_path, env=env, check=True,
-                   capture_output=True)
-    fields = dict(line.split("=", 1) for line in output.read_text().splitlines())
-    assert fields["count"] == "1"
-    assert json.loads(fields["matrix"]) == {
-        "include": [{"race_name": "Older Race", "folder": "older-race"}],
-    }
 
 
 def test_restore_rejects_duplicate_planned_slug_before_copying(tmp_path):

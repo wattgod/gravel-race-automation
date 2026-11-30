@@ -788,23 +788,27 @@ class TestSvixVerification:
 
     def test_valid_signature_accepted(self, fake_db, monkeypatch):
         import base64
+        import time
         from mission_control.routers.webhooks import _verify_svix_signature
         secret = base64.b64encode(b"test-signing-key").decode()
         monkeypatch.setattr("mission_control.config.RESEND_WEBHOOK_SECRET",
                             f"whsec_{secret}")
         body = b'{"type":"email.opened"}'
-        sig = self._sign(secret, "msg_1", "1700000000", body)
-        headers = {"svix-id": "msg_1", "svix-timestamp": "1700000000",
+        ts = str(int(time.time()))
+        sig = self._sign(secret, "msg_1", ts, body)
+        headers = {"svix-id": "msg_1", "svix-timestamp": ts,
                    "svix-signature": f"v1,{sig}"}
         assert _verify_svix_signature(body, headers) is True
 
     def test_bad_signature_rejected(self, fake_db, monkeypatch):
         import base64
+        import time
         from mission_control.routers.webhooks import _verify_svix_signature
         secret = base64.b64encode(b"test-signing-key").decode()
         monkeypatch.setattr("mission_control.config.RESEND_WEBHOOK_SECRET",
                             f"whsec_{secret}")
-        headers = {"svix-id": "msg_1", "svix-timestamp": "1700000000",
+        ts = str(int(time.time()))
+        headers = {"svix-id": "msg_1", "svix-timestamp": ts,
                    "svix-signature": "v1,bm90LWEtcmVhbC1zaWduYXR1cmU="}
         assert _verify_svix_signature(b'{"type":"email.opened"}', headers) is False
 

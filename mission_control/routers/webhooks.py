@@ -89,16 +89,39 @@ GRAVEL_GUIDE_CHAPTER_SLUGS = {
 _rate_buckets: dict[str, list[float]] = defaultdict(list)
 _RATE_LIMIT = 30       # max requests per window
 _RATE_WINDOW = 60      # window in seconds
+_MAX_TRACKED_IPS = 10_000
+_last_cleanup = 0.0
+_SVIX_TOLERANCE_SECONDS = 300
+
+
+def _client_ip(request: Request) -> str:
+    """Extract caller IP safely behind Cloudflare / Railway proxies."""
+    cf_ip = (request.headers.get("cf-connecting-ip") or "").strip()
+    if cf_ip:
+        return cf_ip[:64]
+    xff = (request.headers.get("x-forwarded-for") or "").strip()
+    if xff:
+        first_hop = xff.split(",", 1)[0].strip()
+        if first_hop:
+            return first_hop[:64]
+    return request.client.host if request.client else "unknown"
 
 
 def _check_rate_limit(request: Request) -> None:
     """Raise 429 if IP exceeds rate limit. Simple sliding window."""
-    ip = request.client.host if request.client else "unknown"
+    global _last_cleanup
+    ip = _client_ip(request)
     now = time.monotonic()
-    bucket = _rate_buckets[ip]
-    # Prune old entries
     cutoff = now - _RATE_WINDOW
-    _rate_buckets[ip] = bucket = [t for t in bucket if t > cutoff]
+    if now - _last_cleanup > _RATE_WINDOW * 2 or len(_rate_buckets) >= _MAX_TRACKED_IPS:
+        _last_cleanup = now
+        stale = [k for k, v in _rate_buckets.items() if not v or v[-1] <= cutoff]
+        for k in stale:
+            del _rate_buckets[k]
+    if ip not in _rate_buckets and len(_rate_buckets) >= _MAX_TRACKED_IPS:
+        raise HTTPException(status_code=429, detail="Rate limit exceeded")
+    bucket = [t for t in _rate_buckets[ip] if t > cutoff]
+    _rate_buckets[ip] = bucket
     if len(bucket) >= _RATE_LIMIT:
         raise HTTPException(status_code=429, detail="Rate limit exceeded")
     bucket.append(now)
@@ -755,6 +778,13 @@ def _verify_svix_signature(raw_body: bytes, headers) -> bool:
     if not (msg_id and timestamp and signatures and RESEND_WEBHOOK_SECRET):
         return False
 
+    try:
+        ts_int = int(timestamp)
+    except (TypeError, ValueError):
+        return False
+    if abs(time.time() - ts_int) > _SVIX_TOLERANCE_SECONDS:
+        return False
+
     secret = RESEND_WEBHOOK_SECRET.removeprefix("whsec_")
     try:
         key = base64.b64decode(secret + "=" * (-len(secret) % 4))
@@ -784,7 +814,9 @@ async def resend_webhook(
     svix_ok = _verify_svix_signature(raw_body, request.headers)
     # With no WEBHOOK_SECRET the Bearer path is simply unavailable; an
     # unsigned request is refused either way.
-    bearer_ok = bool(WEBHOOK_SECRET) and authorization == f"Bearer {WEBHOOK_SECRET}"
+    bearer_ok = bool(WEBHOOK_SECRET) and hmac.compare_digest(
+        authorization.encode(), f"Bearer {WEBHOOK_SECRET}".encode()
+    )
     if not (svix_ok or bearer_ok):
         raise HTTPException(status_code=401, detail="Invalid webhook signature")
 

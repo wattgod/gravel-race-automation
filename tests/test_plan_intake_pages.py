@@ -216,9 +216,14 @@ def test_details_input_types_and_required_match_questionnaire(details_page):
 
 
 def _js_options(block: str, field: str) -> set[str]:
-    sel = block[re.search(r"_%s\"[^>]*>" % field, block).start():]
-    sel = sel[:sel.index("</select>")]
-    return set(re.findall(r'<option value="([^"]*)"', sel))
+    m_html = re.search(r"_%s\"[^>]*>" % field, block)
+    if m_html:
+        sel = block[m_html.start():]
+        sel = sel[:sel.index("</select>")]
+        return set(re.findall(r'<option value="([^"]*)"', sel))
+    m_arr = re.search(r"var %sOptions = \[(.*?)\];" % re.escape(field), block, re.S)
+    assert m_arr, f"Could not find {field} options in JS block"
+    return set(re.findall(r"\['([^']*)',\s*'[^']*'\]", m_arr.group(1)))
 
 
 @pytest.mark.parametrize("field", ["distance", "goal"])

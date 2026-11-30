@@ -742,16 +742,22 @@ async function handleWebhook(request, env) {
     const user = await getOrCreateUser(env, email);
 
     // Bundles use a comma-separated course_id list ("course-a,course-b") —
-    // grant one enrollment per course.
+    // grant one enrollment per course and split total cents across rows so
+    // SUM(amount_cents) never double-counts bundle revenue.
     const courseIds = courseId.split(',').map(c => c.trim()).filter(Boolean);
-    for (const cid of courseIds) {
+    const totalCents = session.amount_total || 0;
+    const baseCents = Math.floor(totalCents / courseIds.length);
+    const remainderCents = totalCents - baseCents * courseIds.length;
+    for (let idx = 0; idx < courseIds.length; idx++) {
+      const cid = courseIds[idx];
+      const rowCents = baseCents + (idx === 0 ? remainderCents : 0);
       await env.DB.prepare(
         'INSERT OR IGNORE INTO enrollments (user_id, course_id, stripe_session_id, amount_cents, currency) VALUES (?, ?, ?, ?, ?)'
       ).bind(
         user.id,
         cid,
         session.id,
-        session.amount_total || 0,
+        rowCents,
         session.currency || 'usd'
       ).run();
     }
@@ -781,20 +787,28 @@ async function handleWebhook(request, env) {
 // ── Stripe Signature Verification ───────────────────────────
 
 async function verifyStripeSignature(payload, header, secret) {
-  if (!secret) return false;
+  if (!secret || !header) return false;
 
-  const parts = {};
+  let timestamp = null;
+  const v1Sigs = [];
   header.split(',').forEach(item => {
-    const [key, value] = item.split('=');
-    parts[key] = value;
+    const eqIdx = item.indexOf('=');
+    if (eqIdx === -1) return;
+    const key = item.slice(0, eqIdx).trim();
+    const value = item.slice(eqIdx + 1).trim();
+    if (key === 't' && !timestamp) {
+      timestamp = value;
+    } else if (key === 'v1' && value) {
+      v1Sigs.push(value);
+    }
   });
 
-  const timestamp = parts['t'];
-  const sig = parts['v1'];
-  if (!timestamp || !sig) return false;
+  if (!timestamp || v1Sigs.length === 0) return false;
+  if (!/^\d+$/.test(timestamp)) return false;
 
-  const age = Math.floor(Date.now() / 1000) - parseInt(timestamp, 10);
-  if (age > 300) return false;
+  const ts = Number(timestamp);
+  const now = Math.floor(Date.now() / 1000);
+  if (!Number.isFinite(ts) || Math.abs(now - ts) > 300) return false;
 
   const signedPayload = `${timestamp}.${payload}`;
   const encoder = new TextEncoder();
@@ -808,7 +822,7 @@ async function verifyStripeSignature(payload, header, secret) {
     .map(b => b.toString(16).padStart(2, '0'))
     .join('');
 
-  return timingSafeEqual(sig, expectedSig);
+  return v1Sigs.some(sig => timingSafeEqual(sig, expectedSig));
 }
 
 // ── HMAC helper (for unsubscribe tokens) ────────────────────
@@ -917,3 +931,6 @@ function jsonResponse(body, status, origin) {
     }
   });
 }
+
+// Exported for tests only.
+export { verifyStripeSignature };

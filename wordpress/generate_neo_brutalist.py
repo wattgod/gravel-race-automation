@@ -5648,16 +5648,19 @@ def build_train_for_race(
     slug = rd['slug']
     race_name = rd['name']
 
-    # Load race-pack preview JSON
+    # Load race-pack preview JSON. When a race has no preview JSON (or empty
+    # demands/categories), still return any supplied prep_kit_html so the
+    # #prep-kit-capture email capture is never silently dropped on live pages
+    # (returns '' when prep_kit_html is omitted).
     preview_path = Path(__file__).resolve().parent.parent / 'web' / 'race-packs' / f'{slug}.json'
     if not preview_path.exists():
-        return ''
+        return prep_kit_html
 
     try:
         with open(preview_path) as f:
             preview = json.load(f)
     except (json.JSONDecodeError, OSError):
-        return ''
+        return prep_kit_html
 
     demands = preview.get('demands', {})
     top_categories = preview.get('top_categories', [])
@@ -5665,7 +5668,7 @@ def build_train_for_race(
     distance_mi = preview.get('distance_mi', 0)
 
     if not demands or not top_categories:
-        return ''
+        return prep_kit_html
 
     # Build demand bars (8 dimensions, each 0-10)
     dim_labels = {

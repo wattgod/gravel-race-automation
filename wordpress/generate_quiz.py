@@ -578,19 +578,35 @@ def build_quiz_js() -> str:
     document.getElementById('gg-quiz-results').style.display='block';
     document.getElementById('gg-quiz-progress-bar').style.width='100%';
     var list=document.getElementById('gg-quiz-results-list');
-    list.innerHTML='';
+    list.textContent='';
     top5.forEach(function(r,i){
       var tier=['','ELITE','CONTENDER','SOLID','ROSTER'][r.t]||'';
       var card=document.createElement('a');
-      card.href='/race/'+r.s+'/';
+      card.href='/race/'+encodeURIComponent(r.s)+'/';
       card.className='gg-quiz-result-card';
-      card.innerHTML='<span class="gg-quiz-result-rank">'+(i+1)+'</span>'
-        +'<div class="gg-quiz-result-info">'
-        +'<div class="gg-quiz-result-name">'+r.n+'</div>'
-        +'<div class="gg-quiz-result-meta">'+r.loc+(r.dm?' &middot; '+r.dm+' mi':'')+'</div>'
-        +'</div>'
-        +'<span class="gg-quiz-result-score">'+tier+'</span>'
-        +'<span class="gg-quiz-result-arrow">&rarr;</span>';
+      var rank=document.createElement('span');
+      rank.className='gg-quiz-result-rank';
+      rank.textContent=String(i+1);
+      var info=document.createElement('div');
+      info.className='gg-quiz-result-info';
+      var nameEl=document.createElement('div');
+      nameEl.className='gg-quiz-result-name';
+      nameEl.textContent=r.n||'';
+      var metaEl=document.createElement('div');
+      metaEl.className='gg-quiz-result-meta';
+      metaEl.textContent=(r.loc||'')+(r.dm?' \u00b7 '+r.dm+' mi':'');
+      info.appendChild(nameEl);
+      info.appendChild(metaEl);
+      var scoreEl=document.createElement('span');
+      scoreEl.className='gg-quiz-result-score';
+      scoreEl.textContent=tier;
+      var arrowEl=document.createElement('span');
+      arrowEl.className='gg-quiz-result-arrow';
+      arrowEl.textContent='\u2192';
+      card.appendChild(rank);
+      card.appendChild(info);
+      card.appendChild(scoreEl);
+      card.appendChild(arrowEl);
       list.appendChild(card);
     });
 

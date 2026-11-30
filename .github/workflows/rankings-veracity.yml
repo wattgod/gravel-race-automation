@@ -46,6 +46,7 @@ on:
 permissions:
   contents: write
   issues: write
+  pull-requests: write
 
 env:
   REVIEW_LABEL: needs-human-review
@@ -141,12 +142,9 @@ jobs:
           branch="review/veracity/$status/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           git commit -m "$subject"
           git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin "HEAD:refs/heads/$branch"
-          compare="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1"
-          body="Verification: $VERIFY_OUTCOME. Integrity gates: $GATES_OUTCOME. Review the branch and open a pull request to run normal CI. The branch contains the verification report and rotation state."
-          printf '%s\n\n[Compare with main](%s)\n' "$body" "$compare" >> "$GITHUB_STEP_SUMMARY"
-          gh issue create --title "$subject" --body "$body
-
-          $compare" "${labels[@]}"
+          body="Verification: $VERIFY_OUTCOME. Integrity gates: $GATES_OUTCOME. Review this PR to merge the verification report, rotation state, and gated profile updates."
+          pr_url=$(gh pr create --base main --head "$branch" --title "$subject" --body "$body" "${labels[@]}")
+          printf '%s\n\n[Pull Request](%s)\n' "$body" "$pr_url" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Apply and verify over-limit changes
         id: over_limit
@@ -180,10 +178,8 @@ jobs:
           branch="review/veracity/over-limit/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           gh label create "$REVIEW_LABEL" --color d93f0b --description "Bot change held for a human" --force
           git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin "HEAD:refs/heads/$branch"
-          compare="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1"
-          printf '[Compare over-limit changes with main](%s)\n' "$compare" >> "$GITHUB_STEP_SUMMARY"
-          printf '\n[Open a pull request for normal CI](%s)\n' "$compare" >> "$RUNNER_TEMP/review-pr-body.md"
-          gh issue create --title "$subject" --label "$REVIEW_LABEL" --body-file "$RUNNER_TEMP/review-pr-body.md"
+          pr_url=$(gh pr create --base main --head "$branch" --title "$subject" --label "$REVIEW_LABEL" --body-file "$RUNNER_TEMP/review-pr-body.md")
+          printf '[Over-limit changes PR](%s)\n' "$pr_url" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Fail the run if verification or gates failed
         if: always() && (steps.verify.outcome == 'failure' || steps.gates.outcome == 'failure')

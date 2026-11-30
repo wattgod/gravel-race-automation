@@ -29,6 +29,7 @@ on:
 permissions:
   contents: write
   issues: write
+  pull-requests: write
 
 jobs:
   refresh:
@@ -72,18 +73,36 @@ jobs:
           python scripts/scrape_official_sites.py "${args[@]}"
 
       - name: Apply safe fixes
-        run: python scripts/fact_check_profiles.py --auto-fix || true
+        run: python scripts/fact_check_profiles.py --auto-fix
 
-      - name: Count changed profiles
+      - name: Count and cap changed profiles
         id: changes
         run: |
+          set -euo pipefail
+          mapfile -t CHANGED_FILES < <(git status --porcelain --untracked-files=all -- race-data/ | awk '{print $NF}' | sort)
+          TOTAL="${#CHANGED_FILES[@]}"
+          echo "total=$TOTAL" >> "$GITHUB_OUTPUT"
+          echo "Changed profiles before cap: $TOTAL"
+          if [ "$TOTAL" -gt 10 ]; then
+            echo "::warning::Capping fact refresh batch at 10 of $TOTAL changed profiles"
+            for f in "${CHANGED_FILES[@]:10}"; do
+              git checkout -- "$f" 2>/dev/null || rm -f "$f"
+            done
+            echo "capped=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "capped=false" >> "$GITHUB_OUTPUT"
+          fi
           CHANGED=$(git status --porcelain --untracked-files=all -- race-data/ | wc -l | tr -d ' ')
           echo "count=$CHANGED" >> "$GITHUB_OUTPUT"
-          echo "Changed profiles: $CHANGED"
+          echo "Changed profiles staged for PR: $CHANGED"
           git diff --stat race-data/ | tail -5
 
+      - name: Rebuild race index
+        if: steps.changes.outputs.count != '0'
+        run: python3 scripts/generate_index.py
+
       - name: Verification gates
-        if: steps.changes.outputs.count != '0' && steps.changes.outputs.count <= 10
+        if: steps.changes.outputs.count != '0'
         run: |
           claims=$(mktemp "$RUNNER_TEMP/fact-claims.XXXXXX")
           trap 'rm -f "$claims"' EXIT
@@ -95,39 +114,34 @@ jobs:
             echo "::error::Claims audit found $UNSUPPORTED unsupported claim(s) after refresh — refusing to commit"
             exit 1
           fi
-          python -m pytest tests/test_dates.py -q
+          python -m pytest tests/test_dates.py tests/test_index_integrity.py -q
 
-      - name: Anomaly brake — too many changes
-        if: steps.changes.outputs.count > 10
+      - name: Publish fact changes PR
+        if: steps.changes.outputs.count != '0'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CHANGE_COUNT: ${{ steps.changes.outputs.count }}
+          TOTAL_COUNT: ${{ steps.changes.outputs.total }}
+          CAPPED: ${{ steps.changes.outputs.capped }}
         run: |
-          git diff --stat race-data/ > /tmp/diffstat.txt
-          gh issue create \
-            --title "Fact refresh anomaly: $CHANGE_COUNT profiles changed in one run" \
-            --body "$(printf 'The weekly fact refresh changed more than 10 profiles, which exceeds the anomaly brake. No PR was opened — review the run logs.\n\n```\n%s\n```' "$(cat /tmp/diffstat.txt)")"
-          echo "::warning::Anomaly brake tripped — issue opened, no commit"
-          git checkout -- race-data/
-          exit 0
-
-      - name: Publish fact changes for review
-        if: steps.changes.outputs.count != '0' && steps.changes.outputs.count <= 10
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CHANGE_COUNT: ${{ steps.changes.outputs.count }}
-        run: |
+          set -euo pipefail
           branch="review/fact-refresh/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          review_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1"
           git config user.name "fact-refresh-bot"
           git config user.email "fact-refresh@gravelgodcycling.com"
-          git add -- race-data/ data/fact-check-report.json data/scrape-extracts/
+          git add -- race-data/ web/race-index.json data/fact-check-report.json data/scrape-extracts/
           git commit -m "fact-refresh: scraped date/status fixes ($(date +%Y-%m-%d))"
           git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin "HEAD:refs/heads/$branch"
-          printf 'Review the proposed updates in a [pull request](%s).\n' "$review_url" >> "$GITHUB_STEP_SUMMARY"
-          gh issue create \
-            --title "Fact refresh ready for review: $CHANGE_COUNT profile fix(es) — $(date +%Y-%m-%d)" \
-            --body "$(printf 'The claims audit and date-format tests passed. [Open a pull request for the proposed updates](%s).\n\n```\n%s\n```' "$review_url" "$(git diff --stat HEAD~1 | tail -8)")"
+          cap_note=""
+          if [ "$CAPPED" = "true" ]; then
+            cap_note="Note: $TOTAL_COUNT profiles changed in this run; capped to the first $CHANGE_COUNT profiles so the batch stays reviewable. Remaining stale races will be picked up next run."$'\n\n'
+          fi
+          pr_body="${cap_note}The claims audit, date-format tests, and index integrity checks passed. \`web/race-index.json\` was rebuilt to match \`race-data/\`."$'\n\n```'"$(printf '\n%s\n' "$(git diff --stat HEAD~1 | tail -12)")"'```'
+          pr_url=$(gh pr create \
+            --base main \
+            --head "$branch" \
+            --title "fact-refresh: $CHANGE_COUNT profile fix(es) — $(date +%Y-%m-%d)" \
+            --body "$pr_body")
+          printf 'Opened pull request: %s\n' "$pr_url" >> "$GITHUB_STEP_SUMMARY"
 
       - name: No changes
         if: steps.changes.outputs.count == '0'

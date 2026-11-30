@@ -424,7 +424,7 @@ def prepare(destination: Path, scope: str, slug: str | None) -> None:
             raise ValueError(f"Race {selected} has no valid vitals; repair its source profile")
         suppressed = rd["vitals"].get("course_status") == "source_blocked" or bool(rd.get("taking_a_break")) or not rd.get("race_plan_eligible", True)
         endure_href = (endure_plan_url(rd, campaign="race_profile")
-                       if not suppressed and selected in ENDURE_PRIMARY_RACES else None)
+                       if not suppressed else None)
         offer = Markup(); offer.feed("" if suppressed or endure_href else generator.build_custom_plan_offer(rd))
         hrefs = [a["href"] for a in offer.anchors if a.get("data-cta") == "approved_custom_plan"]
         if not suppressed and not (hrefs or endure_href):

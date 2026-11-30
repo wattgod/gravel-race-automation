@@ -21,8 +21,10 @@ sys.path.insert(0, str(Path(__file__).parent))
 sys.path.append(str(Path(__file__).parent.parent / "scripts"))
 from race_facts import is_ranked  # noqa: E402
 from brand_tokens import COLORS, get_favicon_head_snippet, get_font_face_css, get_ga4_head_snippet, get_tokens_css, SITE_BASE_URL
+from endure_offer import ENDURE_TRIAL_NOTE, endure_signup_url
 from season import season_year
 from shared_header import get_site_header_css, get_site_header_html, get_site_header_js
+from shared_footer import get_mega_footer_css, get_mega_footer_html
 from cookie_consent import get_consent_banner_html
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -53,6 +55,7 @@ def build_power_rankings_page(races: list) -> str:
     tokens = get_tokens_css()
 
     canonical = f"{SITE_BASE_URL}/race/power-rankings-{SEASON_YEAR}/"
+    endure_url = endure_signup_url(medium="power-rankings", campaign="endure_plan", content=f"power-rankings-{SEASON_YEAR}")
     title = f"Gravel Race Power Rankings {SEASON_YEAR} — All {len(races)} Races Ranked | Gravel God"
     description = (
         f"The definitive {SEASON_YEAR} gravel race power rankings. "
@@ -318,25 +321,83 @@ body {{ margin: 0; background: var(--gg-color-warm-paper); }}
 .gg-pr-cta {{
   background: var(--gg-color-dark-brown);
   color: var(--gg-color-warm-paper);
-  padding: 32px;
+  padding: 36px 32px;
   margin: 32px -24px;
+  border-top: 3px solid var(--gg-color-teal);
+  border-bottom: 3px solid var(--gg-color-teal);
   text-align: center;
 }}
-.gg-pr-cta h2 {{ font-family: var(--gg-font-editorial); font-size: 22px; color: var(--gg-color-warm-paper); margin: 0 0 12px; }}
-.gg-pr-cta p {{ font-size: 14px; line-height: 1.6; margin: 0 0 16px; }}
+.gg-pr-cta-kicker {{
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gg-color-light-teal);
+  margin-bottom: 8px;
+}}
+.gg-pr-cta h2 {{ font-family: var(--gg-font-editorial); font-size: 24px; color: var(--gg-color-warm-paper); margin: 0 0 12px; }}
+.gg-pr-cta p {{ font-family: var(--gg-font-editorial); font-size: 15px; line-height: 1.6; color: var(--gg-color-tan); max-width: 560px; margin: 0 auto 18px; }}
 .gg-pr-cta-btn {{
   display: inline-block;
   padding: 12px 28px;
+  font-family: var(--gg-font-data);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
   text-decoration: none;
-  border: 2px solid var(--gg-color-warm-paper);
-  color: var(--gg-color-warm-paper);
-  transition: all 0.2s;
+  border: 2px solid var(--gg-color-teal);
+  background: var(--gg-color-teal);
+  color: var(--gg-color-white);
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }}
-.gg-pr-cta-btn:hover {{ background: var(--gg-color-warm-paper); color: var(--gg-color-dark-brown); }}
+.gg-pr-cta-btn:hover {{ background: var(--gg-color-warm-paper); color: var(--gg-color-dark-brown); border-color: var(--gg-color-warm-paper); }}
+.gg-pr-cta-terms {{ font-family: var(--gg-font-data); font-size: 11px; color: var(--gg-color-tan); margin: 12px auto 0 !important; }}
+.gg-pr-capture {{
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--gg-color-primary-brown);
+}}
+.gg-pr-capture-label {{
+  font-family: var(--gg-font-data);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--gg-color-tan);
+  margin: 0 auto 10px !important;
+}}
+.gg-pr-capture-form {{
+  display: flex;
+  gap: 8px;
+  max-width: 420px;
+  margin: 0 auto;
+}}
+.gg-pr-capture-input {{
+  flex: 1;
+  padding: 10px 12px;
+  border: 2px solid var(--gg-color-tan);
+  background: var(--gg-color-warm-paper);
+  color: var(--gg-color-dark-brown);
+  font-family: var(--gg-font-data);
+  font-size: 13px;
+}}
+.gg-pr-capture-submit {{
+  padding: 10px 18px;
+  border: 2px solid var(--gg-color-gold);
+  background: var(--gg-color-gold);
+  color: var(--gg-color-white);
+  font-family: var(--gg-font-data);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+}}
+.gg-pr-capture-submit:hover {{ background: var(--gg-color-light-gold); border-color: var(--gg-color-light-gold); color: var(--gg-color-dark-brown); }}
+.gg-pr-capture-msg {{ font-family: var(--gg-font-data); font-size: 12px; color: var(--gg-color-light-teal); margin: 10px auto 0 !important; }}
+
+{get_mega_footer_css()}
 
 .gg-pr-footer {{
   padding: 24px 0;
@@ -413,9 +474,19 @@ body {{ margin: 0; background: var(--gg-color-warm-paper); }}
   </div>
 
   <section class="gg-pr-cta">
-    <h2>Get Notified When Rankings Update</h2>
-    <p>Subscribe to the Gravel God newsletter for ranking changes, new entries, and exclusive race analysis.</p>
-    <a href="https://gravelgodcycling.substack.com" class="gg-pr-cta-btn" target="_blank" rel="noopener">Subscribe Free</a>
+    <span class="gg-pr-cta-kicker">ENDURE RACE PLANNER</span>
+    <h2>Ready to Train for One of the Top {len(races)}?</h2>
+    <p>Build an adaptive gravel training plan in Endure calibrated to your target race date, course demands, and weekly hours.</p>
+    <a href="{esc(endure_url)}" class="gg-pr-cta-btn" data-ga="endure_plan_click" data-ga-surface="power-rankings">Start Free 14-Day Trial</a>
+    <p class="gg-pr-cta-terms">{esc(ENDURE_TRIAL_NOTE)}. Cancel anytime.</p>
+    <div class="gg-pr-capture">
+      <p class="gg-pr-capture-label">Or get notified when rankings update:</p>
+      <form id="gg-pr-email-form" class="gg-pr-capture-form">
+        <input type="email" name="email" class="gg-pr-capture-input" placeholder="you@example.com" required aria-label="Email address">
+        <input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off">
+        <button type="submit" class="gg-pr-capture-submit">Get Updates</button>
+      </form>
+    </div>
   </section>
 
   <footer class="gg-pr-footer">
@@ -426,6 +497,8 @@ body {{ margin: 0; background: var(--gg-color-warm-paper); }}
   </footer>
 
 </div>
+
+{get_mega_footer_html()}
 
 <script>
 (function() {{
@@ -471,6 +544,33 @@ body {{ margin: 0; background: var(--gg-color-warm-paper); }}
 
   // Apply default filter (gravel only) on load
   applyFilter();
+
+  var prForm = document.getElementById('gg-pr-email-form');
+  if (prForm) {{
+    prForm.addEventListener('submit', function(e) {{
+      e.preventDefault();
+      var email = prForm.email.value.trim();
+      if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return;
+      if (prForm.website && prForm.website.value) return;
+      var btn = prForm.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      fetch('https://fueling-lead-intake.gravelgodcoaching.workers.dev', {{
+        method: 'POST',
+        headers: {{ 'Content-Type': 'application/json' }},
+        body: JSON.stringify({{ email: email, source: 'power_rankings', website: prForm.website.value }})
+      }}).then(function(r) {{
+        if (!r.ok) throw new Error('bad status');
+        if (typeof gtag === 'function') gtag('event', 'email_capture', {{ source: 'power_rankings' }});
+        while (prForm.firstChild) prForm.removeChild(prForm.firstChild);
+        var msg = document.createElement('p');
+        msg.className = 'gg-pr-capture-msg';
+        msg.textContent = 'You are on the list for ranking updates.';
+        prForm.appendChild(msg);
+      }}).catch(function() {{
+        if (btn) btn.disabled = false;
+      }});
+    }});
+  }}
 }})();
 </script>
 

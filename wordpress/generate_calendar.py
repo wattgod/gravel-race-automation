@@ -37,7 +37,9 @@ sys.path.append(str(Path(__file__).parent.parent / "scripts"))
 from race_facts import is_ranked, may_estimate  # noqa: E402
 from season import PAST, estimate_next, parse_edition, season_year  # noqa: E402
 from brand_tokens import COLORS, get_favicon_head_snippet, get_font_face_css, get_ga4_head_snippet, get_tokens_css, SITE_BASE_URL
-from shared_header import get_site_header_css, get_site_header_html
+from endure_offer import ENDURE_TRIAL_NOTE, endure_signup_url
+from shared_header import get_site_header_css, get_site_header_html, get_site_header_js
+from shared_footer import get_mega_footer_css, get_mega_footer_html
 from cookie_consent import get_consent_banner_html
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -241,6 +243,7 @@ def build_calendar_page(races: list, year: int = None, editions: dict = None,
         )
 
     canonical = f"{SITE_BASE_URL}/race/calendar/{year}/"
+    endure_url = endure_signup_url(medium="calendar", campaign="endure_plan", content=f"calendar-{year}")
     if archive:
         hero_sub = (f'{len(races)} events &middot; '
                     f'<a href="/race/calendar/{SEASON_YEAR}/">{SEASON_YEAR} calendar &rarr;</a>')
@@ -437,25 +440,83 @@ body {{ margin: 0; background: var(--gg-color-warm-paper); }}
 .gg-cal-cta {{
   background: var(--gg-color-dark-brown);
   color: var(--gg-color-warm-paper);
-  padding: 32px;
+  padding: 36px 32px;
   margin: 32px -24px;
+  border-top: 3px solid var(--gg-color-teal);
+  border-bottom: 3px solid var(--gg-color-teal);
   text-align: center;
 }}
-.gg-cal-cta h2 {{ font-family: var(--gg-font-editorial); font-size: 22px; color: var(--gg-color-warm-paper); margin: 0 0 12px; border: none; }}
-.gg-cal-cta p {{ font-size: 14px; line-height: 1.6; margin: 0 0 16px; }}
+.gg-cal-cta-kicker {{
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gg-color-light-teal);
+  margin-bottom: 8px;
+}}
+.gg-cal-cta h2 {{ font-family: var(--gg-font-editorial); font-size: 24px; color: var(--gg-color-warm-paper); margin: 0 0 12px; border: none; }}
+.gg-cal-cta p {{ font-family: var(--gg-font-editorial); font-size: 15px; line-height: 1.6; color: var(--gg-color-tan); max-width: 560px; margin: 0 auto 18px; }}
 .gg-cal-cta-btn {{
   display: inline-block;
   padding: 12px 28px;
+  font-family: var(--gg-font-data);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
   text-decoration: none;
-  border: 2px solid var(--gg-color-warm-paper);
-  color: var(--gg-color-warm-paper);
-  transition: all 0.2s;
+  border: 2px solid var(--gg-color-teal);
+  background: var(--gg-color-teal);
+  color: var(--gg-color-white);
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }}
-.gg-cal-cta-btn:hover {{ background: var(--gg-color-warm-paper); color: var(--gg-color-dark-brown); }}
+.gg-cal-cta-btn:hover {{ background: var(--gg-color-warm-paper); color: var(--gg-color-dark-brown); border-color: var(--gg-color-warm-paper); }}
+.gg-cal-cta-terms {{ font-family: var(--gg-font-data); font-size: 11px; color: var(--gg-color-tan); margin: 12px auto 0 !important; }}
+.gg-cal-capture {{
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--gg-color-primary-brown);
+}}
+.gg-cal-capture-label {{
+  font-family: var(--gg-font-data);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--gg-color-tan);
+  margin: 0 auto 10px !important;
+}}
+.gg-cal-capture-form {{
+  display: flex;
+  gap: 8px;
+  max-width: 420px;
+  margin: 0 auto;
+}}
+.gg-cal-capture-input {{
+  flex: 1;
+  padding: 10px 12px;
+  border: 2px solid var(--gg-color-tan);
+  background: var(--gg-color-warm-paper);
+  color: var(--gg-color-dark-brown);
+  font-family: var(--gg-font-data);
+  font-size: 13px;
+}}
+.gg-cal-capture-submit {{
+  padding: 10px 18px;
+  border: 2px solid var(--gg-color-gold);
+  background: var(--gg-color-gold);
+  color: var(--gg-color-white);
+  font-family: var(--gg-font-data);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+}}
+.gg-cal-capture-submit:hover {{ background: var(--gg-color-light-gold); border-color: var(--gg-color-light-gold); color: var(--gg-color-dark-brown); }}
+.gg-cal-capture-msg {{ font-family: var(--gg-font-data); font-size: 12px; color: var(--gg-color-light-teal); margin: 10px auto 0 !important; }}
+
+{get_mega_footer_css()}
 
 .gg-cal-footer {{
   padding: 24px 0;
@@ -515,9 +576,19 @@ body {{ margin: 0; background: var(--gg-color-warm-paper); }}
   {tbd_section}
 
   <section class="gg-cal-cta">
-    <h2>Get Race Reminders</h2>
-    <p>Subscribe to the Gravel God newsletter for registration alerts, training tips, and race previews delivered to your inbox.</p>
-    <a href="https://gravelgodcycling.substack.com" class="gg-cal-cta-btn" target="_blank" rel="noopener">Subscribe Free</a>
+    <span class="gg-cal-cta-kicker">ENDURE RACE PLANNER</span>
+    <h2>Picked Your {year} Target Race?</h2>
+    <p>Build an adaptive gravel training plan in Endure calibrated to your race date, distance, and weekly hours.</p>
+    <a href="{esc(endure_url)}" class="gg-cal-cta-btn" data-ga="endure_plan_click" data-ga-surface="calendar">Start Free 14-Day Trial</a>
+    <p class="gg-cal-cta-terms">{esc(ENDURE_TRIAL_NOTE)}. Cancel anytime.</p>
+    <div class="gg-cal-capture">
+      <p class="gg-cal-capture-label">Or get {year} date changes &amp; registration alerts by email:</p>
+      <form id="gg-cal-email-form" class="gg-cal-capture-form">
+        <input type="email" name="email" class="gg-cal-capture-input" placeholder="you@example.com" required aria-label="Email address">
+        <input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off">
+        <button type="submit" class="gg-cal-capture-submit">Get Alerts</button>
+      </form>
+    </div>
   </section>
 
   <footer class="gg-cal-footer">
@@ -528,7 +599,10 @@ body {{ margin: 0; background: var(--gg-color-warm-paper); }}
 
 </div>
 
+{get_mega_footer_html()}
+
 <script>
+{get_site_header_js()}
 (function() {{
   var tierBtns = document.querySelectorAll('.gg-cal-filter-btn');
   var regionSel = document.getElementById('gg-cal-region-filter');
@@ -563,6 +637,33 @@ body {{ margin: 0; background: var(--gg-color-warm-paper); }}
     regionSel.addEventListener('change', function() {{
       activeRegion = regionSel.value;
       applyFilters();
+    }});
+  }}
+
+  var calForm = document.getElementById('gg-cal-email-form');
+  if (calForm) {{
+    calForm.addEventListener('submit', function(e) {{
+      e.preventDefault();
+      var email = calForm.email.value.trim();
+      if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return;
+      if (calForm.website && calForm.website.value) return;
+      var btn = calForm.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      fetch('https://fueling-lead-intake.gravelgodcoaching.workers.dev', {{
+        method: 'POST',
+        headers: {{ 'Content-Type': 'application/json' }},
+        body: JSON.stringify({{ email: email, source: 'calendar', website: calForm.website.value }})
+      }}).then(function(r) {{
+        if (!r.ok) throw new Error('bad status');
+        if (typeof gtag === 'function') gtag('event', 'email_capture', {{ source: 'calendar' }});
+        while (calForm.firstChild) calForm.removeChild(calForm.firstChild);
+        var msg = document.createElement('p');
+        msg.className = 'gg-cal-capture-msg';
+        msg.textContent = 'You are on the list for calendar alerts.';
+        calForm.appendChild(msg);
+      }}).catch(function() {{
+        if (btn) btn.disabled = false;
+      }});
     }});
   }}
 }})();

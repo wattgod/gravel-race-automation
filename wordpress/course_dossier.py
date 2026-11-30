@@ -24,7 +24,7 @@ import re
 from datetime import date
 from pathlib import Path
 
-from endure_offer import ENDURE_RACE_CTA
+from endure_offer import ENDURE_RACE_CTA, ENDURE_TRIAL_NOTE
 from pricing import BLOCK_PRICE, BLOCK_WEEKS
 from season import PAST, UPCOMING, canonical, estimate_next, parse_edition
 from season import today as season_today
@@ -440,10 +440,13 @@ def build_course_card(rd: dict, geo: dict | None, elev: dict | None,
 
 def build_yours_card(rd: dict, *, planner_route: str | None, plan_href: str | None,
                      coaching_href: str | None, target: dict | None,
-                     on: date | None = None, endure: bool = False) -> str:
+                     on: date | None = None, endure: bool = False,
+                     fallback_href: str | None = None) -> str:
     """Estimator (pages with the finish-time planner) and the plan offer
-    (pages that sell one). '' when the page has neither."""
+    (pages that sell one), or a non-race-specific Endure pivot when race
+    marketing is suppressed. '' when the page has none."""
     parts = []
+    slug = rd.get('slug', '')
     if planner_route is not None:
         parts.append(f'''<form class="gg-cd-well gg-cd-est" data-cd-estimator novalidate>
       <div class="gg-cd-q">How long will it take you?</div>
@@ -462,15 +465,23 @@ def build_yours_card(rd: dict, *, planner_route: str | None, plan_href: str | No
                  'Or have me coach you all season &rarr;</a>') if coaching_href else ''
         cta = "approved_endure_plan" if endure else "approved_custom_plan"
         label = ENDURE_RACE_CTA if endure else "Start my plan"
-        rate = '' if endure else f'<div class="gg-cd-fine">{esc(PRICE_RATE)}. Cancel any time.</div>'
+        ga_attrs = (
+            f' data-ga="endure_plan_click" data-ga-surface="race-page" data-ga-race="{esc(slug)}"'
+            if endure else ''
+        )
+        rate = (f'<div class="gg-cd-fine">{esc(ENDURE_TRIAL_NOTE)}</div>' if endure
+                else f'<div class="gg-cd-fine">{esc(PRICE_RATE)}. Cancel any time.</div>')
         parts.append(f'''<div class="gg-cd-plan">{strip}</div>
-    <a class="gg-cd-buy" href="{esc(plan_href)}" data-cta="{cta}">{esc(label)}</a>
+    <a class="gg-cd-buy" href="{esc(plan_href)}" data-cta="{cta}"{ga_attrs}>{esc(label)}</a>
     {rate}
     {coach}''')
+    elif fallback_href:
+        parts.append(f'''<div class="gg-cd-plan"><div class="gg-cd-q">Training for another gravel race?</div><p class="gg-cd-fine">Build a custom adaptive plan in Endure &mdash; {esc(ENDURE_TRIAL_NOTE)}.</p></div>
+    <a class="gg-cd-buy" href="{esc(fallback_href)}" data-cta="endure_fallback" data-ga="endure_plan_click" data-ga-surface="race-page-fallback" data-ga-race="{esc(slug)}">Build a custom adaptive plan in Endure</a>''')
     if not parts:
         return ''
-    section_name = "endure-plan" if endure else "custom-plan"
-    section = f' data-measure-section="{section_name}"' if plan_href else ''
+    section_name = "endure-plan" if endure else ("endure-fallback" if (fallback_href and not plan_href) else "custom-plan")
+    section = f' data-measure-section="{section_name}"' if (plan_href or fallback_href) else ''
     return f'''<div class="gg-cd-card gg-cd-yours" id="plan"{section}>
     <div class="gg-cd-lab">Your {esc(rd['name'])}</div>
     {''.join(parts)}

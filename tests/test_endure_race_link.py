@@ -45,7 +45,10 @@ def test_every_listed_race_builds_a_valid_link_and_is_in_the_2_year_window():
 
 
 def test_no_link_for_unlisted_races_unsure_dates_or_past_dates():
-    assert offer.endure_plan_url(_race("leadville-100"), TODAY) is None  # not on the list
+    # Dynamic rollout: active races beyond the original 15-race allowlist now get links.
+    assert offer.endure_plan_url(_race("leadville-100"), TODAY)
+    assert offer.endure_plan_url(_race("bighorn-gravel"), TODAY)
+    assert offer.is_endure_primary(_race("bighorn-gravel"), TODAY)
     r = _race("unbound-200")
     for text in ["2027: TBD", "2027: June 5 (PATTERN ESTIMATE)", "2027: June 5-7", "June 5", "2027: Feb 30", "2026: June 5"]:
         r2 = {**r, "vitals": {**r["vitals"], "date_specific": text}}
@@ -54,12 +57,16 @@ def test_no_link_for_unlisted_races_unsure_dates_or_past_dates():
     for key in ("distance_mi", "elevation_ft"):
         r3 = {**r, "vitals": {**r["vitals"], key: None}}
         assert offer.endure_plan_url(r3, TODAY) is None, key
+    # Suppressed races never get a race-specific Endure handoff link.
+    assert offer.endure_plan_url({**r, "taking_a_break": {"label": "Paused"}}, TODAY) is None
+    assert offer.endure_plan_url({**r, "vitals": {**r["vitals"], "course_status": "source_blocked"}}, TODAY) is None
+    assert offer.endure_plan_url({**r, "race_plan_eligible": False}, TODAY) is None
 
 
 def test_beta_race_page_uses_primary_endure_cta_with_one_plan_ask():
-    """Course Dossier (mock 6, #675): beta race pages carry one primary Endure
+    """Course Dossier (mock 6, #675): eligible race pages carry one primary Endure
     CTA and no retired secondary cross-sell link."""
-    for slug in ("the-gralloch", "mid-south", "low-gap-grasshopper", "huffmaster-grasshopper"):
+    for slug in ("the-gralloch", "mid-south", "low-gap-grasshopper", "huffmaster-grasshopper", "bighorn-gravel"):
         html = generate_page(normalize_race_data({"race": _race(slug)}), [])
         assert 'data-cta="approved_endure_plan"' in html, slug
         assert f"race={slug}" in html, slug
@@ -69,7 +76,10 @@ def test_beta_race_page_uses_primary_endure_cta_with_one_plan_ask():
 
 
 def test_page_without_listing_has_no_endure_link():
-    html = generate_page(normalize_race_data({"race": _race("leadville-100")}), [])
+    # Active race without a confirmed future date falls back to custom plan.
+    undated = _race("leadville-100")
+    undated = {**undated, "vitals": {**undated["vitals"], "date_specific": "2027: TBD"}}
+    html = generate_page(normalize_race_data({"race": undated}), [])
     assert 'data-cta="approved_custom_plan"' in html
     assert 'data-cta="approved_endure_plan"' not in html
     assert 'data-cta="endure_plan"' not in html and "Or train in Endure" not in html

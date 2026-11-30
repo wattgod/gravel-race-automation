@@ -51,7 +51,7 @@ from shared_footer import get_mega_footer_css, get_mega_footer_html
 from shared_header import get_site_header_css, get_site_header_html, get_site_header_js
 from pricing import plan_quote_js
 import plan_offer
-from endure_offer import ENDURE_PLAN_COPY, ENDURE_PRIMARY_RACES, endure_plan_url
+from endure_offer import ENDURE_PLAN_COPY, ENDURE_PRIMARY_RACES, endure_plan_url, endure_signup_url
 from page_dates import race_updated_date
 from fact_consistency import check_race
 from race_calculator import build_race_calculator, get_race_calculator_css, race_calculator_context
@@ -1396,8 +1396,18 @@ def build_radar_charts(
     </div>'''
 
 
-def build_sticky_cta(race_name: str, slug: str = "") -> str:
+def build_sticky_cta(race_name: str, slug: str = "", *, endure_href: Optional[str] = None) -> str:
     """Build sticky bottom CTA bar HTML."""
+    if endure_href:
+        return f'''<div class="gg-sticky-cta" id="gg-sticky-cta">
+  <div class="gg-sticky-cta-inner">
+    <span class="gg-sticky-cta-name">{esc(race_name)}</span>
+    <div style="display:flex;align-items:center;gap:12px">
+      <a href="{esc(endure_href)}" class="gg-btn" id="gg-sticky-cta-link" data-cta="endure_sticky" data-ga="endure_plan_click" data-ga-surface="sticky-bar" data-ga-race="{esc(slug)}"><span id="gg-sticky-cta-text">START FREE 14-DAY TRIAL</span></a>
+      <button class="gg-sticky-dismiss" id="gg-sticky-dismiss" aria-label="Dismiss">&times;</button>
+    </div>
+  </div>
+</div>'''
     plan_href = f"{TRAINING_PLANS_URL}?race={esc(slug)}" if slug else esc(TRAINING_PLANS_URL)
     return f'''<div class="gg-sticky-cta" id="gg-sticky-cta">
   <div class="gg-sticky-cta-inner">
@@ -1638,7 +1648,7 @@ if ('IntersectionObserver' in window) {
       try { sessionStorage.setItem('gg-cta-dismissed', '1'); } catch(e) {}
     });
   }
-  var hero = document.querySelector('.gg-hero');
+  var hero = document.querySelector('.gg-hero, .gg-cd-hero');
   var training = document.getElementById('training');
 
   var heroVisible = true;
@@ -8021,9 +8031,11 @@ def generate_page(rd: dict, race_index: list = None, external_assets: dict = Non
                          route_cite=route_n, finish_outlook=finish_outlook)
 
     endure_href = (endure_plan_url(rd, campaign="race_profile")
-                   if not suppress_plan_marketing and rd['slug'] in ENDURE_PRIMARY_RACES else None)
+                   if not suppress_plan_marketing else None)
     plan_href = (None if suppress_plan_marketing else
                  endure_href or f"{TRAINING_PLANS_URL}?race={rd['slug']}&src=race_profile")
+    fallback_href = (endure_signup_url(medium="race-page-fallback", campaign="endure_plan")
+                     if suppress_plan_marketing else None)
     coaching_href = None if suppress_plan_marketing else f"{COACHING_URL}?race={rd['slug']}"
     target = cd.plan_target(rd)
     fold = cd.build_fold([
@@ -8031,7 +8043,7 @@ def generate_page(rd: dict, race_index: list = None, external_assets: dict = Non
         cd.build_course_card(rd, geo, elev, route_n),
         cd.build_yours_card(rd, planner_route=planner_cfg['edition_short'] if planner_cfg else None,
                             plan_href=plan_href, coaching_href=coaching_href, target=target,
-                            endure=bool(endure_href)),
+                            endure=bool(endure_href), fallback_href=fallback_href),
     ])
 
     ratings = cd.build_ratings(rd, COURSE_DIMS, OPINION_DIMS, DIM_LABELS, _parse_score, n_sources)
@@ -8062,7 +8074,10 @@ def generate_page(rd: dict, race_index: list = None, external_assets: dict = Non
                      + ([cd.weather_citation_item(weather_n)] if race_day else []))
     citations_sec = build_citations_section(rd, extra_items=extra_sources or None)
     footer = build_footer(rd)
-    sticky_cta = ''
+    sticky_endure_href = (endure_plan_url(rd, medium="sticky-bar", campaign="endure_plan")
+                          if not suppress_plan_marketing else None)
+    sticky_cta = (build_sticky_cta(rd['name'], rd['slug'], endure_href=sticky_endure_href)
+                  if sticky_endure_href else '')
     latest = build_latest_sidebar(rd, (race_intel or {}).get(rd['slug'], []))
 
     # Race day, Should you, Logistics and History pair up two to a row on

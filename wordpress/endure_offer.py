@@ -51,11 +51,12 @@ def get_endure_offer_html() -> str:
 
 ENDURE_RACE_CTA = "Train for this race in Endure"
 
+ENDURE_TRIAL_NOTE = "Start free 14-day trial \u00b7 $24/month after 14 days free"
+
 ENDURE_PLAN_COPY = "Or train in Endure: $24/month, 14 days free"
 
-# Beta: these verified race pages carry the primary Endure race-signup link
-# (spec G-A, 10-20 races). Each has a single confirmed 2027 date, distance, and
-# climbing figure so sign-up is pre-filled. Pages whose date lapses drop it.
+# Legacy beta allowlist kept exported for backwards-compatible imports.
+# Eligibility is now computed dynamically by is_endure_primary() / endure_plan_url().
 ENDURE_PLAN_RACES = frozenset({
     "unbound-100", "unbound-200", "mid-south", "ukiah-mendo-gravel-epic",
     "bootlegger-100", "the-gralloch", "low-gap-grasshopper", "huffmaster-grasshopper",
@@ -63,6 +64,30 @@ ENDURE_PLAN_RACES = frozenset({
     "oregon-coast-gravel-epic", "barry-roubaix", "hungry-bear-100",
 })
 ENDURE_PRIMARY_RACES = ENDURE_PLAN_RACES
+
+
+def endure_signup_url(
+    *,
+    medium: str = "referral",
+    campaign: str = "endure_plan",
+    content: "str | None" = None,
+    race: "str | None" = None,
+) -> str:
+    """Generic Endure sign-up link for non-race surfaces and fallbacks."""
+    params = {
+        "source": "ggc",
+        "intent": "training",
+        "utm_source": "gravel-god",
+        "utm_medium": medium,
+        "utm_campaign": campaign,
+    }
+    if content:
+        params["utm_content"] = content
+    if race:
+        clean_slug = re.sub(r"[^a-z0-9-]", "", str(race).strip().lower())
+        if clean_slug:
+            params["race"] = clean_slug
+    return "https://endurelabs.app/sign-up?" + urlencode(params)
 
 _MONTHS = {m: i for i, m in enumerate(
     ["January", "February", "March", "April", "May", "June", "July", "August",
@@ -103,13 +128,52 @@ def _climbing_ft(vitals: dict) -> "str | None":
     return _number(float(match.group(1).replace(",", ""))) if match else None
 
 
-def endure_plan_url(race: dict, today: "date | None" = None, *, campaign: str = "endure_plan") -> "str | None":
+def _is_suppressed(race: dict) -> bool:
+    """True when a race is cancelled, taking a break, inactive, or source-blocked."""
+    vitals = race.get("vitals") or {}
+    if vitals.get("course_status") == "source_blocked":
+        return True
+    if race.get("taking_a_break"):
+        return True
+    if race.get("race_plan_eligible") is False:
+        return True
+    elig = race.get("eligibility") or {}
+    if isinstance(elig, dict):
+        if elig.get("race_plan_eligible") is False:
+            return True
+        elig_status = str(elig.get("status") or "").strip().lower()
+        if elig_status and elig_status != "active":
+            return True
+    status = str(race.get("status") or "").strip().lower()
+    if status and status != "active":
+        return True
+    return False
+
+
+def _discipline(race: dict) -> str:
+    raw = race.get("discipline")
+    if not raw:
+        rating = race.get("gravel_god_rating") or {}
+        if isinstance(rating, dict):
+            raw = rating.get("discipline")
+    clean = str(raw or "gravel").strip().lower()
+    return clean if clean else "gravel"
+
+
+def endure_plan_url(
+    race: dict,
+    today: "date | None" = None,
+    *,
+    medium: str = "race-page",
+    campaign: str = "endure_plan",
+) -> "str | None":
     """Endure sign-up link carrying the race facts (read by Endure's race hand-off).
 
-    Returns None unless the race is on the beta list and has a confirmed future
-    date, distance and climbing.
+    Dynamically eligible for any active, non-suppressed race with a confirmed
+    future date (within 2 years), valid distance, and climbing figure.
     """
-    if race.get("slug") not in ENDURE_PLAN_RACES:
+    slug = str(race.get("slug") or "").strip()
+    if not slug or _is_suppressed(race):
         return None
     vitals = race.get("vitals") or {}
     when = _race_date(vitals, today or date.today())
@@ -119,13 +183,18 @@ def endure_plan_url(race: dict, today: "date | None" = None, *, campaign: str = 
     if not (when and distance and climbing and isinstance(name, str) and name.strip()):
         return None
     return "https://endurelabs.app/sign-up?" + urlencode({
-        "race": race["slug"],
+        "race": slug,
         "race_name": name.strip(),
         "race_date": when.isoformat(),
         "distance_mi": distance,
         "elevation_ft": climbing,
-        "discipline": "gravel",
+        "discipline": _discipline(race),
         "utm_source": "gravel-god",
-        "utm_medium": "race-page",
+        "utm_medium": medium,
         "utm_campaign": campaign,
     })
+
+
+def is_endure_primary(race: dict, today: "date | None" = None) -> bool:
+    """True when an active, non-suppressed race qualifies for Endure-primary CTA."""
+    return bool(endure_plan_url(race, today))

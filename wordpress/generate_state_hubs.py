@@ -33,6 +33,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 sys.path.append(str(Path(__file__).parent.parent / "scripts"))
 from race_facts import is_ranked  # noqa: E402
 from brand_tokens import COLORS, get_favicon_head_snippet, get_font_face_css, get_ga4_head_snippet, get_tokens_css, RACER_RATING_THRESHOLD, SITE_BASE_URL
+from endure_offer import ENDURE_TRIAL_NOTE, endure_signup_url
 from season import season_year
 from shared_header import get_site_header_css, get_site_header_html, get_site_header_js
 from cookie_consent import get_consent_banner_html
@@ -486,6 +487,8 @@ def build_state_page(state: str, races: list, total_races: int) -> str:
     slug = _slugify(state)
     page_slug = f"best-gravel-races-{slug}"
     canonical = f"{SITE_BASE_URL}/race/{page_slug}/"
+    endure_top_url = endure_signup_url(medium="state-hub", campaign="endure_plan", content=f"{slug}-top")
+    endure_bottom_url = endure_signup_url(medium="state-hub", campaign="endure_plan", content=f"{slug}-bottom")
 
     is_us_state = state in US_STATES
     region_type = "state" if is_us_state else "country"
@@ -837,6 +840,59 @@ body {{ margin: 0; background: var(--gg-color-warm-paper); }}
   color: var(--gg-color-secondary-brown);
 }}
 
+/* Above-the-fold Endure CTA strip */
+.gg-state-endure-strip {{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--gg-color-dark-brown);
+  color: var(--gg-color-warm-paper);
+  border-left: 4px solid var(--gg-color-teal);
+  padding: 14px 20px;
+  margin: 16px 0 8px;
+}}
+.gg-state-endure-strip-text {{
+  font-family: var(--gg-font-editorial);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--gg-color-warm-paper);
+}}
+.gg-state-endure-strip-btn {{
+  display: inline-block;
+  flex-shrink: 0;
+  padding: 9px 18px;
+  background: var(--gg-color-teal);
+  color: var(--gg-color-white);
+  border: 2px solid var(--gg-color-teal);
+  font-family: var(--gg-font-data);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}}
+.gg-state-endure-strip-btn:hover {{
+  background: var(--gg-color-warm-paper);
+  color: var(--gg-color-dark-brown);
+  border-color: var(--gg-color-warm-paper);
+}}
+.gg-state-cta-secondary {{
+  display: inline-block;
+  margin-top: 12px;
+  font-family: var(--gg-font-data);
+  font-size: 11px;
+  color: var(--gg-color-secondary-brown);
+  text-decoration: underline;
+  letter-spacing: 0.5px;
+}}
+.gg-state-cta-secondary:hover {{ color: var(--gg-color-dark-brown); }}
+@media (max-width: 640px) {{
+  .gg-state-endure-strip {{ flex-direction: column; align-items: flex-start; padding: 14px 16px; }}
+}}
+
 /* CTA */
 .gg-state-cta {{
   background: var(--gg-color-warm-paper);
@@ -844,10 +900,10 @@ body {{ margin: 0; background: var(--gg-color-warm-paper); }}
   padding: 32px;
   margin: 32px -24px;
   text-align: center;
-  border-top: 2px solid var(--gg-color-gold);
-  border-bottom: 2px solid var(--gg-color-gold);
+  border-top: 2px solid var(--gg-color-teal);
+  border-bottom: 2px solid var(--gg-color-teal);
 }}
-.gg-state-cta h2 {{ color: var(--gg-color-dark-brown); border-bottom-color: var(--gg-color-gold); margin-top: 0; }}
+.gg-state-cta h2 {{ color: var(--gg-color-dark-brown); border-bottom-color: var(--gg-color-teal); margin-top: 0; }}
 .gg-state-cta p {{ font-size: 14px; line-height: 1.6; color: var(--gg-color-secondary-brown); }}
 .gg-state-cta-btn {{
   display: inline-block;
@@ -857,13 +913,13 @@ body {{ margin: 0; background: var(--gg-color-warm-paper); }}
   letter-spacing: 2px;
   text-transform: uppercase;
   text-decoration: none;
-  border: 2px solid var(--gg-color-gold);
-  color: var(--gg-color-dark-brown);
-  background: var(--gg-color-gold);
+  border: 2px solid var(--gg-color-teal);
+  color: var(--gg-color-white);
+  background: var(--gg-color-teal);
   margin-top: 12px;
-  transition: all 0.2s;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }}
-.gg-state-cta-btn:hover {{ background: var(--gg-color-light-gold); border-color: var(--gg-color-light-gold); }}
+.gg-state-cta-btn:hover {{ background: var(--gg-color-dark-teal); border-color: var(--gg-color-dark-teal); }}
 
 /* Related content */
 .gg-state-related {{
@@ -998,6 +1054,11 @@ body {{ margin: 0; background: var(--gg-color-warm-paper); }}
 
   <p class="gg-state-intro">{esc(intro)}</p>
 
+  <div class="gg-state-endure-strip">
+    <span class="gg-state-endure-strip-text">Training for a {esc(state)} race? Build an adaptive gravel plan in Endure &mdash; 14 days free.</span>
+    <a href="{esc(endure_top_url)}" class="gg-state-endure-strip-btn" data-ga="endure_plan_click" data-ga-surface="state-hub">Start Free Trial &rarr;</a>
+  </div>
+
   {map_section}
 
   <h2>All {len(races)} {disc_label} Races in {esc(state)}</h2>
@@ -1016,9 +1077,10 @@ body {{ margin: 0; background: var(--gg-color-warm-paper); }}
 
   <section class="gg-state-cta">
     <h2>Racing in {esc(state)}?</h2>
-    <p>Get a personalized training plan for any {esc(state)} gravel race — tailored to your fitness, schedule, and goals.</p>
-    <a href="/questionnaire/" class="gg-state-cta-btn" data-cta="build_my_plan">Build My Plan</a>
-    <p style="font-size:11px;color:var(--gg-color-tan);margin-top:8px">{esc(plan_offer.TERMS_SHORT)}</p>
+    <p>Build an adaptive training plan in Endure for any {esc(state)} gravel race &mdash; calibrated to your race date, schedule, and fitness.</p>
+    <a href="{esc(endure_bottom_url)}" class="gg-state-cta-btn" data-ga="endure_plan_click" data-ga-surface="state-hub" data-cta="endure_plan">Start Free 14-Day Trial</a>
+    <p style="font-size:11px;color:var(--gg-color-secondary-brown);margin-top:8px">{esc(ENDURE_TRIAL_NOTE)}. Cancel anytime.</p>
+    <a href="/questionnaire/" class="gg-state-cta-secondary" data-cta="build_my_plan">Or request a coach-reviewed 4-week custom plan &rarr;</a>
   </section>
 
   <footer class="gg-state-footer">

@@ -33,6 +33,25 @@ VIDEO_ID_RE = re.compile(r'^[A-Za-z0-9_-]{11}$')
 DATE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 HTML_RE = re.compile(r'<[a-z][^>]*>', re.IGNORECASE)
 THUMBNAIL_URL_RE = re.compile(r'^https://i\.ytimg\.com/vi/[A-Za-z0-9_-]{11}/(maxresdefault|hqdefault)\.jpg$')
+LLM_REFUSAL_RE = re.compile(
+    r"(?:"
+    r"no\s+(?:race-specific|race-related|relevant|actionable|specific)\s+"
+    r"(?:information|content|race\s+intelligence|data)\b"
+    r"|(?:provided|available)\s+(?:rider-video\s+)?transcripts?\s+"
+    r"(?:do(?:es)?\s+not\s+contain|contain(?:s)?\s+(?:only\s+fragmented|minimal|primarily\s+music)|"
+    r"appear(?:s)?\s+to\s+be\s+primarily\s+music|is\s+too\s+limited)"
+    r"|the\s+transcripts?\s+(?:do(?:es)?\s+not\s+contain|contain\s+limited\s+specific|"
+    r"discusses?\s+[^.]*?\bbut\s+does\s+not\s+specifically\s+focus)"
+    r"|these\s+transcripts\s+provide\s+general\s+[^.]*?\brather\s+than\s+specific"
+    r"|this\s+transcript\s+provides\s+limited\s+race-specific"
+    r"|the\s+available\s+transcripts?\s+for\s+[^.]*?\b(?:provide\s+limited|contain\s+minimal)"
+    r"|the\s+available\s+transcript\s+from\s+[^.]*?\bcontains\s+(?:only\s+fragmented|primarily\s+fragmented)"
+    r"|the\s+provided\s+transcript\s+from\s+[^.]*?\b(?:contains\s+primarily\s+music|appears\s+to\s+be\s+primarily\s+music)"
+    r"|cannot\s+extract|could\s+not\s+be\s+extracted\s+from\s+the\s+(?:provided|available)\s+transcript"
+    r"|no\s+information\s+about\b.*\btranscript"
+    r")",
+    re.IGNORECASE,
+)
 
 
 def validate_rider_intel(fname: str, intel: dict, video_ids: set) -> list[str]:
@@ -105,12 +124,15 @@ def validate_rider_intel(fname: str, intel: dict, video_ids: set) -> list[str]:
         if q.get("source_view_count") is None:
             errors.append(f"{fname}: rider_intel.additional_quote missing 'source_view_count'")
 
-    # Validate search_text — must exist and be reasonable length
+    # Validate search_text — must exist and be reasonable length (unless explicitly purged)
     search_text = intel.get("search_text", "")
     if not search_text:
-        errors.append(f"{fname}: rider_intel.search_text is empty or missing")
+        if not intel.get("search_text_purged"):
+            errors.append(f"{fname}: rider_intel.search_text is empty or missing")
     elif HTML_RE.search(search_text):
         errors.append(f"{fname}: rider_intel.search_text contains HTML")
+    elif LLM_REFUSAL_RE.search(search_text):
+        errors.append(f"{fname}: rider_intel.search_text contains LLM refusal boilerplate")
     else:
         word_count = len(search_text.split())
         if word_count < 30:

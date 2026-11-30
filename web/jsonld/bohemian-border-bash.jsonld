@@ -2,16 +2,23 @@
   "@context": "https://schema.org",
   "@type": "SportsEvent",
   "name": "Bohemian Border Bash",
-  "description": "Czech rolling to hilly gravel.",
-  "sport": "Gravel Cycling",
-  "startDate": "2025-09-06",
+  "description": "1,420 km, self-supported, around the old borders of Bohemia.",
+  "sport": "Bikepacking",
+  "startDate": "2026-09-05",
+  "endDate": "2026-09-12",
   "location": {
     "@type": "Place",
-    "name": "Czech Republic",
+    "name": "Srbsk\u00e1 Kamenice, Czech Republic",
     "address": {
       "@type": "PostalAddress",
-      "addressLocality": "Czech Republic"
+      "addressLocality": "Srbsk\u00e1 Kamenice",
+      "addressRegion": "Czech Republic"
     }
   },
-  "url": "https://www.borderbash.cc/"
+  "url": "https://www.borderbash.cc/",
+  "organizer": {
+    "@type": "Person",
+    "name": "Border Bash",
+    "url": "https://www.borderbash.cc/"
+  }
 }

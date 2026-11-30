@@ -8,7 +8,7 @@
     "vo2_power": 4,
     "threshold": 8,
     "technical": 6,
-    "heat_resilience": 2,
+    "heat_resilience": 0,
     "altitude": 4,
     "race_specificity": 6
   },
@@ -62,16 +62,6 @@
       "workout_context": "88\u201392% FTP is where you'll spend the hardest sustained miles of W\u00f6rthersee Gravel Race. Train it until it feels boring."
     },
     {
-      "category": "Durability",
-      "score": 76,
-      "workouts": [
-        "Tired VO2max",
-        "Double Day Simulation",
-        "Progressive Fatigue"
-      ],
-      "workout_context": "At mile 60 of 93, glycogen is gone. This workout teaches your body to produce watts on fumes."
-    },
-    {
       "category": "VO2max",
       "score": 67,
       "workouts": [
@@ -80,6 +70,16 @@
         "Norwegian 4x8"
       ],
       "workout_context": "5,620ft of climbing means repeated surges above threshold. VO2max work is how you survive the fifth climb, not just the first."
+    },
+    {
+      "category": "Durability",
+      "score": 64,
+      "workouts": [
+        "Tired VO2max",
+        "Double Day Simulation",
+        "Progressive Fatigue"
+      ],
+      "workout_context": "At mile 60 of 93, glycogen is gone. This workout teaches your body to produce watts on fumes."
     },
     {
       "category": "Mixed_Climbing",
@@ -100,15 +100,6 @@
       "workout_context": "How long can you hold 105% FTP before you blow? At W\u00f6rthersee Gravel Race, that number decides whether you bridge or get dropped."
     },
     {
-      "category": "Endurance",
-      "score": 52,
-      "workouts": [
-        "Pre-Race Openers",
-        "Terrain Simulation Z2"
-      ],
-      "workout_context": "Every hard session works better with a bigger aerobic base. At 93 miles, base fitness is the difference between racing and surviving."
-    },
-    {
       "category": "Norwegian_Double",
       "score": 48,
       "workouts": [
@@ -116,6 +107,15 @@
         "Double Threshold"
       ],
       "workout_context": "Two threshold sessions per week without the recovery cost of VO2max work. For 93 miles, sustainable FTP gains matter more than peak power."
+    },
+    {
+      "category": "Endurance",
+      "score": 42,
+      "workouts": [
+        "Pre-Race Openers",
+        "Terrain Simulation Z2"
+      ],
+      "workout_context": "Every hard session works better with a bigger aerobic base. At 93 miles, base fitness is the difference between racing and surviving."
     },
     {
       "category": "Anaerobic_Capacity",
@@ -132,5 +132,5 @@
     "terrain": "Mixed terrain at W\u00f6rthersee Gravel Race requires surface adaptability. Include weekly rides on carinthian lake and river gravel to build confidence. Expect: carinthian lake country, alpine foothills, drau river gravel."
   },
   "pack_summary": "This 10-workout pack focuses on TT Threshold, Gravel Specific, and Over Under to prepare you for 93 miles of carinthian lake and river gravel in Velden am W\u00f6rthersee, Austria.",
-  "generated_at": "2026-11-06"
+  "generated_at": "2026-11-30"
 }

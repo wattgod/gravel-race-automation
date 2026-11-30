@@ -57,6 +57,8 @@ jobs:
       - name: Build pages
         run: |
           set -euo pipefail
+          # Rebuild the search index before generating pages that read it.
+          python3 scripts/generate_index.py
           # Race pages and the /race/ hubs go to a dedicated dir: --sync-pages
           # globs *.html and would otherwise sweep up homepage.html etc.
           python3 wordpress/generate_neo_brutalist.py --all --output-dir "$STAGE"
@@ -75,6 +77,8 @@ jobs:
           # /race/methodology/ (the "How We Rate" link) ships with --sync-pages;
           # --sync-methodology covers /methodology/.
           cp wordpress/output/methodology.html "$STAGE"/methodology.html
+          python3 scripts/generate_sitemap.py
+          python3 wordpress/ab_experiments.py
           ls "$STAGE"/assets/
       # Required before every deploy (CLAUDE.md / AGENTS.md).
       - name: Run pre-deploy quality gate
@@ -87,6 +91,7 @@ jobs:
             --sync-courses-page --sync-insights --sync-training-plans --sync-legal --sync-success \
             --sync-coaching-apply --sync-consult-intake --sync-questionnaire \
             --sync-exit-interview --sync-goals --sync-race-debrief --sync-widget \
+            --sync-index --sync-sitemap --sync-ab --sync-redirects \
             --purge-cache
       - name: Check the deployed header
         run: |

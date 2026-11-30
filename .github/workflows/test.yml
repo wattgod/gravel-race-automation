@@ -10,6 +10,20 @@ name: Run Tests
 on:
   push:
     branches: [main, master]
+    paths:
+      - 'scripts/**'
+      - 'tests/**'
+      - 'wordpress/**'
+      - 'web/**'
+      - 'workers/**'
+      - 'mission_control/**'
+      - 'race-data/**'
+      - 'config/**'
+      - 'data/**'
+      - 'guide/**'
+      - 'research-dumps/**'
+      - 'requirements.txt'
+      - '.github/workflows/test.yml'
   pull_request:
   workflow_dispatch:
 

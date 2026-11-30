@@ -253,15 +253,16 @@ class TestCourseScope:
 
 class TestChangeLimits:
     def test_nordsjorittet_blog_source_is_never_written(self, races):
-        """217d624f: 96 -> 56 mi from nordictrailblazer.cc (a blog). Blocked by
-        the note's two-distance wording (a shorter option), not the domain."""
+        """217d624f: 96 -> 56 mi from nordictrailblazer.cc (a blog). Not written
+        to main — routed to human review (>15% swing + unknown domain)."""
         path = races("nordsjorittet", NORDSJORITTET)
         changes = vrr.apply_fixes("nordsjorittet", [_v(
             "distance_mi", "56",
             "https://nordictrailblazer.cc/blog/follow-nordsjorittet-gravel-race/",
             note="Multiple sources confirm the race is 91 km (56 mi)",
             source_type="other")], dry_run=False)
-        assert _one(changes, "vitals.distance_mi")["flag_only"]
+        c = _one(changes, "vitals.distance_mi")
+        assert c["needs_review"]
         assert _vitals(path)["distance_mi"] == 96
 
     def test_unknown_domain_goes_to_review_pr_with_url(self, races):
@@ -561,7 +562,7 @@ class TestWorkflowWiring:
             assert path in publish["run"]
         assert "review/veracity/$status/" in publish["run"]
         assert 'push origin "HEAD:refs/heads/$branch"' in publish["run"]
-        assert "gh issue create" in publish["run"]
+        assert "gh pr create" in publish["run"]
 
     def test_every_piped_step_sets_pipefail(self, steps):
         """Actions' default `bash -e` has no pipefail."""
@@ -596,5 +597,5 @@ class TestWorkflowWiring:
         review = self._step(steps, "Over-limit changes")
         assert review["if"] == "!cancelled() && steps.over_limit.outputs.changes == 'true'"
         assert "review/veracity/over-limit/" in review["run"]
-        assert "gh issue create" in review["run"] and "$REVIEW_LABEL" in review["run"]
+        assert "gh pr create" in review["run"] and "$REVIEW_LABEL" in review["run"]
         assert "--body-file" in review["run"]

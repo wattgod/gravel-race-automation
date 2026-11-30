@@ -43,6 +43,7 @@ import veracity_guards as vg
 from recalculate_tiers import (
     calculate_tier,
     apply_prestige_override,
+    recalculate_race,
     recalculate_score,
 )
 
@@ -203,6 +204,7 @@ def verify_race(client, slug):
             "type": "web_search_20250305",
             "name": "web_search",
             "max_uses": MAX_SEARCHES_PER_RACE,
+            "blocked_domains": sorted(vg.SELF_DOMAINS),
         }],
         output_config={"format": {"type": "json_schema", "schema": VERIFY_SCHEMA}},
         messages=[{"role": "user", "content": build_prompt(race)}],
@@ -240,8 +242,10 @@ def _flag(changes, field, old, new, v, reason, **extra):
 
 def _block_reason(race, vitals, field, v, old, new, tier, provenance):
     """Hard guards: a non-None reason means the value is never written."""
+    if tier == vg.TIER_SELF:
+        return f"circular self-citation ({vg.TIER_NAMES[tier]})", {}
     if old and abs(new - old) / old > MAX_AUTO_REL_CHANGE:
-        return "swing over 50%: likely a different distance variant", {}
+        return "swing over 50%: likely a different distance variant", {"needs_review": True}
     if field in COURSE_FIELDS:
         scope = vg.course_scope_block(v)
         if scope == "one_off":
@@ -322,6 +326,10 @@ def apply_fixes(slug, verdicts, dry_run, allow_review=False, provenance=None):
             if str(old).strip().lower() == str(web_value).strip().lower():
                 continue
             backing = vg.existing_backing_tier(race, field, old, provenance)
+            if tier == vg.TIER_SELF:
+                _flag(changes, "vitals.prize_purse", old, web_value, v,
+                      f"circular self-citation ({vg.TIER_NAMES[tier]})")
+                continue
             if tier == vg.TIER_TRACKER or tier < backing:
                 _flag(changes, "vitals.prize_purse", old, web_value, v,
                       f"{vg.TIER_NAMES[tier]} cannot overwrite a value backed by "
@@ -330,6 +338,32 @@ def apply_fixes(slug, verdicts, dry_run, allow_review=False, provenance=None):
                 continue
             vitals["prize_purse"] = web_value
             changes.append({"field": "vitals.prize_purse", "old": old,
+                            "new": web_value, "source": v.get("source_url"),
+                            "source_tier": vg.TIER_NAMES[tier],
+                            "needs_review": tier < vg.TIER_RESULTS,
+                            "reason": "source is not official" if tier < vg.TIER_RESULTS else None})
+        elif field == "registration_cost" and web_value:
+            logistics = race.get("logistics")
+            old = vitals.get("registration")
+            if old is None and isinstance(logistics, dict) and "registration_cost" in logistics:
+                old = logistics.get("registration_cost")
+            if str(old or "").strip().lower() == str(web_value).strip().lower():
+                continue
+            backing = vg.existing_backing_tier(race, field, old, provenance)
+            if tier == vg.TIER_SELF:
+                _flag(changes, "vitals.registration", old, web_value, v,
+                      f"circular self-citation ({vg.TIER_NAMES[tier]})")
+                continue
+            if tier == vg.TIER_TRACKER or tier < backing:
+                _flag(changes, "vitals.registration", old, web_value, v,
+                      f"{vg.TIER_NAMES[tier]} cannot overwrite a value backed by "
+                      f"{vg.TIER_NAMES[backing]}" if tier != vg.TIER_TRACKER
+                      else f"weak source ({vg.TIER_NAMES[tier]})")
+                continue
+            vitals["registration"] = web_value
+            if isinstance(logistics, dict) and "registration_cost" in logistics:
+                logistics["registration_cost"] = web_value
+            changes.append({"field": "vitals.registration", "old": old,
                             "new": web_value, "source": v.get("source_url"),
                             "source_tier": vg.TIER_NAMES[tier],
                             "needs_review": tier < vg.TIER_RESULTS,
@@ -368,22 +402,18 @@ def apply_fixes(slug, verdicts, dry_run, allow_review=False, provenance=None):
                 bor["score"] = new_score
 
     if score_changed:
-        old_overall, old_tier = rating.get("overall_score"), rating.get("display_tier")
-        new_overall = recalculate_score(rating)
-        base_tier = calculate_tier(new_overall)
-        new_tier, _ = apply_prestige_override(
-            base_tier, rating.get("prestige", 0), new_overall)
+        old_overall = rating.get("overall_score")
+        old_tier = rating.get("display_tier", rating.get("tier"))
+        recalc = recalculate_race(data, slug)
+        new_overall = recalc["overall_score"]
+        new_tier = recalc["new_tier"]
         if new_overall != old_overall:
-            rating["overall_score"] = new_overall
             big = vg.score_delta_needs_review(old_overall, new_overall)
             changes.append({"field": "rating.overall_score",
                             "old": old_overall, "new": new_overall,
                             "source": "rubric recompute", "needs_review": big,
                             "reason": "overall score moves 2+ points" if big else None})
         if new_tier != old_tier:
-            for k in ("tier", "editorial_tier", "display_tier"):
-                rating[k] = new_tier
-                rating[f"{k}_label"] = f"TIER {new_tier}"
             changes.append({"field": "rating.tier", "old": old_tier,
                             "new": new_tier, "source": "rubric recompute",
                             "tier_change": True})
@@ -418,20 +448,23 @@ def _agrees(field, current, web_value):
 
 def record_provenance(entry, slug, verdicts, now):
     """Remember which source backs each current value, so a weaker source
-    can't overwrite it next time. A stronger record is never downgraded."""
+    can't overwrite it next time. A stronger record is never downgraded.
+    Self-citations (our own domains) are never stored."""
     race = json.loads((RACE_DATA / f"{slug}.json").read_text(encoding="utf-8"))["race"]
     vitals = race.get("vitals", {})
     sources = entry.setdefault("sources", {})
     for v in verdicts:
         field, url = v.get("field"), v.get("source_url")
-        if field not in FIELD_TOLERANCE and field != "prize_purse":
+        if field not in FIELD_TOLERANCE and field not in ("prize_purse", "registration_cost"):
             continue
-        current = vitals.get(field)
+        current = vitals.get("registration") if field == "registration_cost" else vitals.get(field)
         if not url or current is None:
             continue
         if v["verdict"] != "confirmed" and not _agrees(field, current, v.get("web_value")):
             continue
         tier = vg.source_tier(url, race)
+        if tier == vg.TIER_SELF:
+            continue
         rec = sources.get(field)
         if rec and vg._same_value(rec.get("value"), current) and rec.get("tier", 0) > tier:
             continue

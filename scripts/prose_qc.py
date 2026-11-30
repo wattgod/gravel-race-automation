@@ -222,7 +222,7 @@ def check_required_fields(data: dict) -> List[dict]:
 
 
 def check_score_math(data: dict) -> List[dict]:
-    """Validate that overall_score = (sum of 14 / 70) * 100."""
+    """Validate that overall_score = round((sum of 14 + cultural_impact) / 70 * 100)."""
     issues = []
     race = data.get("race", {})
     rating = race.get("gravel_god_rating", {})
@@ -286,13 +286,17 @@ def check_score_math(data: dict) -> List[dict]:
 
     if len(scores) == 14:
         total = sum(scores.values())
-        expected = round((total / 70) * 100)
+        cultural_impact = rating.get("cultural_impact", 0)
+        if not isinstance(cultural_impact, (int, float)):
+            cultural_impact = 0
+        expected = round(((total + cultural_impact) / 70) * 100)
         if abs(overall - expected) > 2:  # Allow ±2 rounding tolerance
             issues.append({
                 "type": "score_math_mismatch",
                 "overall_score": overall,
                 "calculated": expected,
                 "sum_of_14": total,
+                "cultural_impact": cultural_impact,
                 "individual_scores": scores,
             })
     elif len(scores) > 0:

@@ -33,6 +33,7 @@ from urllib.parse import urlparse
 
 # --- 1. Source priority -----------------------------------------------------
 
+TIER_SELF = -1
 TIER_TRACKER = 0
 TIER_OTHER = 1
 TIER_OUTLET = 2
@@ -40,12 +41,21 @@ TIER_RESULTS = 3
 TIER_OFFICIAL = 4
 
 TIER_NAMES = {
+    TIER_SELF: "self-citation",
     TIER_TRACKER: "tracker",
     TIER_OTHER: "unknown/aggregator",
     TIER_OUTLET: "reputable outlet",
     TIER_RESULTS: "official results",
     TIER_OFFICIAL: "official race site",
 }
+
+# Our own properties: citing ourselves is circular self-verification and must
+# never confirm a value, overwrite a value, or enter provenance.
+SELF_DOMAINS = frozenset({
+    "gravelgodcycling.com",
+    "roadielabs.com",
+    "xcskilabs.com",
+})
 
 # Live trackers and route/activity platforms: their numbers describe one
 # edition's GPS trace (or one rider's), not the published course.
@@ -86,6 +96,12 @@ def _domain_matches(host, domains):
     return any(host == d or host.endswith("." + d) for d in domains)
 
 
+def is_self_domain(url):
+    """True if url's host is one of our own domains or a subdomain thereof."""
+    host = _domain(url)
+    return bool(host) and _domain_matches(host, SELF_DOMAINS)
+
+
 def official_domains(race):
     """Domains the profile itself names as the organizer's own site."""
     urls = []
@@ -106,7 +122,7 @@ def official_domains(race):
     # Registration platforms are not the organizer's site.
     hosts -= {"bikereg.com", "runsignup.com", "eventbrite.com", "active.com",
               "ultrasignup.com", "raceroster.com", "letsdothis.com"}
-    return {h for h in hosts if h}
+    return {h for h in hosts if h and not _domain_matches(h, SELF_DOMAINS)}
 
 
 def source_tier(url, race):
@@ -114,6 +130,8 @@ def source_tier(url, race):
     host = _domain(url)
     if not host:
         return TIER_TRACKER  # no source at all is the weakest possible
+    if _domain_matches(host, SELF_DOMAINS):
+        return TIER_SELF
     if _domain_matches(host, TRACKER_DOMAINS):
         return TIER_TRACKER
     if _domain_matches(host, official_domains(race)):
@@ -135,9 +153,12 @@ def existing_backing_tier(race, field, current_value, provenance=None):
     """
     best = TIER_OTHER
     rec = (provenance or {}).get(field)
-    if rec and _same_value(rec.get("value"), current_value):
+    if (rec and _same_value(rec.get("value"), current_value)
+            and not is_self_domain(rec.get("url"))
+            and int(rec.get("tier", TIER_OTHER)) != TIER_SELF):
         best = max(best, int(rec.get("tier", TIER_OTHER)))
     if any(isinstance(c, dict) and c.get("category") == "official"
+           and not is_self_domain(c.get("url"))
            for c in race.get("citations") or []):
         best = max(best, TIER_OFFICIAL)
     return best
@@ -163,11 +184,10 @@ ONE_OFF_RE = re.compile(
 )
 SHORTER_OPTION_RE = re.compile(
     r"\bdistances\b|\boptions?\b|medio\s?fondo|\bshort(?:er)? (?:course|route|option|distance)"
-    r"|\bhalf\b|\bmini\b|\blite\b|\bsprint\b|\bthree (?:routes|courses)"
-    r"|\btwo (?:routes|courses)",
+    r"|\bhalf\b|\bmini\b|\blite\b|\bsprint\b|\bmedium\b|\b\d+\s?(?:k|km|mi)\s+option\b"
+    r"|\bthree (?:routes|courses)|\btwo (?:routes|courses)",
     re.IGNORECASE,
 )
-_DIST_NUM_RE = re.compile(r"\d+(?:\.\d+)?\s?(?:km|mi|miles|mile)\b", re.IGNORECASE)
 
 
 def course_scope_block(verdict):
@@ -192,8 +212,7 @@ def is_shorter_option(verdict, old, new):
         return False
     note = verdict.get("note") or ""
     if (verdict.get("course_scope") == "shorter_option"
-            or SHORTER_OPTION_RE.search(note)
-            or len(_DIST_NUM_RE.findall(note)) >= 2):
+            or SHORTER_OPTION_RE.search(note)):
         return True
     return False
 

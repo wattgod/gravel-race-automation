@@ -17,42 +17,6 @@
    }
   }
  },
- "3rides-aachen": {
-  "last_checked": "2026-07-04T16:25:01.077259+00:00",
-  "changed": true
- },
- "3rides-gran-fondo": {
-  "last_checked": "2026-07-04T16:25:01.077259+00:00",
-  "changed": false
- },
- "66-degres-sud": {
-  "last_checked": "2026-07-04T16:25:01.077259+00:00",
-  "changed": false
- },
- "66-south-pyrenees": {
-  "last_checked": "2026-07-04T16:25:01.077259+00:00",
-  "changed": false
- },
- "947-ride-joburg": {
-  "last_checked": "2026-07-04T16:25:01.077259+00:00",
-  "changed": false
- },
- "adac-velotour": {
-  "last_checked": "2026-07-04T16:25:01.077259+00:00",
-  "changed": false
- },
- "adelaide-epic-ride": {
-  "last_checked": "2026-07-04T16:25:01.077259+00:00",
-  "changed": false
- },
- "aids-lifecycle": {
-  "last_checked": "2026-07-04T16:25:01.077259+00:00",
-  "changed": false
- },
- "aitana-tour": {
-  "last_checked": "2026-07-04T16:25:01.077259+00:00",
-  "changed": false
- },
  "albia-holy-cow": {
   "last_checked": "2026-11-19T14:01:49.084237+00:00",
   "changed": false,
@@ -68,12 +32,6 @@
     "tier": 1,
     "url": "https://iowagravelseries.com/albia/",
     "checked": "2026-11-19T14:01:49.084237+00:00"
-   },
-   "field_size": {
-    "value": "100-200 riders",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/albia-holy-cow/",
-    "checked": "2026-11-19T14:01:49.084237+00:00"
    }
   }
  },
@@ -81,18 +39,6 @@
   "last_checked": "2026-11-19T14:01:49.084237+00:00",
   "changed": false,
   "sources": {
-   "distance_mi": {
-    "value": 74,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/alentejo-gravel/",
-    "checked": "2026-11-19T14:01:49.084237+00:00"
-   },
-   "elevation_ft": {
-    "value": 5741,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/alentejo-gravel/",
-    "checked": "2026-11-19T14:01:49.084237+00:00"
-   },
    "field_size": {
     "value": "200-400 riders",
     "tier": 4,
@@ -101,96 +47,15 @@
    }
   }
  },
- "algarve-gran-fondo": {
-  "last_checked": "2026-07-04T16:25:01.077259+00:00",
-  "changed": false
- },
- "almanzo-100": {
-  "last_checked": "2026-07-04T16:25:01.077259+00:00",
-  "changed": false
- },
- "alpe-dhuzes": {
-  "last_checked": "2026-07-04T16:25:01.077259+00:00",
-  "changed": true
- },
- "alpen-challenge-lenzerheide": {
-  "last_checked": "2026-07-04T16:25:01.077259+00:00",
-  "changed": false
- },
- "alpenbrevet": {
-  "last_checked": "2026-07-04T16:25:01.077259+00:00",
-  "changed": false
- },
- "amashova-national-classic": {
-  "last_checked": "2026-07-04T16:25:01.077259+00:00",
-  "changed": false
- },
- "americas-most-beautiful-bike-ride": {
-  "last_checked": "2026-07-04T16:25:01.077259+00:00",
-  "changed": false
- },
- "amstel-gold-race-toerversie": {
-  "last_checked": "2026-07-04T16:25:01.077259+00:00",
-  "changed": true
- },
- "amys-gran-fondo": {
-  "last_checked": "2026-07-04T16:25:01.077259+00:00",
-  "changed": false
- },
  "ardenne-gravel-stages": {
   "last_checked": "2026-11-19T14:01:49.084237+00:00",
   "changed": false,
-  "sources": {
-   "distance_mi": {
-    "value": 165,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/ardenne-gravel-stages/",
-    "checked": "2026-11-19T14:01:49.084237+00:00"
-   },
-   "elevation_ft": {
-    "value": 14009,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/ardenne-gravel-stages/",
-    "checked": "2026-11-19T14:01:49.084237+00:00"
-   },
-   "field_size": {
-    "value": "200-400 riders",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/ardenne-gravel-stages/",
-    "checked": "2026-11-19T14:01:49.084237+00:00"
-   }
-  }
- },
- "5-mila-marche-gran-fondo": {
-  "last_checked": "2026-07-09T15:00:05.041570+00:00",
-  "changed": true
- },
- "arlberg-giro": {
-  "last_checked": "2026-07-09T15:00:05.041570+00:00",
-  "changed": false
- },
- "around-the-bay-in-a-day": {
-  "last_checked": "2026-07-09T15:00:05.041570+00:00",
-  "changed": false
- },
- "assault-on-mt-mitchell": {
-  "last_checked": "2026-07-09T15:00:05.041570+00:00",
-  "changed": true
- },
- "atlas-gran-fondo": {
-  "last_checked": "2026-07-09T15:00:05.041570+00:00",
-  "changed": true
+  "sources": {}
  },
  "atlas-mountain-race": {
   "last_checked": "2026-11-19T14:01:49.084237+00:00",
   "changed": false,
   "sources": {
-   "distance_mi": {
-    "value": 827,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/atlas-mountain-race/",
-    "checked": "2026-11-19T14:01:49.084237+00:00"
-   },
    "elevation_ft": {
     "value": 81011,
     "tier": 4,
@@ -205,20 +70,10 @@
    }
   }
  },
- "axel-merckx-gran-fondo": {
-  "last_checked": "2026-07-09T15:00:05.041570+00:00",
-  "changed": true
- },
  "back-forty-highlander": {
   "last_checked": "2026-11-19T14:01:49.084237+00:00",
   "changed": true,
   "sources": {
-   "field_size": {
-    "value": "100-300 riders",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/back-forty-highlander/",
-    "checked": "2026-11-19T14:01:49.084237+00:00"
-   },
    "prize_purse": {
     "value": "None",
     "tier": 1,
@@ -257,14 +112,6 @@
    }
   }
  },
- "balatonfondo": {
-  "last_checked": "2026-07-09T15:00:05.041570+00:00",
-  "changed": true
- },
- "balkan-gravel": {
-  "last_checked": "2026-07-09T15:00:05.041570+00:00",
-  "changed": true
- },
  "barry-roubaix": {
   "last_checked": "2026-11-19T14:01:49.084237+00:00",
   "changed": false,
@@ -293,10 +140,6 @@
   "last_checked": "2026-07-09T15:00:05.041570+00:00",
   "changed": false
  },
- "bealach-mor": {
-  "last_checked": "2026-07-09T15:00:05.041570+00:00",
-  "changed": false
- },
  "bear-100": {
   "last_checked": "2026-07-09T15:00:05.041570+00:00",
   "changed": false
@@ -313,29 +156,13 @@
   "last_checked": "2026-07-09T15:00:05.041570+00:00",
   "changed": true
  },
- "belgrade-gran-fondo": {
-  "last_checked": "2026-07-09T15:00:05.041570+00:00",
-  "changed": false
- },
  "bend-dirt-fest": {
   "last_checked": "2026-07-09T15:00:05.041570+00:00",
   "changed": true
  },
- "bergen-voss": {
-  "last_checked": "2026-07-09T15:00:05.041570+00:00",
-  "changed": false
- },
  "berryman-epic": {
   "last_checked": "2026-07-09T15:00:05.041570+00:00",
   "changed": true
- },
- "best-buddies-challenge-hyannis-port": {
-  "last_checked": "2026-07-09T15:00:05.041570+00:00",
-  "changed": false
- },
- "best-buddies-challenge-miami": {
-  "last_checked": "2026-07-09T15:00:05.041570+00:00",
-  "changed": false
  },
  "bald-eagle-gravel-grinder": {
   "last_checked": "2026-07-16T14:38:13.755603+00:00",
@@ -353,14 +180,6 @@
   "last_checked": "2026-07-16T14:38:13.755603+00:00",
   "changed": true
  },
- "bike-abu-dhabi-gran-fondo": {
-  "last_checked": "2026-07-16T14:38:13.755603+00:00",
-  "changed": false
- },
- "bike-ms-nyc": {
-  "last_checked": "2026-07-16T14:38:13.755603+00:00",
-  "changed": false
- },
  "bikingman-corsica": {
   "last_checked": "2026-07-16T14:38:13.755603+00:00",
   "changed": true
@@ -369,19 +188,7 @@
   "last_checked": "2026-07-16T14:38:13.755603+00:00",
   "changed": false
  },
- "black-forest-gravel": {
-  "last_checked": "2026-07-16T14:38:13.755603+00:00",
-  "changed": false
- },
- "bluewater-gran-fondo": {
-  "last_checked": "2026-07-16T14:38:13.755603+00:00",
-  "changed": false
- },
  "bohemian-border-bash": {
-  "last_checked": "2026-07-16T14:38:13.755603+00:00",
-  "changed": true
- },
- "boone-gran-fondo": {
   "last_checked": "2026-07-16T14:38:13.755603+00:00",
   "changed": true
  },
@@ -389,29 +196,9 @@
   "last_checked": "2026-07-16T14:38:13.755603+00:00",
   "changed": false
  },
- "bordeaux-paris-ultra-cycling": {
-  "last_checked": "2026-07-16T14:38:13.755603+00:00",
-  "changed": true
- },
- "border-wars": {
-  "last_checked": "2026-07-16T14:38:13.755603+00:00",
-  "changed": true
- },
  "boulder-roubaix": {
   "last_checked": "2026-07-16T14:38:13.755603+00:00",
   "changed": false
- },
- "bowral-classic": {
-  "last_checked": "2026-07-16T14:38:13.755603+00:00",
-  "changed": true
- },
- "bp-ms-150-texas": {
-  "last_checked": "2026-07-16T14:38:13.755603+00:00",
-  "changed": false
- },
- "bra-bra-fenix-internazionale": {
-  "last_checked": "2026-07-16T14:38:13.755603+00:00",
-  "changed": true
  },
  "burgr-95": {
   "last_checked": "2026-07-16T14:38:13.755603+00:00",
@@ -424,10 +211,6 @@
  "bwr-arizona": {
   "last_checked": "2026-07-16T14:38:13.755603+00:00",
   "changed": false
- },
- "bwr-asheville": {
-  "last_checked": "2026-07-16T14:38:13.755603+00:00",
-  "changed": true
  },
  "bwr-california": {
   "last_checked": "2026-07-16T14:38:13.755603+00:00",
@@ -445,18 +228,6 @@
   "last_checked": "2026-07-23T14:43:25.360148+00:00",
   "changed": false
  },
- "bwr-san-diego": {
-  "last_checked": "2026-07-23T14:43:25.360148+00:00",
-  "changed": false
- },
- "bwr-utah": {
-  "last_checked": "2026-07-23T14:43:25.360148+00:00",
-  "changed": false
- },
- "cadel-evans-great-ocean-road-ride": {
-  "last_checked": "2026-07-23T14:43:25.360148+00:00",
-  "changed": true
- },
  "camp-michaux-gravel-grinder": {
   "last_checked": "2026-07-23T14:43:25.360148+00:00",
   "changed": true
@@ -464,22 +235,6 @@
  "canmore-crux": {
   "last_checked": "2026-07-23T14:43:25.360148+00:00",
   "changed": true
- },
- "cape-rouleur": {
-  "last_checked": "2026-07-23T14:43:25.360148+00:00",
-  "changed": true
- },
- "cape-town-cycle-tour": {
-  "last_checked": "2026-07-23T14:43:25.360148+00:00",
-  "changed": false
- },
- "cappadocia-gran-fondo": {
-  "last_checked": "2026-07-23T14:43:25.360148+00:00",
-  "changed": false
- },
- "carpathian-gravel": {
-  "last_checked": "2026-07-23T14:43:25.360148+00:00",
-  "changed": false
  },
  "castellon-gravel-race": {
   "last_checked": "2026-07-23T14:43:25.360148+00:00",
@@ -489,51 +244,19 @@
   "last_checked": "2026-07-23T14:43:25.360148+00:00",
   "changed": true
  },
- "chase-the-sun-norway": {
-  "last_checked": "2026-07-23T14:43:25.360148+00:00",
-  "changed": false
- },
- "chasing-cancellara": {
-  "last_checked": "2026-07-23T14:43:25.360148+00:00",
-  "changed": false
- },
  "cheaha-challenge": {
   "last_checked": "2026-07-23T14:43:25.360148+00:00",
   "changed": true
- },
- "cheaha-challenge-gran-fondo": {
-  "last_checked": "2026-07-23T14:43:25.360148+00:00",
-  "changed": false
  },
  "chequamegon-mtb": {
   "last_checked": "2026-07-23T14:43:25.360148+00:00",
   "changed": true
  },
- "chiang-mai-gran-fondo": {
-  "last_checked": "2026-07-23T14:43:25.360148+00:00",
-  "changed": false
- },
  "chino-grinder": {
   "last_checked": "2026-07-23T14:43:25.360148+00:00",
   "changed": false
  },
- "cicloturista-cerdanya": {
-  "last_checked": "2026-07-23T14:43:25.360148+00:00",
-  "changed": true
- },
- "cingles-du-mont-ventoux": {
-  "last_checked": "2026-07-23T14:43:25.360148+00:00",
-  "changed": false
- },
- "cinturon-ciclista-mallorca": {
-  "last_checked": "2026-07-23T14:43:25.360148+00:00",
-  "changed": true
- },
  "cirrem": {
-  "last_checked": "2026-07-23T14:43:25.360148+00:00",
-  "changed": false
- },
- "clare-classic": {
   "last_checked": "2026-07-23T14:43:25.360148+00:00",
   "changed": false
  },
@@ -593,10 +316,6 @@
   "last_checked": "2026-07-30T14:44:30.055300+00:00",
   "changed": true
  },
- "dartmoor-legend-ultra": {
-  "last_checked": "2026-07-30T14:44:30.055300+00:00",
-  "changed": false
- },
  "de-ronde-van-grampian": {
   "last_checked": "2026-07-30T14:44:30.055300+00:00",
   "changed": false
@@ -616,10 +335,6 @@
  "dirty-dino": {
   "last_checked": "2026-07-30T14:44:30.055300+00:00",
   "changed": true
- },
- "dirty-french": {
-  "last_checked": "2026-07-30T14:44:30.055300+00:00",
-  "changed": false
  },
  "dirty-hector": {
   "last_checked": "2026-07-30T14:44:30.055300+00:00",
@@ -661,17 +376,9 @@
   "last_checked": "2026-08-20T14:11:41.524006+00:00",
   "changed": false
  },
- "epic-gran-canaria": {
-  "last_checked": "2026-08-20T14:11:41.524006+00:00",
-  "changed": true
- },
  "essential-gravel": {
   "last_checked": "2026-08-20T14:11:41.524006+00:00",
   "changed": true
- },
- "etape-du-dales": {
-  "last_checked": "2026-08-20T14:11:41.524006+00:00",
-  "changed": false
  },
  "fairfield-harvest-rush": {
   "last_checked": "2026-08-20T14:11:41.524006+00:00",
@@ -705,10 +412,6 @@
   "last_checked": "2026-08-20T14:11:41.524006+00:00",
   "changed": false
  },
- "flandrien-ride": {
-  "last_checked": "2026-08-20T14:11:41.524006+00:00",
-  "changed": false
- },
  "fools-gold-gravel-grinder": {
   "last_checked": "2026-08-20T14:11:41.524006+00:00",
   "changed": false
@@ -729,25 +432,9 @@
   "last_checked": "2026-08-20T14:11:41.524006+00:00",
   "changed": false
  },
- "garmin-gravel-worlds": {
-  "last_checked": "2026-08-20T14:11:41.524006+00:00",
-  "changed": true
- },
  "dusty-gravel-series-andenne": {
   "last_checked": "2026-08-27T17:44:52.974205+00:00",
   "changed": true
- },
- "gfny-nyc": {
-  "last_checked": "2026-08-27T17:44:52.974205+00:00",
-  "changed": false
- },
- "gfny-philippines": {
-  "last_checked": "2026-08-27T17:44:52.974205+00:00",
-  "changed": false
- },
- "gfny-san-juan": {
-  "last_checked": "2026-08-27T17:44:52.974205+00:00",
-  "changed": false
  },
  "ghost-of-the-gravel": {
   "last_checked": "2026-08-27T17:44:52.974205+00:00",
@@ -769,61 +456,9 @@
   "last_checked": "2026-08-27T17:44:52.974205+00:00",
   "changed": true
  },
- "gran-fondo-argentina": {
-  "last_checked": "2026-08-27T17:44:52.974205+00:00",
-  "changed": true
- },
- "gran-fondo-badlands": {
-  "last_checked": "2026-08-27T17:44:52.974205+00:00",
-  "changed": false
- },
- "gran-fondo-coimbra": {
-  "last_checked": "2026-08-27T17:44:52.974205+00:00",
-  "changed": true
- },
- "gran-fondo-curacavi": {
-  "last_checked": "2026-08-27T17:44:52.974205+00:00",
-  "changed": false
- },
- "gran-fondo-hainan": {
-  "last_checked": "2026-08-27T17:44:52.974205+00:00",
-  "changed": true
- },
- "gran-fondo-ozarks": {
-  "last_checked": "2026-08-27T17:44:52.974205+00:00",
-  "changed": false
- },
- "gran-fondo-san-diego": {
-  "last_checked": "2026-08-27T17:44:52.974205+00:00",
-  "changed": false
- },
  "grand-tour-3-cime-lavaredo": {
   "last_checked": "2026-08-27T17:44:52.974205+00:00",
   "changed": false
- },
- "granfondo-alpe-adria": {
-  "last_checked": "2026-08-27T17:44:52.974205+00:00",
-  "changed": false
- },
- "granfondo-bratislava": {
-  "last_checked": "2026-08-27T17:44:52.974205+00:00",
-  "changed": true
- },
- "granfondo-gf-do-porto": {
-  "last_checked": "2026-08-27T17:44:52.974205+00:00",
-  "changed": false
- },
- "granfondo-leiria": {
-  "last_checked": "2026-08-27T17:44:52.974205+00:00",
-  "changed": true
- },
- "granfondo-nove-colli": {
-  "last_checked": "2026-08-27T17:44:52.974205+00:00",
-  "changed": false
- },
- "granfondo-yunnan": {
-  "last_checked": "2026-08-27T17:44:52.974205+00:00",
-  "changed": true
  },
  "grasshopper-series": {
   "last_checked": "2026-08-27T17:44:52.974205+00:00",
@@ -909,10 +544,6 @@
   "last_checked": "2026-09-03T14:03:35.650162+00:00",
   "changed": false
  },
- "gravel-suisse": {
-  "last_checked": "2026-09-03T14:03:35.650162+00:00",
-  "changed": true
- },
  "gravel-tour-hlinsko": {
   "last_checked": "2026-09-03T14:03:35.650162+00:00",
   "changed": true,
@@ -941,10 +572,6 @@
  "gravel-worlds": {
   "last_checked": "2026-09-10T14:02:38.053307+00:00",
   "changed": false
- },
- "gravel-worlds-amateur": {
-  "last_checked": "2026-09-10T14:02:38.053307+00:00",
-  "changed": true
  },
  "gravelista": {
   "last_checked": "2026-09-10T14:02:38.053307+00:00",
@@ -990,10 +617,6 @@
   "last_checked": "2026-09-10T14:02:38.053307+00:00",
   "changed": false
  },
- "haervejslobet": {
-  "last_checked": "2026-09-10T14:02:38.053307+00:00",
-  "changed": false
- },
  "haldon-heroic": {
   "last_checked": "2026-09-10T14:02:38.053307+00:00",
   "changed": false
@@ -1005,10 +628,6 @@
  "hart-hills": {
   "last_checked": "2026-09-10T14:02:38.053307+00:00",
   "changed": true
- },
- "haute-route-gravel": {
-  "last_checked": "2026-09-10T14:02:38.053307+00:00",
-  "changed": false
  },
  "hazel-valley-rally": {
   "last_checked": "2026-09-10T14:02:38.053307+00:00",
@@ -1072,10 +691,6 @@
   "last_checked": "2026-09-17T14:03:13.932963+00:00",
   "changed": false
  },
- "hong-kong-cyclothon": {
-  "last_checked": "2026-09-17T14:03:13.932963+00:00",
-  "changed": false
- },
  "hot-springs-gravel-gauntlet": {
   "last_checked": "2026-09-17T14:03:13.932963+00:00",
   "changed": false
@@ -1113,10 +728,6 @@
   "changed": true
  },
  "jackson-forest-grasshopper": {
-  "last_checked": "2026-09-17T14:03:13.932963+00:00",
-  "changed": false
- },
- "jamtlandspilen": {
   "last_checked": "2026-09-17T14:03:13.932963+00:00",
   "changed": false
  },
@@ -1193,10 +804,6 @@
    }
   }
  },
- "king-of-the-lake": {
-  "last_checked": "2026-10-01T14:03:14.707545+00:00",
-  "changed": true
- },
  "kowtown-gravel": {
   "last_checked": "2026-10-01T14:03:14.707545+00:00",
   "changed": false
@@ -1210,10 +817,6 @@
   "changed": false
  },
  "la-resistance": {
-  "last_checked": "2026-10-01T14:03:14.707545+00:00",
-  "changed": false
- },
- "la-vaujany": {
   "last_checked": "2026-10-01T14:03:14.707545+00:00",
   "changed": false
  },
@@ -1238,10 +841,6 @@
   "changed": false
  },
  "little-sugar-mtb": {
-  "last_checked": "2026-10-01T14:03:14.707545+00:00",
-  "changed": true
- },
- "london-edinburgh-london": {
   "last_checked": "2026-10-01T14:03:14.707545+00:00",
   "changed": true
  },
@@ -1270,10 +869,6 @@
   "changed": false
  },
  "mad-gravel": {
-  "last_checked": "2026-10-01T14:03:14.707545+00:00",
-  "changed": true
- },
- "majka-gran-fondo": {
   "last_checked": "2026-10-01T14:03:14.707545+00:00",
   "changed": true
  },
@@ -1335,10 +930,6 @@
    }
   }
  },
- "mt-fuji-hill-climb": {
-  "last_checked": "2026-10-08T14:03:20.136300+00:00",
-  "changed": false
- },
  "muck-n-mac-fest": {
   "last_checked": "2026-10-08T14:03:20.136300+00:00",
   "changed": false
@@ -1350,19 +941,6 @@
  "ned-gravel": {
   "last_checked": "2026-10-08T14:03:20.136300+00:00",
   "changed": false
- },
- "nicolet-hot-days": {
-  "last_checked": "2026-10-08T14:03:20.136300+00:00",
-  "changed": true,
-  "sources": {
-   "field_size": {
-    "value": "15 rider cap (2026)",
-    "tier": 4,
-    "url": "https://www.ironbull.org/nicolet-hot-days",
-    "checked": "2026-11-05T12:00:00+00:00",
-    "human_review": "data/verification/review-decisions-2026-11-05.json"
-   }
-  }
  },
  "niseko-gravel": {
   "last_checked": "2026-10-08T14:03:20.136300+00:00",
@@ -1442,18 +1020,6 @@
   "last_checked": "2026-10-15T14:03:39.694067+00:00",
   "changed": false,
   "sources": {
-   "distance_mi": {
-    "value": 55,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/ottawa-valley-gravel-experience/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
-   },
-   "elevation_ft": {
-    "value": 2500,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/ottawa-valley-gravel-experience/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
-   },
    "field_size": {
     "value": "50-100 riders",
     "tier": 1,
@@ -1486,24 +1052,6 @@
    }
   }
  },
- "ouray-gravel-grinder": {
-  "last_checked": "2026-10-15T14:03:39.694067+00:00",
-  "changed": false,
-  "sources": {
-   "distance_mi": {
-    "value": 80,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/ouray-gravel-grinder/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
-   },
-   "elevation_ft": {
-    "value": 7800,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/ouray-gravel-grinder/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
-   }
-  }
- },
  "pan-celtic-ultra": {
   "last_checked": "2026-10-15T14:03:39.694067+00:00",
   "changed": false,
@@ -1532,12 +1080,6 @@
     "url": "https://battistrada.com/en/cycling-calendar/edition/paris-to-ancaster-bike-race--uci-gravel-world-series-2026/48322/",
     "checked": "2026-10-15T14:03:39.694067+00:00"
    },
-   "elevation_ft": {
-    "value": 4000,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/paris-to-ancaster/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
-   },
    "field_size": {
     "value": "2,500-3,000 riders",
     "tier": 1,
@@ -1564,34 +1106,10 @@
    }
   }
  },
- "pekan-classics": {
-  "last_checked": "2026-10-15T14:03:39.694067+00:00",
-  "changed": false,
-  "sources": {
-   "distance_mi": {
-    "value": 101,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/pekan-classics/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
-   },
-   "elevation_ft": {
-    "value": 2500,
-    "tier": 1,
-    "url": "https://ucigranfondoworldseries.com/en/pekan-classics/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
-   }
-  }
- },
  "pickerel-buck40": {
   "last_checked": "2026-10-15T14:03:39.694067+00:00",
   "changed": true,
   "sources": {
-   "elevation_ft": {
-    "value": 2500,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/calendar/2026/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
-   },
    "prize_purse": {
     "value": "Modest prizes",
     "tier": 1,
@@ -1610,20 +1128,7 @@
  "pirinexus-360": {
   "last_checked": "2026-10-15T14:03:39.694067+00:00",
   "changed": false,
-  "sources": {
-   "distance_mi": {
-    "value": 211,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/pirinexus-360/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
-   },
-   "elevation_ft": {
-    "value": 11150,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/pirinexus-360/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
-   }
-  }
+  "sources": {}
  },
  "pisgah-monster-cross": {
   "last_checked": "2026-10-15T14:03:39.694067+00:00",
@@ -1658,18 +1163,6 @@
     "tier": 1,
     "url": "https://www.bikereg.com/ponyexpress120graveldash?nc=1",
     "checked": "2026-10-15T14:03:39.694067+00:00"
-   },
-   "elevation_ft": {
-    "value": 4000,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/pony-express-120/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
-   },
-   "field_size": {
-    "value": "200-400 riders",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/pony-express-120/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
    }
   }
  },
@@ -1701,24 +1194,6 @@
     "url": "https://www.prairieburn100.com/event-info",
     "checked": "2026-11-05T12:00:00+00:00",
     "human_review": "data/verification/review-decisions-2026-11-05.json"
-   }
-  }
- },
- "purgatory-road-race": {
-  "last_checked": "2026-10-15T14:03:39.694067+00:00",
-  "changed": false,
-  "sources": {
-   "distance_mi": {
-    "value": 65,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/calendar/2026/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
-   },
-   "elevation_ft": {
-    "value": 3500,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/calendar/2026/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
    }
   }
  },
@@ -1776,84 +1251,6 @@
    }
   }
  },
- "race-across-france": {
-  "last_checked": "2026-10-15T14:03:39.694067+00:00",
-  "changed": false,
-  "sources": {
-   "distance_mi": {
-    "value": 1553,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/race-across-france/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
-   },
-   "elevation_ft": {
-    "value": 80000,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/race-across-france/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
-   }
-  }
- },
- "race-across-germany": {
-  "last_checked": "2026-10-15T14:03:39.694067+00:00",
-  "changed": false,
-  "sources": {
-   "distance_mi": {
-    "value": 683,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/race-across-germany/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
-   },
-   "elevation_ft": {
-    "value": 24606,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/race-across-germany/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
-   }
-  }
- },
- "race-across-spain": {
-  "last_checked": "2026-10-15T14:03:39.694067+00:00",
-  "changed": true,
-  "sources": {
-   "distance_mi": {
-    "value": 621,
-    "tier": 1,
-    "url": "https://battistrada.com/en/cycling-calendar/edition/race-across-spain-2026/50684/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
-   }
-  }
- },
- "race-around-austria": {
-  "last_checked": "2026-10-15T14:03:39.694067+00:00",
-  "changed": true,
-  "sources": {
-   "elevation_ft": {
-    "value": 21300,
-    "tier": 1,
-    "url": "https://battistrada.com/en/cycling-calendar/edition/race-around-austria-2025/41320/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
-   }
-  }
- },
- "race-around-ireland": {
-  "last_checked": "2026-10-15T14:03:39.694067+00:00",
-  "changed": false,
-  "sources": {
-   "distance_mi": {
-    "value": 1336,
-    "tier": 1,
-    "url": "https://cyclingholidays.ie/race-around-ireland-guide/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
-   },
-   "elevation_ft": {
-    "value": 72000,
-    "tier": 1,
-    "url": "https://cyclingholidays.ie/race-around-ireland-guide/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
-   }
-  }
- },
  "race-around-rwanda": {
   "last_checked": "2026-10-15T14:03:39.694067+00:00",
   "changed": false,
@@ -1876,18 +1273,6 @@
   "last_checked": "2026-10-15T14:03:39.694067+00:00",
   "changed": false,
   "sources": {
-   "distance_mi": {
-    "value": 72,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/race-to-valhalla/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
-   },
-   "elevation_ft": {
-    "value": 7300,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/race-to-valhalla/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
-   },
    "field_size": {
     "value": "200-400 riders",
     "tier": 3,
@@ -1900,18 +1285,6 @@
   "last_checked": "2026-10-15T14:03:39.694067+00:00",
   "changed": false,
   "sources": {
-   "distance_mi": {
-    "value": 62,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/rad-am-ring-gravel/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
-   },
-   "elevation_ft": {
-    "value": 7218,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/rad-am-ring-gravel/",
-    "checked": "2026-10-15T14:03:39.694067+00:00"
-   },
    "field_size": {
     "value": "500+ participants in the latest published edition",
     "tier": 1,
@@ -1967,26 +1340,7 @@
  "rasputitsa": {
   "last_checked": "2026-10-22T14:03:07.351260+00:00",
   "changed": true,
-  "sources": {
-   "distance_mi": {
-    "value": 53,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/rasputitsa/",
-    "checked": "2026-10-22T14:03:07.351260+00:00"
-   },
-   "elevation_ft": {
-    "value": 5300,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/rasputitsa/",
-    "checked": "2026-10-22T14:03:07.351260+00:00"
-   },
-   "field_size": {
-    "value": "600+ riders",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/rasputitsa/",
-    "checked": "2026-10-22T14:03:07.351260+00:00"
-   }
-  }
+  "sources": {}
  },
  "real-west-gravel": {
   "last_checked": "2026-10-22T14:03:07.351260+00:00",
@@ -2015,26 +1369,7 @@
  "rebeccas-private-idaho": {
   "last_checked": "2026-10-22T14:03:07.351260+00:00",
   "changed": false,
-  "sources": {
-   "distance_mi": {
-    "value": 104,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/rebeccas-private-idaho/",
-    "checked": "2026-10-22T14:03:07.351260+00:00"
-   },
-   "elevation_ft": {
-    "value": 6860,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/rebeccas-private-idaho/",
-    "checked": "2026-10-22T14:03:07.351260+00:00"
-   },
-   "field_size": {
-    "value": "1,500+ riders across all distances",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/rebeccas-private-idaho/",
-    "checked": "2026-10-22T14:03:07.351260+00:00"
-   }
-  }
+  "sources": {}
  },
  "red-granite-grinder": {
   "last_checked": "2026-10-22T14:03:07.351260+00:00",
@@ -2062,18 +1397,6 @@
     "value": 8100,
     "tier": 1,
     "url": "https://www.tennesseegravel.com/reliance-results-2026",
-    "checked": "2026-10-22T14:03:07.351260+00:00"
-   },
-   "field_size": {
-    "value": "200-400 riders",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/reliance-tennessee-gravel/",
-    "checked": "2026-10-22T14:03:07.351260+00:00"
-   },
-   "prize_purse": {
-    "value": "Modest prizes",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/reliance-tennessee-gravel/",
     "checked": "2026-10-22T14:03:07.351260+00:00"
    }
   }
@@ -2132,24 +1455,6 @@
    }
   }
  },
- "ring-of-clare": {
-  "last_checked": "2026-10-22T14:03:07.351260+00:00",
-  "changed": true,
-  "sources": {
-   "distance_mi": {
-    "value": 100,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/ring-of-clare/",
-    "checked": "2026-10-22T14:03:07.351260+00:00"
-   },
-   "elevation_ft": {
-    "value": 5000,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/ring-of-clare/",
-    "checked": "2026-10-22T14:03:07.351260+00:00"
-   }
-  }
- },
  "river-city-gravel-fondo": {
   "last_checked": "2026-10-22T14:03:07.351260+00:00",
   "changed": true,
@@ -2202,24 +1507,6 @@
   "last_checked": "2026-10-22T14:03:07.351260+00:00",
   "changed": false,
   "sources": {
-   "distance_mi": {
-    "value": 75,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/rooted-vermont/",
-    "checked": "2026-10-22T14:03:07.351260+00:00"
-   },
-   "elevation_ft": {
-    "value": 5000,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/rooted-vermont/",
-    "checked": "2026-10-22T14:03:07.351260+00:00"
-   },
-   "field_size": {
-    "value": "200-400 riders",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/rooted-vermont/",
-    "checked": "2026-10-22T14:03:07.351260+00:00"
-   },
    "prize_purse": {
     "value": "Modest prizes",
     "tier": 1,
@@ -2231,20 +1518,7 @@
  "rose-city-rampage": {
   "last_checked": "2026-10-22T14:03:07.351260+00:00",
   "changed": false,
-  "sources": {
-   "distance_mi": {
-    "value": 55,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/calendar/2026/",
-    "checked": "2026-10-22T14:03:07.351260+00:00"
-   },
-   "elevation_ft": {
-    "value": 2000,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/calendar/2026/",
-    "checked": "2026-10-22T14:03:07.351260+00:00"
-   }
-  }
+  "sources": {}
  },
  "ruby-roubaix": {
   "last_checked": "2026-10-22T14:03:07.351260+00:00",
@@ -2273,38 +1547,13 @@
     "tier": 1,
     "url": "https://www.ahotu.com/event/rule-of-three",
     "checked": "2026-10-22T14:03:07.351260+00:00"
-   },
-   "field_size": {
-    "value": "The first edition drew about 650-700 riders; current capacity is not published",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/rule-of-three/",
-    "checked": "2026-10-22T14:03:07.351260+00:00"
-   },
-   "prize_purse": {
-    "value": "Podiums and community awards; the organizer emphasizes experience over prize money",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/rule-of-three/",
-    "checked": "2026-10-22T14:03:07.351260+00:00"
    }
   }
  },
  "rust-buster-gravel-fondo": {
   "last_checked": "2026-10-22T14:03:07.351260+00:00",
   "changed": true,
-  "sources": {
-   "distance_mi": {
-    "value": 50,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/calendar/2026/",
-    "checked": "2026-10-22T14:03:07.351260+00:00"
-   },
-   "elevation_ft": {
-    "value": 2000,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/calendar/2026/",
-    "checked": "2026-10-22T14:03:07.351260+00:00"
-   }
-  }
+  "sources": {}
  },
  "safari-gravel-race": {
   "last_checked": "2026-10-22T14:03:07.351260+00:00",
@@ -2351,12 +1600,6 @@
     "tier": 4,
     "url": "https://www.salida76.com/",
     "checked": "2026-10-22T14:03:07.351260+00:00"
-   },
-   "field_size": {
-    "value": "100-200 riders",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/salida-76/",
-    "checked": "2026-10-22T14:03:07.351260+00:00"
    }
   }
  },
@@ -2388,12 +1631,6 @@
     "value": 54,
     "tier": 4,
     "url": "https://www.santafecentury.com/gravelon-fondo/",
-    "checked": "2026-10-22T14:03:07.351260+00:00"
-   },
-   "elevation_ft": {
-    "value": 2850,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/calendar/2026/",
     "checked": "2026-10-22T14:03:07.351260+00:00"
    },
    "prize_purse": {
@@ -2482,24 +1719,6 @@
    }
   }
  },
- "seorak-granfondo": {
-  "last_checked": "2026-10-29T14:02:38.513426+00:00",
-  "changed": false,
-  "sources": {
-   "distance_mi": {
-    "value": 129,
-    "tier": 1,
-    "url": "https://www.ahotu.com/event/the-giant-seorak-gran-fondo",
-    "checked": "2026-10-29T14:02:38.513426+00:00"
-   },
-   "elevation_ft": {
-    "value": 11500,
-    "tier": 1,
-    "url": "https://www.platooncycles.com/2026-cycling-events-in-korea-first-half/",
-    "checked": "2026-10-29T14:02:38.513426+00:00"
-   }
-  }
- },
  "serenissima-gravel": {
   "last_checked": "2026-10-29T14:02:38.513426+00:00",
   "changed": false,
@@ -2548,24 +1767,6 @@
    }
   }
  },
- "sierra-nevada-limite": {
-  "last_checked": "2026-10-29T14:02:38.513426+00:00",
-  "changed": false,
-  "sources": {
-   "distance_mi": {
-    "value": 91,
-    "tier": 1,
-    "url": "https://www.ahotu.com/event/sierra-nevada-limite-gran-fondo",
-    "checked": "2026-10-29T14:02:38.513426+00:00"
-   },
-   "elevation_ft": {
-    "value": 11000,
-    "tier": 4,
-    "url": "https://sierranevadalimite.com/snl-info/",
-    "checked": "2026-10-29T14:02:38.513426+00:00"
-   }
-  }
- },
  "silver-city-century": {
   "last_checked": "2026-10-29T14:02:38.513426+00:00",
   "changed": true,
@@ -2574,12 +1775,6 @@
     "value": 3000,
     "tier": 1,
     "url": "https://iowagravelseries.com/silver-city/",
-    "checked": "2026-10-29T14:02:38.513426+00:00"
-   },
-   "field_size": {
-    "value": "50-100 riders",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/silver-city-century/",
     "checked": "2026-10-29T14:02:38.513426+00:00"
    },
    "distance_mi": {
@@ -2607,12 +1802,6 @@
     "url": "https://iowagravelseries.com/soldier-cutoff/",
     "checked": "2026-10-29T14:02:38.513426+00:00"
    },
-   "field_size": {
-    "value": "50-100 riders",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/soldier-cutoff-hillduro/",
-    "checked": "2026-10-29T14:02:38.513426+00:00"
-   },
    "prize_purse": {
     "value": "Modest prizes",
     "tier": 1,
@@ -2629,18 +1818,6 @@
     "value": 50,
     "tier": 4,
     "url": "https://mountaingoatadventures.com/southernx",
-    "checked": "2026-10-29T14:02:38.513426+00:00"
-   },
-   "elevation_ft": {
-    "value": 5500,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/southern-cross-gravel/",
-    "checked": "2026-10-29T14:02:38.513426+00:00"
-   },
-   "field_size": {
-    "value": "~250-300+ riders across the 50mi and 30mi (adult, junior, and e-bike) distances",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/southern-cross-gravel/",
     "checked": "2026-10-29T14:02:38.513426+00:00"
    }
   }
@@ -2678,7 +1855,7 @@
     "field": "vitals.distance_mi",
     "value": 175.0,
     "source": "https://spottedhorsecycling.com/home/",
-    "note": "Official site (spottedhorsecycling.com) lists course distances as 35, 75, 150, and 200 miles for the standard race. However, Strambecco (updated ~369 days ago) reports 2026 edition offers 35, 70, and 175 miles as ultra distance\u2014a change from the standard 200-mile flagship course. This appears to be a one-off edition modification for 2026 only."
+    "note": "Official site (spottedhorsecycling.com) lists course distances as 35, 75, 150, and 200 miles for the standard race. However, Strambecco (updated ~369 days ago) reports 2026 edition offers 35, 70, and 175 miles as ultra distance—a change from the standard 200-mile flagship course. This appears to be a one-off edition modification for 2026 only."
    }
   ],
   "sources": {}
@@ -2686,26 +1863,7 @@
  "spring-valley-100": {
   "last_checked": "2026-10-29T14:02:38.513426+00:00",
   "changed": false,
-  "sources": {
-   "distance_mi": {
-    "value": 102,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/spring-valley-100/",
-    "checked": "2026-10-29T14:02:38.513426+00:00"
-   },
-   "elevation_ft": {
-    "value": 5174,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/spring-valley-100/",
-    "checked": "2026-10-29T14:02:38.513426+00:00"
-   },
-   "field_size": {
-    "value": "Organizer does not publish a cap or registration total",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/spring-valley-100/",
-    "checked": "2026-10-29T14:02:38.513426+00:00"
-   }
-  }
+  "sources": {}
  },
  "standard-deluxe-dirt-road-century": {
   "last_checked": "2026-10-29T14:02:38.513426+00:00",
@@ -2745,24 +1903,6 @@
     "value": 8189,
     "tier": 1,
     "url": "https://www.bestbikesplit.com/event/sbt-grvl-black-2026-course-race-plan",
-    "checked": "2026-10-29T14:02:38.513426+00:00"
-   }
-  }
- },
- "struggle-dales": {
-  "last_checked": "2026-10-29T14:02:38.513426+00:00",
-  "changed": false,
-  "sources": {
-   "distance_mi": {
-    "value": 109,
-    "tier": 1,
-    "url": "https://battistrada.com/en/cycling-calendar/edition/struggle-dales-sportive-2026/48715/",
-    "checked": "2026-10-29T14:02:38.513426+00:00"
-   },
-   "elevation_ft": {
-    "value": 9430,
-    "tier": 1,
-    "url": "https://www.britishcycling.org.uk/events/details/253736/Struggle---Dales",
     "checked": "2026-10-29T14:02:38.513426+00:00"
    }
   }
@@ -2818,24 +1958,6 @@
    }
   }
  },
- "switchgrass": {
-  "last_checked": "2026-10-29T14:02:38.513426+00:00",
-  "changed": false,
-  "sources": {
-   "distance_mi": {
-    "value": 65,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/best-gravel-races-kansas/",
-    "checked": "2026-10-29T14:02:38.513426+00:00"
-   },
-   "elevation_ft": {
-    "value": 3500,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/best-gravel-races-kansas/",
-    "checked": "2026-10-29T14:02:38.513426+00:00"
-   }
-  }
- },
  "takelma-gravel-grinder": {
   "last_checked": "2026-10-29T14:02:38.513426+00:00",
   "changed": true,
@@ -2869,56 +1991,17 @@
  "texas-hell-week": {
   "last_checked": "2026-10-29T14:02:38.513426+00:00",
   "changed": true,
-  "sources": {
-   "elevation_ft": {
-    "value": 8000,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/best-gravel-races-texas/",
-    "checked": "2026-10-29T14:02:38.513426+00:00"
-   }
-  }
+  "sources": {}
  },
  "the-accursed-race": {
   "last_checked": "2026-10-29T14:02:38.513426+00:00",
   "changed": false,
-  "sources": {
-   "distance_mi": {
-    "value": 994,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/the-accursed-race/",
-    "checked": "2026-10-29T14:02:38.513426+00:00"
-   },
-   "elevation_ft": {
-    "value": 121391,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/the-accursed-race/",
-    "checked": "2026-10-29T14:02:38.513426+00:00"
-   },
-   "field_size": {
-    "value": "limited (bus for 50 riders)",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/the-accursed-race/",
-    "checked": "2026-10-29T14:02:38.513426+00:00"
-   }
-  }
+  "sources": {}
  },
  "the-crusher": {
   "last_checked": "2026-10-29T14:02:38.513426+00:00",
   "changed": true,
-  "sources": {
-   "elevation_ft": {
-    "value": 4000,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/the-crusher/",
-    "checked": "2026-10-29T14:02:38.513426+00:00"
-   },
-   "prize_purse": {
-    "value": "None",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/the-crusher/",
-    "checked": "2026-10-29T14:02:38.513426+00:00"
-   }
-  }
+  "sources": {}
  },
  "the-divide": {
   "last_checked": "2026-10-29T14:02:38.513426+00:00",
@@ -2945,12 +2028,6 @@
    }
   ],
   "sources": {
-   "field_size": {
-    "value": "200-300 riders",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/the-equalizer/",
-    "checked": "2026-10-29T14:02:38.513426+00:00"
-   },
    "prize_purse": {
     "value": "State championship medals/jerseys",
     "tier": 1,
@@ -2991,12 +2068,6 @@
     "value": 65,
     "tier": 1,
     "url": "https://thegrit.bike/event-details/",
-    "checked": "2026-10-29T14:02:38.513426+00:00"
-   },
-   "field_size": {
-    "value": "75-125 riders",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/the-grit-adventure/",
     "checked": "2026-10-29T14:02:38.513426+00:00"
    },
    "elevation_ft": {
@@ -3066,12 +2137,6 @@
     "url": "https://strambecco.com/event/rad-dirt-fest/",
     "checked": "2026-11-05T14:02:03.671684+00:00"
    },
-   "field_size": {
-    "value": "Organizer does not publish a cap; official 2024 media reported 1,000+ participants across the event",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/the-rad/",
-    "checked": "2026-11-05T14:02:03.671684+00:00"
-   },
    "prize_purse": {
     "value": "$5,000 total across the open men's and women's categories",
     "tier": 4,
@@ -3125,26 +2190,7 @@
  "the-traka": {
   "last_checked": "2026-11-05T14:02:03.671684+00:00",
   "changed": false,
-  "sources": {
-   "distance_mi": {
-    "value": 126,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/the-traka/",
-    "checked": "2026-11-05T14:02:03.671684+00:00"
-   },
-   "elevation_ft": {
-    "value": 8694,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/the-traka/",
-    "checked": "2026-11-05T14:02:03.671684+00:00"
-   },
-   "field_size": {
-    "value": "4,000+ riders across the full Traka week from 74 countries; Traka 200 sold out for 2026",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/the-traka/",
-    "checked": "2026-11-05T14:02:03.671684+00:00"
-   }
-  }
+  "sources": {}
  },
  "the-watermoo": {
   "last_checked": "2026-11-05T14:02:03.671684+00:00",
@@ -3181,12 +2227,6 @@
   "last_checked": "2026-11-05T14:02:03.671684+00:00",
   "changed": true,
   "sources": {
-   "elevation_ft": {
-    "value": 2000,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/thunder-bay-thriller/",
-    "checked": "2026-11-05T14:02:03.671684+00:00"
-   },
    "distance_mi": {
     "value": 65,
     "tier": 4,
@@ -3200,18 +2240,6 @@
   "last_checked": "2026-11-05T14:02:03.671684+00:00",
   "changed": false,
   "sources": {
-   "distance_mi": {
-    "value": 62,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/toppling-goliath-gravel-grinder/",
-    "checked": "2026-11-05T14:02:03.671684+00:00"
-   },
-   "elevation_ft": {
-    "value": 3500,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/toppling-goliath-gravel-grinder/",
-    "checked": "2026-11-05T14:02:03.671684+00:00"
-   },
    "prize_purse": {
     "value": "Podium recognition for the first three men and women; no cash purse published",
     "tier": 4,
@@ -3249,18 +2277,6 @@
   "last_checked": "2026-11-05T14:02:03.671684+00:00",
   "changed": false,
   "sources": {
-   "distance_mi": {
-    "value": 435,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/torino-nice-rally/",
-    "checked": "2026-11-05T14:02:03.671684+00:00"
-   },
-   "elevation_ft": {
-    "value": 52493,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/torino-nice-rally/",
-    "checked": "2026-11-05T14:02:03.671684+00:00"
-   },
    "field_size": {
     "value": "~150 riders (official group start)",
     "tier": 0,
@@ -3279,12 +2295,6 @@
   "last_checked": "2026-11-05T14:02:03.671684+00:00",
   "changed": true,
   "sources": {
-   "elevation_ft": {
-    "value": 3000,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/calendar/2026/",
-    "checked": "2026-11-05T14:02:03.671684+00:00"
-   },
    "prize_purse": {
     "value": "None",
     "tier": 1,
@@ -3321,20 +2331,7 @@
  "tour-de-gap": {
   "last_checked": "2026-11-05T14:02:03.671684+00:00",
   "changed": false,
-  "sources": {
-   "distance_mi": {
-    "value": 65,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/calendar/2026/",
-    "checked": "2026-11-05T14:02:03.671684+00:00"
-   },
-   "elevation_ft": {
-    "value": 3000,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/calendar/2026/",
-    "checked": "2026-11-05T14:02:03.671684+00:00"
-   }
-  }
+  "sources": {}
  },
  "tour-de-nebraska": {
   "last_checked": "2026-11-05T14:02:03.671684+00:00",
@@ -3348,18 +2345,6 @@
     "note": "2025 edition (Curtis-Elwood-Cambridge-McCook route) was 234 miles, not 250 miles. Database lists 250 miles as the standard value. The GravelGodCycling training site mentions '250 plus miles' for Curtis-Elwood-Cambridge-McCook but uses imprecise language. Official site lists 2025 route as 234 miles."
    }
   ],
-  "sources": {
-   "elevation_ft": {
-    "value": 3500,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/tour-de-nebraska/prep-kit/",
-    "checked": "2026-11-05T14:02:03.671684+00:00"
-   }
-  }
- },
- "tour-de-romandie-cyclosportive": {
-  "last_checked": "2026-11-05T14:02:03.671684+00:00",
-  "changed": false,
   "sources": {}
  },
  "tour-divide": {
@@ -3379,60 +2364,10 @@
     "checked": "2026-11-05T14:02:03.671684+00:00"
    },
    "prize_purse": {
-    "value": "None\u2014pure amateur ethos. No sponsors, no prizes.",
+    "value": "None—pure amateur ethos. No sponsors, no prizes.",
     "tier": 4,
     "url": "https://tourdivide.org/",
     "checked": "2026-11-05T14:02:03.671684+00:00"
-   }
-  }
- },
- "tour-of-oman-sportive": {
-  "last_checked": "2026-11-05T14:02:03.671684+00:00",
-  "changed": false,
-  "sources": {
-   "distance_mi": {
-    "value": 105,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/tour-of-oman-sportive/",
-    "checked": "2026-11-05T14:02:03.671684+00:00"
-   }
-  }
- },
- "tour-of-the-peak": {
-  "last_checked": "2026-11-05T14:02:03.671684+00:00",
-  "changed": true,
-  "sources": {
-   "distance_mi": {
-    "value": 113,
-    "tier": 4,
-    "url": "https://velo29events.com/sportives/tour-of-the-peak-sportive/tour-of-the-peak-long/",
-    "checked": "2026-11-05T14:02:03.671684+00:00"
-   },
-   "elevation_ft": {
-    "value": 11175,
-    "tier": 4,
-    "url": "https://velo29events.com/sportives/tour-of-the-peak-sportive/",
-    "checked": "2026-11-05T12:00:00+00:00",
-    "human_review": "data/verification/review-decisions-2026-11-05.json"
-   }
-  }
- },
- "tour-of-thekkady": {
-  "last_checked": "2026-11-05T14:02:03.671684+00:00",
-  "changed": true,
-  "sources": {
-   "elevation_ft": {
-    "value": 9800,
-    "tier": 4,
-    "url": "https://www.tourofthekkady.com/",
-    "checked": "2026-11-05T14:02:03.671684+00:00"
-   },
-   "distance_mi": {
-    "value": 103.8,
-    "tier": 4,
-    "url": "https://www.tourofthekkady.com/",
-    "checked": "2026-11-05T12:00:00+00:00",
-    "human_review": "data/verification/review-decisions-2026-11-05.json"
    }
   }
  },
@@ -3445,18 +2380,12 @@
     "field": "vitals.distance_mi",
     "value": 3514.0,
     "source": "https://ultracyclingraces.com/races/trans-am-bike-nonstop-2026",
-    "note": "Web shows 5,650 km for 2026 edition (3,514 mi), but multiple sources confirm the standard flagship route is approximately 4,200\u20134,262 miles. 2026 distance appears to be a one-off checkpoint edition with different route/finish options (Yorktown classic vs. Washington D.C. modern), not the standard course. Database value 4233 mi matches the traditional TransAmerica Bicycle Trail flagship course."
+    "note": "Web shows 5,650 km for 2026 edition (3,514 mi), but multiple sources confirm the standard flagship route is approximately 4,200–4,262 miles. 2026 distance appears to be a one-off checkpoint edition with different route/finish options (Yorktown classic vs. Washington D.C. modern), not the standard course. Database value 4233 mi matches the traditional TransAmerica Bicycle Trail flagship course."
    }
   ],
   "sources": {
-   "elevation_ft": {
-    "value": 175000,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/trans-am-bike-race/",
-    "checked": "2026-11-05T14:02:03.671684+00:00"
-   },
    "prize_purse": {
-    "value": "None\u2014pure self-supported ethos. No support crews permitted.",
+    "value": "None—pure self-supported ethos. No support crews permitted.",
     "tier": 1,
     "url": "https://felixwong.com/2015/07/how-much-does-it-cost-to-do-the-trans-am-bike-race/",
     "checked": "2026-11-05T14:02:03.671684+00:00"
@@ -3477,12 +2406,6 @@
     "value": 98425,
     "tier": 4,
     "url": "https://www.transbalkanrace.com/route/",
-    "checked": "2026-11-05T14:02:03.671684+00:00"
-   },
-   "field_size": {
-    "value": "Application field; 2027 capacity not yet published",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/trans-balkan-race/",
     "checked": "2026-11-05T14:02:03.671684+00:00"
    }
   }
@@ -3514,26 +2437,7 @@
  "trans-sylvania-epic": {
   "last_checked": "2026-11-05T14:02:03.671684+00:00",
   "changed": false,
-  "sources": {
-   "distance_mi": {
-    "value": 225,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/trans-sylvania-epic/",
-    "checked": "2026-11-05T14:02:03.671684+00:00"
-   },
-   "elevation_ft": {
-    "value": 15000,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/trans-sylvania-epic/",
-    "checked": "2026-11-05T14:02:03.671684+00:00"
-   },
-   "field_size": {
-    "value": "200-400 riders",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/trans-sylvania-epic/",
-    "checked": "2026-11-05T14:02:03.671684+00:00"
-   }
-  }
+  "sources": {}
  },
  "bwr-mexico": {
   "last_checked": "2026-11-12T14:02:06.355997+00:00",
@@ -3574,12 +2478,6 @@
     "tier": 4,
     "url": "https://www.core4.bike/faqs",
     "checked": "2026-11-12T14:02:06.355997+00:00"
-   },
-   "prize_purse": {
-    "value": "EUR 8,000 per Traka World Series round; the 2026 Pro/Elite purse was $15,000",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/core4/",
-    "checked": "2026-11-12T14:02:06.355997+00:00"
    }
   }
  },
@@ -3605,28 +2503,10 @@
   "last_checked": "2026-11-12T14:02:06.355997+00:00",
   "changed": false,
   "sources": {
-   "distance_mi": {
-    "value": 137.9,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/santa-vall/",
-    "checked": "2026-11-12T14:02:06.355997+00:00"
-   },
-   "elevation_ft": {
-    "value": 9514,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/santa-vall/",
-    "checked": "2026-11-12T14:02:06.355997+00:00"
-   },
    "field_size": {
     "value": "Nearly 1,000 riders in 2026; 2027 cap not published",
     "tier": 1,
     "url": "https://www.granfondoguide.com/RaceDashboard/GravelEarthSeries/1/9018/villafane-and-schmidt-take-overall-victory-for-specialized-off-road-racing-team-at-2026-santa-vall-in-girona",
-    "checked": "2026-11-12T14:02:06.355997+00:00"
-   },
-   "prize_purse": {
-    "value": "EUR 8,000 per Traka World Series round",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/santa-vall/",
     "checked": "2026-11-12T14:02:06.355997+00:00"
    }
   }
@@ -3653,18 +2533,6 @@
   "last_checked": "2026-11-12T14:02:06.355997+00:00",
   "changed": false,
   "sources": {
-   "distance_mi": {
-    "value": 99.5,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/the-river/",
-    "checked": "2026-11-12T14:02:06.355997+00:00"
-   },
-   "elevation_ft": {
-    "value": 8366,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/the-river/",
-    "checked": "2026-11-12T14:02:06.355997+00:00"
-   },
    "field_size": {
     "value": "About 1,000 riders across four distances in 2026; 2027 cap not published",
     "tier": 1,
@@ -3718,12 +2586,6 @@
     "tier": 1,
     "url": "https://ultracyclingraces.com/races/transiberica-2026",
     "checked": "2026-11-12T14:02:06.355997+00:00"
-   },
-   "field_size": {
-    "value": "limited to ~250",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/transiberica/",
-    "checked": "2026-11-12T14:02:06.355997+00:00"
    }
   }
  },
@@ -3755,18 +2617,6 @@
   "last_checked": "2026-11-12T14:02:06.355997+00:00",
   "changed": true,
   "sources": {
-   "distance_mi": {
-    "value": 71.4,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/trough-creek-gravel-grinder/",
-    "checked": "2026-11-12T14:02:06.355997+00:00"
-   },
-   "elevation_ft": {
-    "value": 6224,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/trough-creek-gravel-grinder/",
-    "checked": "2026-11-12T14:02:06.355997+00:00"
-   },
    "prize_purse": {
     "value": "Series stage race credits ($250-$50 range for top 10)",
     "tier": 4,
@@ -3778,20 +2628,7 @@
  "truckee-tahoe-gravel": {
   "last_checked": "2026-11-12T14:02:06.355997+00:00",
   "changed": false,
-  "sources": {
-   "distance_mi": {
-    "value": 66,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/truckee-tahoe-gravel/",
-    "checked": "2026-11-12T14:02:06.355997+00:00"
-   },
-   "elevation_ft": {
-    "value": 4604,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/truckee-tahoe-gravel/",
-    "checked": "2026-11-12T14:02:06.355997+00:00"
-   }
-  }
+  "sources": {}
  },
  "turnhout-gravel": {
   "last_checked": "2026-11-12T14:02:06.355997+00:00",
@@ -3809,12 +2646,6 @@
   "last_checked": "2026-11-12T14:02:06.355997+00:00",
   "changed": false,
   "sources": {
-   "distance_mi": {
-    "value": 81,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/blog/roundup-november-2026/",
-    "checked": "2026-11-12T14:02:06.355997+00:00"
-   },
    "elevation_ft": {
     "value": 2756,
     "tier": 1,
@@ -3881,18 +2712,6 @@
   "last_checked": "2026-11-12T14:02:06.355997+00:00",
   "changed": false,
   "sources": {
-   "distance_mi": {
-    "value": 103,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/unbound-100/",
-    "checked": "2026-11-12T14:02:06.355997+00:00"
-   },
-   "elevation_ft": {
-    "value": 4373,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/unbound-100/",
-    "checked": "2026-11-12T14:02:06.355997+00:00"
-   },
    "field_size": {
     "value": "~1,500+ riders",
     "tier": 1,
@@ -3965,12 +2784,6 @@
   "last_checked": "2026-11-12T14:02:06.355997+00:00",
   "changed": true,
   "sources": {
-   "field_size": {
-    "value": "100-150 riders",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/unravel-gravel-va/",
-    "checked": "2026-11-12T14:02:06.355997+00:00"
-   },
    "prize_purse": {
     "value": "State championship prizes",
     "tier": 1,
@@ -4091,18 +2904,6 @@
   "last_checked": "2026-11-19T14:01:49.084237+00:00",
   "changed": false,
   "sources": {
-   "distance_mi": {
-    "value": 82,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/wasatch-all-road/",
-    "checked": "2026-11-19T14:01:49.084237+00:00"
-   },
-   "elevation_ft": {
-    "value": 10560,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/wasatch-all-road/",
-    "checked": "2026-11-19T14:01:49.084237+00:00"
-   },
    "field_size": {
     "value": "100-300 riders",
     "tier": 1,
@@ -4132,12 +2933,6 @@
     "tier": 4,
     "url": "https://www.rapidexpeditions.com/waucheesi-bike-race.html",
     "checked": "2026-11-19T14:01:49.084237+00:00"
-   },
-   "field_size": {
-    "value": "~250 rider cap",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/waucheesi-bike-race/",
-    "checked": "2026-11-19T14:01:49.084237+00:00"
    }
   }
  },
@@ -4157,18 +2952,6 @@
   "last_checked": "2026-11-19T14:01:49.084237+00:00",
   "changed": false,
   "sources": {
-   "distance_mi": {
-    "value": 53,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/west-coast-gravel/",
-    "checked": "2026-11-19T14:01:49.084237+00:00"
-   },
-   "elevation_ft": {
-    "value": 6690,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/west-coast-gravel/",
-    "checked": "2026-11-19T14:01:49.084237+00:00"
-   },
    "field_size": {
     "value": "300-rider event limit",
     "tier": 1,
@@ -4185,12 +2968,6 @@
     "value": 76.37,
     "tier": 4,
     "url": "https://www.bcgravelseries.com/westcoastslugger",
-    "checked": "2026-11-19T14:01:49.084237+00:00"
-   },
-   "field_size": {
-    "value": "Not published by the organizer",
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/west-coast-slugger/",
     "checked": "2026-11-19T14:01:49.084237+00:00"
    },
    "prize_purse": {
@@ -4295,12 +3072,6 @@
   "last_checked": "2026-11-19T14:01:49.084237+00:00",
   "changed": true,
   "sources": {
-   "elevation_ft": {
-    "value": 3500,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/wollombi-gravel-fest/",
-    "checked": "2026-11-19T14:01:49.084237+00:00"
-   },
    "prize_purse": {
     "value": "None",
     "tier": 4,
@@ -4360,37 +3131,12 @@
  "wyscig-niepolomice": {
   "last_checked": "2026-11-19T14:01:49.084237+00:00",
   "changed": false,
-  "sources": {
-   "distance_mi": {
-    "value": 61.5,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/wyscig-niepolomice/",
-    "checked": "2026-11-19T14:01:49.084237+00:00"
-   },
-   "elevation_ft": {
-    "value": 889,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/wyscig-niepolomice/",
-    "checked": "2026-11-19T14:01:49.084237+00:00"
-   }
-  }
+  "sources": {}
  },
  "yorkshire-coast-dirt-dash": {
   "last_checked": "2026-11-19T14:01:49.084237+00:00",
   "changed": false,
   "sources": {
-   "distance_mi": {
-    "value": 45,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/yorkshire-coast-dirt-dash/",
-    "checked": "2026-11-19T14:01:49.084237+00:00"
-   },
-   "elevation_ft": {
-    "value": 3000,
-    "tier": 1,
-    "url": "https://gravelgodcycling.com/race/yorkshire-coast-dirt-dash/",
-    "checked": "2026-11-19T14:01:49.084237+00:00"
-   },
    "field_size": {
     "value": "75-125 riders",
     "tier": 2,

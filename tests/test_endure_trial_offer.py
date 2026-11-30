@@ -53,3 +53,15 @@ def test_standard_trial_length_matches_endure_card_trial_policy():
     assert "Try Endure for 14 days" in text
     assert "14 days free. Card required." in text
     assert "7 days free" not in text
+
+
+def test_footer_links_free_race_guides_and_second_opinion_wedges():
+    text = offer.get_endure_offer_html()
+    assert "https://endurelabs.app/race-guides?" in text
+    assert "https://endurelabs.app/second-opinion?" in text
+    assert offer.endure_race_guide_url("unbound-200").startswith(
+        "https://endurelabs.app/race-guides/unbound-200?"
+    )
+    assert offer.endure_race_guide_url("").startswith(
+        "https://endurelabs.app/race-guides?"
+    )

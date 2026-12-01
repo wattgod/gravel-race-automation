@@ -31,7 +31,12 @@ function gg_enqueue_training_form_js() {
     }
 
     $script_path = WP_CONTENT_DIR . '/uploads/training-plans-form.js';
-    $version     = file_exists( $script_path ) ? (string) filemtime( $script_path ) : '2026-11-30';
+    $hash        = ( file_exists( $script_path ) && is_readable( $script_path ) )
+        ? hash_file( 'sha256', $script_path )
+        : false;
+    $version     = ( is_string( $hash ) && $hash !== '' )
+        ? substr( $hash, 0, 12 )
+        : '2026-11-30';
 
     // wp_enqueue_script is required instead of raw echo because
     // SiteGround Speed Optimizer strips anonymous <script> tags

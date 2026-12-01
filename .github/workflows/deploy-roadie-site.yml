@@ -91,7 +91,7 @@ jobs:
             --sync-courses-page --sync-insights --sync-training-plans --sync-legal --sync-success \
             --sync-coaching-apply --sync-consult-intake --sync-questionnaire \
             --sync-exit-interview --sync-goals --sync-race-debrief --sync-widget \
-            --sync-index --sync-sitemap --sync-ab --sync-redirects \
+            --sync-index --sync-sitemap --sync-ab --sync-redirects --sync-llms-txt \
             --purge-cache
       - name: Check the deployed header
         run: |

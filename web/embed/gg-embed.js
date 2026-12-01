@@ -60,12 +60,13 @@
   }
 
   function renderCard(el,race){
-    var tier=race.t;
+    var tier=Number(race.t)||0;
     var tierLabel="T"+tier;
-    var score=race.sc;
+    var score=Number(race.sc)||0;
+    var href=safeUrl(race.u);
     var html='<div class="gg-embed-card">';
     html+='<div class="gg-embed-top">';
-    html+='<a href="'+race.u+'" target="_blank" rel="noopener" class="gg-embed-name">'+esc(race.n)+'</a>';
+    html+='<a href="'+href+'" target="_blank" rel="noopener" class="gg-embed-name">'+esc(race.n)+'</a>';
     html+='<span class="gg-embed-tier gg-embed-tier-'+tier+'">'+tierLabel+'</span>';
     html+='</div>';
     html+='<div class="gg-embed-score-row">';
@@ -76,7 +77,7 @@
     if(race.l)html+='<span>'+esc(race.l)+'</span>';
     if(race.d)html+='<span>'+esc(race.d)+'</span>';
     html+='</div>';
-    html+='<a href="'+race.u+'" target="_blank" rel="noopener" class="gg-embed-link">View on Gravel God &rarr;</a>';
+    html+='<a href="'+href+'" target="_blank" rel="noopener" class="gg-embed-link">View on Gravel God &rarr;</a>';
     html+='<div class="gg-embed-powered"><a href="'+SITE+'" target="_blank" rel="noopener">Powered by Gravel God</a></div>';
     html+='</div>';
     el.innerHTML=html;
@@ -85,6 +86,14 @@
     if(typeof gtag==="function"){
       try{gtag("event","embed_load",{race_slug:race.s,race_tier:tier})}catch(e){}
     }
+  }
+
+  function safeUrl(u){
+    var s=String(u==null?"":u).replace(/[\u0000-\u001f\u007f]/g,"").trim();
+    if(/^(\/(?![/\\])|https?:\/\/)/i.test(s)){
+      return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+    return "#";
   }
 
   function esc(s){

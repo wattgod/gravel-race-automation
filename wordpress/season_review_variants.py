@@ -22,6 +22,7 @@ Every input name must be unique within a variant; each `checks` option is
 its own input, named by its key.
 """
 
+from endure_offer import ENDURE_PRICE_SHORT, endure_signup_url
 import plan_offer
 
 SEASON = 2026
@@ -463,13 +464,13 @@ GOAL_2027 = {
         "plans": [
             {
                 "key": "race",
-                "price": f"Custom plan: {plan_offer.PRICE_TO_RACE}, one 4-week block at a time",
-                "cta": f"Build my {NEXT} plan",
-                "cta_href": "/questionnaire/?src=goals",
+                "price": f"Endure Labs: {ENDURE_PRICE_SHORT} after a 14-day free trial",
+                "cta": f"Train for {NEXT} in Endure",
+                "cta_href": endure_signup_url(medium="goals", campaign="endure_plan"),
             },
         ],
         "decline": "Just the poster, thanks",
-        "terms": "I build every plan myself. You see the number before you pay.",
+        "terms": "14-day free trial, then $24/mo (or $199/yr). Card required. Cancel online any time.",
     },
 }
 

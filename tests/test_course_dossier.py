@@ -201,16 +201,14 @@ def test_rating_citations_resolve(unbound_html):
 
 
 def test_custom_plan_offer_shows_only_the_rate(race_index):
-    # Confirmed future races use Endure-primary; an active race with an unconfirmed
-    # date still renders the custom-plan fallback showing only the rate.
+    # All active races (including undated ones) now route to Endure Labs ($24/mo, 14-day free trial).
     rd = gnb.load_race_data(ROOT / "race-data" / "leadville-100.json")
     rd["vitals"]["date_specific"] = "2027: TBD"
     html = _body(gnb.generate_page(rd, race_index))
     yours = html[html.index('gg-cd-yours'):html.index('class="gg-cd-route"')]
-    assert cd.PRICE_RATE == "$49.99 / four weeks"
-    assert cd.PRICE_RATE in yours
-    assert "Start my plan" in yours and 'data-cta="approved_custom_plan"' in yours
-    for banned in ("every 4 weeks", "payments", " in all", "total of"):
+    assert "$24/month" in yours
+    assert "Train for this race in Endure" in yours and 'data-cta="approved_endure_plan"' in yours
+    for banned in ("$49.99", "every 4 weeks", "payments", " in all", "total of"):
         assert banned not in yours.lower(), banned
 
 

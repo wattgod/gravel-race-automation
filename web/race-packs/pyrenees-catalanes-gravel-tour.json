@@ -4,7 +4,7 @@
   "distance_mi": 62.1,
   "demands": {
     "durability": 2,
-    "climbing": 8,
+    "climbing": 7,
     "vo2_power": 7,
     "threshold": 6,
     "technical": 6,
@@ -21,7 +21,7 @@
         "Descending VO2 Pyramid",
         "Norwegian 4x8"
       ],
-      "workout_context": "7,500ft of climbing means repeated surges above threshold. VO2max work is how you survive the fifth climb, not just the first."
+      "workout_context": "6,670ft of climbing means repeated surges above threshold. VO2max work is how you survive the fifth climb, not just the first."
     },
     {
       "category": "Gravel_Specific",
@@ -40,45 +40,26 @@
         "Variable Pace Chaos",
         "Sector Simulation"
       ],
-      "workout_context": "Race-pace efforts that mimic Pyr\u00e9n\u00e9es Catalanes Gravel Tour's demands. Pacing, fueling, and tactical decisions under fatigue. Practice the race before September."
+      "workout_context": "Race-pace efforts that mimic Pyr\u00e9n\u00e9es Catalanes Gravel Tour's demands. Pacing, fueling, and tactical decisions under fatigue. Practice the race before July."
     },
     {
       "category": "TT_Threshold",
-      "score": 73,
+      "score": 70,
       "workouts": [
         "Single Sustained Threshold",
         "Threshold Ramps",
         "Descending Threshold"
       ],
-      "workout_context": "121ft/mi means long efforts at or near FTP on every climb. If your threshold cracks at minute 15, you'll walk the rest."
+      "workout_context": "107ft/mi means long efforts at or near FTP on every climb. If your threshold cracks at minute 15, you'll walk the rest."
     },
     {
       "category": "Over_Under",
-      "score": 71,
+      "score": 65,
       "workouts": [
         "Classic Over-Unders",
         "Ladder Over-Unders"
       ],
       "workout_context": "At Pyr\u00e9n\u00e9es Catalanes Gravel Tour, surges push you above threshold and you have to recover while still riding. Over-unders train exactly that."
-    },
-    {
-      "category": "Mixed_Climbing",
-      "score": 59,
-      "workouts": [
-        "Seated/Standing Climbs",
-        "Variable Grade Simulation"
-      ],
-      "workout_context": "7,500ft of climbing on grades that change every minute. You need to switch from seated to standing without losing rhythm."
-    },
-    {
-      "category": "G_Spot",
-      "score": 56,
-      "workouts": [
-        "G-Spot Standard",
-        "G-Spot Extended",
-        "Criss-Cross"
-      ],
-      "workout_context": "88\u201392% FTP is where you'll spend the hardest sustained miles of Pyr\u00e9n\u00e9es Catalanes Gravel Tour. Train it until it feels boring."
     },
     {
       "category": "Critical_Power",
@@ -88,6 +69,25 @@
         "W-Prime Depletion"
       ],
       "workout_context": "How long can you hold 105% FTP before you blow? At Pyr\u00e9n\u00e9es Catalanes Gravel Tour, that number decides whether you bridge or get dropped."
+    },
+    {
+      "category": "G_Spot",
+      "score": 54,
+      "workouts": [
+        "G-Spot Standard",
+        "G-Spot Extended",
+        "Criss-Cross"
+      ],
+      "workout_context": "88\u201392% FTP is where you'll spend the hardest sustained miles of Pyr\u00e9n\u00e9es Catalanes Gravel Tour. Train it until it feels boring."
+    },
+    {
+      "category": "Mixed_Climbing",
+      "score": 51,
+      "workouts": [
+        "Seated/Standing Climbs",
+        "Variable Grade Simulation"
+      ],
+      "workout_context": "6,670ft of climbing on grades that change every minute. You need to switch from seated to standing without losing rhythm."
     },
     {
       "category": "Anaerobic_Capacity",
@@ -119,19 +119,19 @@
     },
     {
       "category": "SFR_Muscle_Force",
-      "score": 39,
+      "score": 34,
       "workouts": [
         "SFR Low Cadence",
         "Force Repeats"
       ],
-      "workout_context": "Low-cadence force work for 7,500ft of climbing. The slow, grinding ascents where you can't spin\u2014you push."
+      "workout_context": "Low-cadence force work for 6,670ft of climbing. The slow, grinding ascents where you can't spin\u2014you push."
     }
   ],
   "race_overlay": {
-    "nutrition": "Target 40\u201360g carbs/hour for Pyr\u00e9n\u00e9es Catalanes Gravel Tour\u2019s 62 miles. Front-load calories in the first half. One bottle per hour minimum, more in heat.",
-    "altitude": "Pyr\u00e9n\u00e9es Catalanes Gravel Tour with 7,500ft of climbing, much of it above 8,000ft demands altitude preparation. Arrive 5\u20137 days early for acclimatization. Expect 5\u201315% power reduction at altitude. Increase iron intake 4 weeks out. Hydrate aggressively \u2014 altitude increases fluid loss by 20\u201340%. Fast temperature changes at mountain elevation.",
+    "nutrition": "Target 40\u201360g carbs/hour for Pyr\u00e9n\u00e9es Catalanes Gravel Tour\u2019s 62 miles. Front-load calories in the first half. One bottle per hour minimum; adjust for conditions and sweat rate.",
+    "altitude": "Pyr\u00e9n\u00e9es Catalanes Gravel Tour with 6,670ft of climbing, much of it above 8,000ft demands altitude preparation. Arrive 5\u20137 days early for acclimatization. Expect 5\u201315% power reduction at altitude. Increase iron intake 4 weeks out. Hydrate aggressively \u2014 altitude increases fluid loss by 20\u201340%. Fast temperature changes at mountain elevation.",
     "terrain": "Mixed terrain at Pyr\u00e9n\u00e9es Catalanes Gravel Tour requires surface adaptability. Include weekly rides on high-altitude gravel loops across the cerdagne plateau to build confidence. Expect: high-altitude pyrenean gravel, cerdagne plateau, three-loop uci qualifier."
   },
   "pack_summary": "This 10-workout pack focuses on VO2max, Gravel Specific, and Race Simulation to prepare you for 62 miles of high-altitude gravel loops across the cerdagne plateau in Font-Romeu, Pyr\u00e9n\u00e9es-Orientales, France.",
-  "generated_at": "2026-08-14"
+  "generated_at": "2026-12-01"
 }

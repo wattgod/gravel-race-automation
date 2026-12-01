@@ -82,7 +82,7 @@ class TestPageGeneration:
 
     def test_meta_description(self, tp_html):
         assert '<meta name="description"' in tp_html
-        assert "Gravel training plans" in tp_html
+        assert "gravel training plans" in tp_html.lower()
 
     def test_canonical_url(self, tp_html):
         assert f'<link rel="canonical" href="{TRAINING_PLANS_URL}">' in tp_html
@@ -142,23 +142,23 @@ class TestHero:
 
     def test_four_stats(self):
         hero = build_hero()
-        assert "24 Hours" in hero
-        assert "Delivery" in hero
-        assert "Matched" in hero
-        assert "$49.99</strong><span>Every 4 Weeks" in hero
+        assert "14 Days" in hero
+        assert "Free Trial" in hero
+        assert "Adaptive" in hero
+        assert "$24/mo</strong><span>Or $199/yr" in hero
         assert "5 min" in hero
 
     def test_delivery_promise_is_simple_and_specific(self):
         hero = build_hero()
-        assert "one 4-week block at a time, and I look over every block before it goes on" in hero
-        assert "$49.99 every 4 weeks until race week" in hero
+        assert "14-day free trial, then $24/mo (or $199/yr)." in hero
+        assert "$49.99" not in hero
         assert "24-hour clock" not in hero
         assert "delivery update" not in hero.lower()
         assert "Same Day" not in hero
 
     def test_hours_claim_is_specific_without_overstating_the_science(self):
         hero = build_hero()
-        assert "a plan that fits five hours" in hero
+        assert "adapts the week as you respond to the work" in hero
         assert "fundamentally different training" not in hero
 
     def test_no_coffee_cliche(self):
@@ -175,12 +175,12 @@ class TestHero:
 
     def test_cta_questionnaire_url(self):
         hero = build_hero()
-        assert QUESTIONNAIRE_URL in hero
-        assert f'{QUESTIONNAIRE_URL}?src=product_page' in hero
+        assert "https://endurelabs.app/sign-up?" in hero
+        assert "utm_medium=training-plans" in hero
 
     def test_cta_build_my_plan(self):
         hero = build_hero()
-        assert "Build My Plan" in hero
+        assert "Start Free 14-Day Trial" in hero
 
     def test_cta_how_it_works(self):
         hero = build_hero()
@@ -246,7 +246,7 @@ class TestHowItWorks:
 
     def test_trainingpeaks_reference(self):
         section = build_how_it_works()
-        assert "TrainingPeaks" in section
+        assert "Endure Labs" in section
 
     def test_section_id(self):
         section = build_how_it_works()
@@ -258,7 +258,7 @@ class TestHowItWorks:
 
     def test_process_card_titles(self):
         section = build_how_it_works()
-        for title in ["Questionnaire", "TrainingPeaks", "Plan Built", "You Train"]:
+        for title in ["Set Your Goal", "Connect Devices", "Check In Daily", "Train &amp; Adapt"]:
             assert title in section
 
 
@@ -303,9 +303,9 @@ class TestHonestCheck:
 
     def test_plan_value_and_coaching_boundary(self):
         section = build_honest_check()
-        assert "A training plan gives you the structure" in section
-        assert "weekly review, direct feedback, and recurring adjustments" in section
-        assert "ChatGPT subscription" in section
+        assert "Endure Labs gives you an adaptive training plan" in section
+        assert "weekly 1:1 review, direct feedback" in section
+        assert "ChatGPT" not in section
 
     def test_old_qualification_grid_is_removed(self):
         section = build_honest_check()
@@ -344,12 +344,13 @@ class TestNoTestimonials:
 
 
 class TestPricing:
-    """The plan billed every 4 weeks (2026-11-13) replaced the one-off plan."""
+    """Endure Labs ($24/mo, 14-day free trial) is the primary training-plan CTA."""
 
     def test_block_price(self):
         section = build_pricing()
-        assert PLAN_PRICE_LINE.split(" every")[0] in section
-        assert f"{BLOCK_PRICE} Every 4 Weeks" in section
+        assert "$24/mo" in section
+        assert "$199/yr" in section
+        assert "$49.99" not in section
 
     def test_no_price_cap(self):
         section = build_pricing()
@@ -363,15 +364,13 @@ class TestPricing:
 
     def test_cancel_from_the_plan_page(self):
         section = build_pricing()
-        assert "Cancel any time from your plan page" in section
+        assert "Cancel online any time in Endure Labs" in section
+        assert '/plan/manage' in section
 
     def test_refund_is_fine_print_only(self):
-        # Refund terms are fine print, never a headline in the pitch (Matti, 2026-11-16).
         section = build_pricing()
         assert 'class="gg-tp-fine"' in section and "Day Full Refund" not in section
-        assert "Refunding it ends the plan" in section
-        fine = re.search(r'<div class="gg-tp-fine">.*?</div>', section, re.S).group(0)
-        assert section.lower().count("refund") == fine.lower().count("refund")
+        assert "Cancel before the trial ends to avoid a charge." in section
 
     def test_questionnaire_trust_badges_carry_no_refund(self):
         html = (Path(__file__).resolve().parents[1] / "web" / "training-plans-questionnaire.html").read_text()
@@ -380,8 +379,8 @@ class TestPricing:
 
     def test_pricing_cta(self):
         section = build_pricing()
-        assert QUESTIONNAIRE_URL in section
-        assert "Build My Plan" in section
+        assert "https://endurelabs.app/sign-up?" in section
+        assert "Start Free 14-Day Trial" in section
 
     def test_no_per_day_price_or_bargain_comparison(self):
         """docs/AI_WRITING_POLICY.md, Selling a product."""
@@ -390,16 +389,15 @@ class TestPricing:
         assert "entry fee" not in section.lower()
 
     def test_rate_only_no_totals(self):
-        """Matti, 2026-11-17: rate only, never a total or payment count."""
         section = build_pricing()
         assert "in all" not in section
         assert "payments," not in section
-        assert "the last, shorter block costs $12.50 a week" in section
+        assert "$24/mo" in section
 
     def test_support_boundary(self):
         section = build_pricing()
-        assert "I answer within 2 business days" in section
-        assert "Weekly review and week-to-week changes are part of Coaching" in section
+        assert "1:1 Coaching" in section
+        assert COACHING_URL in section
 
 
 class TestQuestionnaireReferenceContract:
@@ -429,21 +427,21 @@ class TestFaq:
         section = build_faq()
         assert "power meter" in section.lower()
         assert "FTP" in section
-        assert "workouts delivered" in section.lower()
-        assert "price calculated" in section.lower()
+        assert "adapt" in section.lower()
+        assert "endure labs cost" in section.lower()
         assert "coaching" in section.lower()
         assert "database" in section.lower()
         assert "How do I cancel?" in section
 
     def test_price_answer_matches_the_payment_plan(self):
-        answer = dict(FAQ_ITEMS)["How is the price calculated?"]
-        assert "$49.99 every 4 weeks, one payment per block" in answer
-        assert "in all" not in answer
-        assert payment_plan(30)["total_cents"] == 7 * 4999 + 2500
-        assert "The form shows your first payment before you pay" in answer
+        answer = dict(FAQ_ITEMS)["How much does Endure Labs cost?"]
+        assert "14-day free trial" in answer
+        assert "$24/month" in answer
+        assert "$199 a year" in answer
+        assert "$49.99" not in answer
 
     def test_coaching_answer_says_no(self):
-        assert dict(FAQ_ITEMS)["Is this coaching?"].startswith("No.")
+        assert dict(FAQ_ITEMS)["Is this 1:1 coaching?"].startswith("No.")
 
     def test_faq_toggle_button(self):
         section = build_faq()
@@ -633,8 +631,8 @@ class TestJsonLd:
     def test_offer_billed_every_4_weeks(self):
         jsonld = build_jsonld()
         assert '"@type": "Offer"' in jsonld
-        assert '"price": "49.99"' in jsonld
-        assert '"billingDuration": "P4W"' in jsonld
+        assert '"price": "24.00"' in jsonld
+        assert '"billingDuration": "P1M"' in jsonld
 
     def test_no_high_price(self):
         """No cap, so no fixed highest price to advertise."""
@@ -655,11 +653,12 @@ class TestMobileStickyCta:
 
     def test_sticky_cta_url(self):
         sticky = build_mobile_sticky()
-        assert QUESTIONNAIRE_URL in sticky
+        assert "https://endurelabs.app/sign-up?" in sticky
 
     def test_sticky_price(self):
         sticky = build_mobile_sticky()
-        assert "$49.99 every 4 weeks" in sticky
+        assert "$24/mo" in sticky
+        assert "$49.99" not in sticky
 
     def test_no_coffee_in_sticky(self):
         sticky = build_mobile_sticky()
@@ -679,9 +678,10 @@ class TestContentGuards:
         assert "latte" not in lower
 
     def test_cancel_is_from_the_plan_page(self, tp_html):
-        """Cancelling is real now, and always from the plan page."""
+        """Endure cancellation + /plan/manage link for existing 4-week subscribers."""
         assert "cancel anytime" not in tp_html.lower()
-        assert "Cancel any time from your plan page" in tp_html
+        assert "Cancel online any time in Endure Labs" in tp_html
+        assert "/plan/manage" in tp_html
 
     def test_no_box_shadow_anywhere(self, tp_html):
         """No box-shadow except 'box-shadow: none' resets from shared header."""

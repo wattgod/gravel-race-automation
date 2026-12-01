@@ -60,17 +60,17 @@ __all__ = [
 
 # ── Guard: the retired one-off offer must not reappear next to the plan ──
 
-# Phrases that only ever described the one-off plan (or that the 4-weekly
-# plan must never use). Matched case-insensitively against visible text.
+# Phrases that only ever described the retired one-off plan. Matched
+# case-insensitively against visible text.
+# Note: Endure Labs ($24/mo, 14-day free trial) replaced the $49.99 4-weekly
+# custom plan as the primary training-plan CTA on 2026-12-01, so "/mo",
+# "monthly", and "per month" are valid on Endure Labs offers.
 STALE_OFFER_PATTERNS: dict[str, re.Pattern] = {
     "$249": re.compile(r"\$249\b"),
     "One-time payment": re.compile(r"\bone[- ]time payment", re.I),
     "One payment": re.compile(r"\bone payment\b(?!\s+per\b)", re.I),
     "paid once": re.compile(r"\bpaid once\b", re.I),
     "no subscription": re.compile(r"\bno subscription\b", re.I),
-    "/mo": re.compile(r"/\s?mo\b", re.I),
-    "monthly": re.compile(r"\bmonthly\b", re.I),
-    "per month": re.compile(r"\bper month\b", re.I),
     "7-day": re.compile(r"\b7[- ]day\b", re.I),
     "within 7 days": re.compile(r"\bwithin 7 days\b", re.I),
     "$15 a week": re.compile(r"\$15\s*(?:/\s*(?:wk|week)\b|a week|per week)", re.I),

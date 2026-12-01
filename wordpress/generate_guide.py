@@ -49,6 +49,7 @@ import guide_ig
 from guide_plates import render_chapter_plate
 from shared_header import get_site_header_css, get_site_header_html, get_site_header_js
 from cookie_consent import get_consent_banner_html
+from endure_offer import ENDURE_PRICE_SHORT, ENDURE_TRIAL_NOTE, endure_signup_url
 import plan_offer
 from brand_tokens import get_ga4_head_snippet
 
@@ -1421,19 +1422,20 @@ def build_cta_newsletter() -> str:
 
 
 def build_cta_training() -> str:
+    endure_url = endure_signup_url(medium="guide", campaign="endure_plan")
     return f'''<div class="gg-guide-cta gg-guide-cta--training">
     <div class="gg-guide-cta-inner">
       <span class="gg-guide-cta-kicker">READY TO TRAIN?</span>
-      <h3>Custom Gravel Training Plan</h3>
-      <p>Race-specific. Built for your race. {plan_offer.PRICE_TO_RACE}, one 4-week block at a time.</p>
+      <h3>Endure Labs Training Plan</h3>
+      <p>Race-specific adaptive training built for your race. {esc(ENDURE_TRIAL_NOTE)}.</p>
       <ul>
-        <li>Structured workouts on your TrainingPeaks calendar, one block at a time</li>
-        <li>A training guide for your race, and a guide to each block</li>
-        <li>Heat &amp; altitude protocols</li>
-        <li>Nutrition plan</li>
-        <li>Strength training</li>
+        <li>Structured workouts adapted daily to your readiness and schedule</li>
+        <li>Pacing and fueling targets built around your course demands</li>
+        <li>Heat &amp; altitude preparation</li>
+        <li>Strength training matched to your equipment</li>
+        <li>Cancel online any time</li>
       </ul>
-      <a href="{TRAINING_PLANS_URL}" class="gg-guide-btn gg-guide-btn--primary">BUILD MY PLAN</a>
+      <a href="{esc(endure_url)}" class="gg-guide-btn gg-guide-btn--primary" data-ga="endure_plan_click" data-ga-surface="guide">START FREE 14-DAY TRIAL</a>
     </div>
   </div>'''
 

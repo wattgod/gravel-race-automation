@@ -1080,7 +1080,6 @@ body {{ margin: 0; background: var(--gg-color-warm-paper); }}
     <p>Build an adaptive training plan in Endure for any {esc(state)} gravel race &mdash; calibrated to your race date, schedule, and fitness.</p>
     <a href="{esc(endure_bottom_url)}" class="gg-state-cta-btn" data-ga="endure_plan_click" data-ga-surface="state-hub" data-cta="endure_plan">Start Free 14-Day Trial</a>
     <p style="font-size:11px;color:var(--gg-color-secondary-brown);margin-top:8px">{esc(ENDURE_TRIAL_NOTE)}. Cancel anytime.</p>
-    <a href="/questionnaire/" class="gg-state-cta-secondary" data-cta="build_my_plan">Or request a coach-reviewed 4-week custom plan &rarr;</a>
   </section>
 
   <footer class="gg-state-footer">

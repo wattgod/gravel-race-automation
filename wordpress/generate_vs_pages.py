@@ -34,6 +34,7 @@ from brand_tokens import COLORS, get_favicon_head_snippet, get_font_face_css, ge
 from season import season_year
 from shared_header import get_site_header_css, get_site_header_html, get_site_header_js
 from cookie_consent import get_consent_banner_html
+from endure_offer import ENDURE_TERMS_SHORT, endure_plan_url, endure_signup_url
 import plan_offer
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -538,19 +539,25 @@ def build_faq(race_a: dict, race_b: dict) -> tuple:
 # ── Training CTA ─────────────────────────────────────────────────
 
 def build_training_cta(race_a: dict, race_b: dict) -> str:
-    """Training plan CTA block."""
+    """Training plan CTA block (Endure Labs primary CTA)."""
+    href_a = endure_plan_url(race_a, medium="vs-page") or endure_signup_url(
+        medium="vs-page", campaign="endure_plan", race=race_a["slug"]
+    )
+    href_b = endure_plan_url(race_b, medium="vs-page") or endure_signup_url(
+        medium="vs-page", campaign="endure_plan", race=race_b["slug"]
+    )
     return f'''<section class="gg-vs-cta">
   <h2>Still Deciding?</h2>
-  <p>Get a personalized training plan for either race — tailored to your fitness, schedule, and goals.</p>
+  <p>Build an adaptive training plan for either race in Endure Labs &mdash; tailored to your fitness, schedule, and goals.</p>
   <div class="gg-vs-cta-buttons">
-    <a href="/questionnaire/?race={esc(race_a["slug"])}" class="gg-vs-cta-btn gg-vs-cta-btn-a" data-cta="race_a_plan">
+    <a href="{esc(href_a)}" class="gg-vs-cta-btn gg-vs-cta-btn-a" data-cta="race_a_plan" data-ga="endure_plan_click" data-ga-surface="vs-page" data-ga-race="{esc(race_a["slug"])}">
       Train for {esc(race_a["name"][:25])}
     </a>
-    <a href="/questionnaire/?race={esc(race_b["slug"])}" class="gg-vs-cta-btn gg-vs-cta-btn-b" data-cta="race_b_plan">
+    <a href="{esc(href_b)}" class="gg-vs-cta-btn gg-vs-cta-btn-b" data-cta="race_b_plan" data-ga="endure_plan_click" data-ga-surface="vs-page" data-ga-race="{esc(race_b["slug"])}">
       Train for {esc(race_b["name"][:25])}
     </a>
   </div>
-  <p class="gg-vs-cta-sub">{esc(plan_offer.TERMS_SHORT)}</p>
+  <p class="gg-vs-cta-sub">{esc(ENDURE_TERMS_SHORT)}</p>
 </section>'''
 
 

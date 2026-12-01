@@ -11,6 +11,7 @@ def get_plan_intent_tracking_script() -> str:
     'a[href^="https://buy.stripe.com/"]',
     'a[data-cta][href*="/coaching"]',
     'a[data-cta][href*="/training-plans"]',
+    'a[data-cta][href*="endurelabs.app"]',
     'a[data-cta][href*="/season-plan"]'
   ].join(',');
   document.querySelectorAll(selector).forEach(function (link) {

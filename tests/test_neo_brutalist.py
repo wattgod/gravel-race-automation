@@ -1562,7 +1562,7 @@ class TestFullPage:
         html = generate_page(normalized_data)
         ordered_markers = [
             'class="gg-cd-hero',
-            'data-measure-section="custom-plan"',
+            'data-measure-section="endure-plan"',
             'data-measure-section="route-bar"',
             'id="deep-dive"',
             'id="ratings"',
@@ -1589,7 +1589,7 @@ class TestFullPage:
         assert "gg-ab-tests" in html
         assert 'data-ab="race_offer_price"' not in html
         assert 'data-ab="race_offer_cta"' not in html
-        assert 'data-cta="approved_custom_plan"' in html
+        assert 'data-cta="approved_endure_plan"' in html
         assert 'data-cta="approved_coaching"' in html
 
     def test_deep_dive_keeps_training_intelligence_without_commerce(self, normalized_data):
@@ -1920,7 +1920,8 @@ class TestFunnelAttribution:
         from wordpress.generate_neo_brutalist import build_custom_plan_offer
         rd = normalize_race_data(sample_race_data)
         html = build_custom_plan_offer(rd)
-        assert "questionnaire/?race=test-gravel-100&amp;src=race_profile" in html  # esc() encodes the ampersand
+        assert "https://endurelabs.app/sign-up?" in html
+        assert "race=test-gravel-100" in html
 
     def test_cta_section_prefers_measured_section_name(self):
         src = (Path(__file__).parent.parent / "wordpress" / "generate_neo_brutalist.py").read_text()
@@ -2086,7 +2087,7 @@ class TestGoalCard:
         """Mock 6 (#675) has one plan ask, in "Your race"; the goal card is retired from the page."""
         html = generate_page(normalized_data)
         assert 'data-measure-section="goal-card"' not in html
-        assert 'data-measure-section="custom-plan"' in html
+        assert 'data-measure-section="endure-plan"' in html
 
     def test_suppressed_when_source_blocked(self, sample_race_data):
         sample_race_data["race"]["vitals"]["course_status"] = "source_blocked"

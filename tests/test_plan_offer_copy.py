@@ -42,8 +42,6 @@ OFFER = "<p>Custom training plan: $49.99 every 4 weeks. <a>BUILD MY PLAN</a></p>
     ("One-time payment, no subscription.", "One-time payment"),
     ("One payment. No subscription.", "One payment"),
     ("$15 a week until your race, paid once.", "paid once"),
-    ("Just $4/mo.", "/mo"),
-    ("Billed monthly.", "monthly"),
     ("7-day money-back guarantee.", "7-day"),
     ("Full refund within 7 days.", "within 7 days"),
     ("$15/week, four-week minimum.", "$15 a week"),
@@ -168,7 +166,9 @@ def test_generated_page_has_no_retired_offer_copy(name):
 
 @pytest.mark.parametrize("name", ["product page", "per-race plan page", "race page offer blocks"])
 def test_main_offer_pages_state_the_price(name):
-    assert PLAN_PRICE_LINE.upper() in PAGES[name]().upper()
+    html_upper = PAGES[name]().upper()
+    assert "$24/MO" in html_upper or "$24/MONTH" in html_upper
+    assert "$49.99" not in html_upper
 
 
 def test_questionnaire_reference_has_no_retired_offer_copy():

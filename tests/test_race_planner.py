@@ -216,21 +216,16 @@ def test_analytics_events_go_through_gtag_behind_consent():
 
 
 def test_other_plan_buttons_go_to_the_existing_checkout():
-    # Active confirmed future races dynamically use Endure; an active race without
-    # a confirmed future date falls back to the existing checkout with rate-only copy.
+    # Active races (confirmed or undated) route planner plan CTAs to Endure Labs ($24/mo).
     slug = "leadville-100"
     rd = load_race_data(ROOT / "race-data" / f"{slug}.json")
     assert config(generate_page(rd))["offer"]["endure"] is True
     rd["vitals"]["date_specific"] = "2027: TBD"
     cfg = config(generate_page(rd))
-    assert cfg["offer"]["href"] == f"https://gravelgodcycling.com/questionnaire/?race={slug}&src=race_planner"
-    import plan_offer
-    # Rate only, in the race page's one price form (issue #675).
-    assert cfg["offer"]["price"] == "$49.99 / four weeks"
-    assert cfg["offer"]["price_note"] == f"{plan_offer.REFUND_LINE} Cancel any time from your plan page."
-    assert not plan_offer.stale_offer_phrases(" ".join([cfg["offer"]["price"], cfg["offer"]["price_note"],
-                                                         *cfg["offer"]["includes"]]))
-    assert "o.price_note" in (PLANNER_JS / "gg-planner.js").read_text()
+    assert cfg["offer"]["endure"] is True
+    assert cfg["offer"]["href"].startswith("https://endurelabs.app/sign-up?")
+    assert f"race={slug}" in cfg["offer"]["href"]
+    assert "$49.99" not in json.dumps(cfg["offer"])
 
 
 def test_unbound_training_ctas_share_the_endure_race_handoff():

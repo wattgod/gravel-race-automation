@@ -76,13 +76,14 @@ def test_beta_race_page_uses_primary_endure_cta_with_one_plan_ask():
 
 
 def test_page_without_listing_has_no_endure_link():
-    # Active race without a confirmed future date falls back to custom plan.
+    # Active race without a confirmed future date now routes to generic Endure Labs signup ($24/mo).
     undated = _race("leadville-100")
     undated = {**undated, "vitals": {**undated["vitals"], "date_specific": "2027: TBD"}}
     html = generate_page(normalize_race_data({"race": undated}), [])
-    assert 'data-cta="approved_custom_plan"' in html
-    assert 'data-cta="approved_endure_plan"' not in html
-    assert 'data-cta="endure_plan"' not in html and "Or train in Endure" not in html
+    assert 'data-cta="approved_endure_plan"' in html
+    assert 'data-cta="approved_custom_plan"' not in html
+    assert "https://endurelabs.app/sign-up?" in html
+    assert "$49.99" not in html
 
 
 def test_listed_races_still_get_a_link_from_normalized_page_data():

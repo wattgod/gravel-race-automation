@@ -440,6 +440,184 @@ class TestGoalsPage:
         assert "/season-plan/" not in html.split("<script", 1)[0]
         assert html.count('class="gg-sr-offer-plan"') == 3  # 3 offer variants x 1 plan
 
+    def test_offer_cta_has_endure_ga_attributes(self):
+        html = page("goal_2027")
+        res_start = html.index('<section id="results"')
+        results_html = html[res_start:html.index("</section>", res_start)]
+        anchors = re.findall(r'<a\b[^>]*data-offer-cta[^>]*>', results_html)
+        assert len(anchors) == 3
+        for anchor in anchors:
+            assert 'data-ga="endure_plan_click"' in anchor
+            assert 'data-ga-surface="goals"' in anchor
+            assert 'data-ga-discipline="gravel"' in anchor
+
+    def test_offer_cta_preserves_external_origin_in_js_and_delegates_once(self):
+        import json
+        import shutil
+        import subprocess
+        from urllib.parse import parse_qs, urlsplit
+        from cookie_consent import get_consent_banner_html
+
+        if not shutil.which("node"):
+            pytest.skip("node not installed")
+
+        html = page("goal_2027")
+        res_start = html.index('<section id="results"')
+        results_html = html[res_start:html.index("</section>", res_start)]
+        first_anchor = re.search(r'<a\b[^>]*data-offer-cta[^>]*>', results_html).group(0)
+        initial_href = re.search(r'href="([^"]+)"', first_anchor).group(1)
+
+        sr_js = build_season_review_js(VARIANTS["goal_2027"])
+        assert "ctaUrl.origin === window.location.origin" in sr_js
+        assert "ctaUrl.toString()" in sr_js
+        sr_inner = re.search(r"<script>(.*)</script>", sr_js, re.S).group(1)
+        sr_inner = sr_inner.replace(
+            "function showResults(d) {",
+            "window.__testShowResults = showResults; function showResults(d) {",
+            1,
+        )
+
+        consent_html = get_consent_banner_html()
+        consent_inner = re.search(r"<script>(.*)</script>", consent_html, re.S).group(1)
+
+        harness = f"""
+const vm = require("vm");
+function runScenario(initialHref, hasGa) {{
+  const events = [];
+  function makeEl(attrs) {{
+    const attrMap = Object.assign({{}}, attrs || {{}});
+    const listeners = {{}};
+    const el = {{
+      hidden: false,
+      style: {{}},
+      textContent: "",
+      classList: {{ add() {{}}, remove() {{}}, toggle() {{}} }},
+      get href() {{ return attrMap.href || ""; }},
+      set href(v) {{ attrMap.href = String(v); }},
+      getAttribute(k) {{ return Object.prototype.hasOwnProperty.call(attrMap, k) ? attrMap[k] : null; }},
+      setAttribute(k, v) {{ attrMap[k] = String(v); }},
+      hasAttribute(k) {{ return Object.prototype.hasOwnProperty.call(attrMap, k); }},
+      addEventListener(type, fn) {{ (listeners[type] = listeners[type] || []).push(fn); }},
+      closest(sel) {{ return sel === "[data-ga]" && hasGa && el.hasAttribute("data-ga") ? el : null; }},
+      querySelector() {{ return null; }},
+      querySelectorAll() {{ return []; }},
+      scrollIntoView() {{}},
+      get dataset() {{
+        const ds = {{}};
+        for (const [k, v] of Object.entries(attrMap)) {{
+          if (k.startsWith("data-")) {{
+            const camel = k.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+            ds[camel] = v;
+          }}
+        }}
+        return ds;
+      }},
+      _listeners: listeners,
+    }};
+    return el;
+  }}
+
+  const ctaAttrs = {{ href: initialHref, "data-offer-cta": "", "data-plan-type": "race" }};
+  if (hasGa) {{
+    ctaAttrs["data-ga"] = "endure_plan_click";
+    ctaAttrs["data-ga-surface"] = "goals";
+    ctaAttrs["data-ga-discipline"] = "gravel";
+  }}
+  const cta = makeEl(ctaAttrs);
+  const pick = makeEl({{ "data-offer-variant": "A" }});
+  pick.querySelectorAll = (sel) => (sel === "[data-offer-cta]" ? [cta] : []);
+
+  const results = makeEl({{ id: "results" }});
+  results.querySelector = (sel) => (sel === '[data-offer-variant="A"]' ? pick : null);
+  const form = makeEl({{ id: "season-form" }});
+  const link = makeEl({{ id: "poster-download" }});
+  const pFill = makeEl({{ id: "progress-fill" }});
+  const pText = makeEl({{ id: "progress-text" }});
+  const docListeners = {{}};
+
+  const doc = {{
+    cookie: "gg_consent=accepted",
+    getElementById(id) {{
+      return ({{ results, "season-form": form, "poster-download": link, "progress-fill": pFill, "progress-text": pText }})[id] || null;
+    }},
+    querySelectorAll(sel) {{ return sel === "[data-offer-variant]" ? [pick] : []; }},
+    addEventListener(type, fn) {{ (docListeners[type] = docListeners[type] || []).push(fn); }},
+  }};
+  const win = {{
+    location: {{ href: "https://gravelgodcycling.com/goals/?src=race&race=unbound-200", origin: "https://gravelgodcycling.com", pathname: "/goals/", search: "?src=race&race=unbound-200" }},
+    addEventListener() {{}},
+  }};
+  const sandbox = {{
+    window: win,
+    document: doc,
+    URL,
+    URLSearchParams,
+    localStorage: {{ getItem() {{ return null; }}, setItem() {{}}, removeItem() {{}} }},
+    setTimeout: () => 0,
+    clearTimeout: () => {{}},
+    Math,
+    RegExp,
+    Promise,
+    JSON,
+    Object,
+    Array,
+    String,
+    Number,
+    Boolean,
+    Error,
+    gtag: (cmd, name, params) => events.push({{ cmd, name, params }}),
+  }};
+  sandbox.window.gtag = sandbox.gtag;
+  vm.createContext(sandbox);
+  vm.runInContext({json.dumps(consent_inner)}, sandbox);
+  vm.runInContext({json.dumps(sr_inner)}, sandbox);
+  sandbox.window.__testShowResults({{}});
+  for (const fn of (cta._listeners.click || [])) {{ fn({{ target: cta }}); }}
+  for (const fn of (docListeners.click || [])) {{ fn({{ target: cta }}); }}
+  return {{
+    href: cta.href,
+    gaRace: cta.getAttribute("data-ga-race"),
+    events,
+  }};
+}}
+const ext = runScenario({json.dumps(initial_href)}, true);
+const same = runScenario("/products/training-plans/?src=goals", false);
+console.log(JSON.stringify({{ ext, same }}));
+"""
+        proc = subprocess.run(["node", "-e", harness], capture_output=True, text=True, timeout=15)
+        assert proc.returncode == 0, proc.stderr
+        out = json.loads(proc.stdout)
+
+        ext = out["ext"]
+        parsed = urlsplit(ext["href"])
+        assert (parsed.scheme, parsed.netloc, parsed.path) == ("https", "endurelabs.app", "/sign-up")
+        qs = parse_qs(parsed.query)
+        assert qs["race"] == ["unbound-200"]
+        assert qs["entry_src"] == ["race"]
+        assert qs["utm_source"] == ["gravel-god"]
+        assert qs["utm_medium"] == ["goals"]
+        assert qs["utm_campaign"] == ["endure_plan"]
+        assert qs["offer_variant"] == ["A"]
+        assert ext["gaRace"] == "unbound-200"
+
+        endure_events = [e for e in ext["events"] if e["name"] == "endure_plan_click"]
+        offer_events = [e for e in ext["events"] if e["name"] == "goal_offer_click"]
+        assert len(endure_events) == 1
+        assert endure_events[0]["params"] == {
+            "brand": "gravel-god",
+            "surface": "goals",
+            "race_slug": "unbound-200",
+            "discipline": "gravel",
+            "link_url": ext["href"],
+        }
+        assert len(offer_events) == 1
+
+        same = out["same"]
+        assert same["href"].startswith("/products/training-plans/?src=goals&")
+        assert "offer_variant=A" in same["href"]
+        assert "race=unbound-200" in same["href"]
+        assert "entry_src=race" in same["href"]
+
 
 class TestWalkthroughMode:
     """D19: a voice-recorded walkthrough. Turned on with ?walkthrough=1 and

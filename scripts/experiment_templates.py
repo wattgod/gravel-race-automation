@@ -17,7 +17,8 @@ that exists in the rendered HTML. The valid attributes are:
     - data-ab="training_price"      Training plan price/description line
     - data-ab="training_cta_btn"    Training plan CTA button text
 
-  Race pages (generate_neo_brutalist.py):
+  Race pages & hubs (course_dossier.py, generate_*.py):
+    - data-ab="endure_cta_btn"      Endure CTA button text
     - data-ab="race_sticky_cta"     Sticky CTA bar button text
     - data-ab="race_coaching_cta"   Coaching teaser CTA button text
 
@@ -45,6 +46,7 @@ VALID_SELECTORS: dict[str, list[str]] = {
     "hero_tagline": ["/", "/index.html"],
     "training_price": ["/", "/index.html", "/about/"],
     "training_cta_btn": ["/", "/index.html", "/about/"],
+    "endure_cta_btn": ["/race/*"],
     "race_sticky_cta": ["/race/*"],
     "race_coaching_cta": ["/race/*"],
 }

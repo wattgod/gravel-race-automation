@@ -178,8 +178,13 @@ jobs:
             scp "${O[@]}" "$d/index.html" "$R/$s/index.html"
           done
           scp "${O[@]}" wordpress/articles/index.html "$R/articles/index.html"
+          withdrawn_articles=$(python3 -c "import json; print('\n'.join(json.load(open('web/withdrawn-articles.json'))))")
           for d in wordpress/articles/*/; do
             s=$(basename "$d")
+            if [ -n "$withdrawn_articles" ] && printf '%s\n' "$withdrawn_articles" | grep -qxF "$s"; then
+              echo "Skipping withdrawn article: $s"
+              continue
+            fi
             if [ -d "$d/img" ]; then scp "${O[@]}" -r "$d/img" "$R/articles/$s/"; fi
             scp "${O[@]}" "$d/index.html" "$R/articles/$s/index.html"
           done
@@ -195,6 +200,7 @@ jobs:
           OG_FLAG: ${{ steps.og.outcome == 'success' && '--sync-og' || '' }}
         run: |
           set -euo pipefail
+          python3 wordpress/ab_experiments.py
           python3 scripts/push_wordpress.py \
             --sync-pages --sync-plan-pages --sync-training-plans --sync-training --sync-training-form \
             --sync-guide --sync-legal --sync-consent --sync-season-review --sync-plan-intake \

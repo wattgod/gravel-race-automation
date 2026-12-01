@@ -36,7 +36,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 sys.path.append(str(Path(__file__).parent.parent / "scripts"))
 from race_facts import is_ranked, may_estimate  # noqa: E402
 from season import PAST, estimate_next, parse_edition, season_year  # noqa: E402
-from brand_tokens import COLORS, get_favicon_head_snippet, get_font_face_css, get_ga4_head_snippet, get_tokens_css, SITE_BASE_URL
+from brand_tokens import COLORS, get_ab_head_snippet, get_favicon_head_snippet, get_font_face_css, get_ga4_head_snippet, get_tokens_css, SITE_BASE_URL
 from endure_offer import ENDURE_TRIAL_NOTE, endure_signup_url
 from shared_header import get_site_header_css, get_site_header_html, get_site_header_js
 from shared_footer import get_mega_footer_css, get_mega_footer_html
@@ -542,6 +542,7 @@ body {{ margin: 0; background: var(--gg-color-warm-paper); }}
 }}
   </style>
   {get_ga4_head_snippet()}
+  {get_ab_head_snippet()}
 </head>
 <body>
 
@@ -579,7 +580,7 @@ body {{ margin: 0; background: var(--gg-color-warm-paper); }}
     <span class="gg-cal-cta-kicker">ENDURE RACE PLANNER</span>
     <h2>Picked Your {year} Target Race?</h2>
     <p>Build an adaptive gravel training plan in Endure calibrated to your race date, distance, and weekly hours.</p>
-    <a href="{esc(endure_url)}" class="gg-cal-cta-btn" data-ga="endure_plan_click" data-ga-surface="calendar">Start Free 14-Day Trial</a>
+    <a href="{esc(endure_url)}" class="gg-cal-cta-btn" data-ga="endure_plan_click" data-ga-surface="calendar" data-ga-discipline="gravel" data-ab="endure_cta_btn">Start Free 14-Day Trial</a>
     <p class="gg-cal-cta-terms">{esc(ENDURE_TRIAL_NOTE)}. Cancel anytime.</p>
     <div class="gg-cal-capture">
       <p class="gg-cal-capture-label">Or get {year} date changes &amp; registration alerts by email:</p>

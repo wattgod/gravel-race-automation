@@ -304,14 +304,14 @@ def test_real_generator_active_and_suppressed_custom_ctas():
     normal=generator.load_race_data(release.ROOT/"race-data/gravel-worlds.json")
     assert normal.get("race_plan_eligible",True) and not normal.get("taking_a_break")
     # Active confirmed future race dynamically uses Endure-primary CTA.
-    gw_endure=endure_plan_url(normal,campaign="race_profile")
+    gw_endure=endure_plan_url(normal,campaign="endure_plan")
     assert gw_endure
     release.verify_page_contract(generator.generate_page(normal),normal["slug"],[],expected_endure_href=gw_endure)
     # Active race without a confirmed future date routes to generic Endure Labs signup.
     undated=copy.deepcopy(normal)
     undated["vitals"]["date_specific"]="2027: TBD"
     from endure_offer import endure_signup_url
-    undated_endure = endure_signup_url(medium="race-page", campaign="race_profile", race=undated["slug"])
+    undated_endure = endure_signup_url(medium="race-page", campaign="endure_plan", race=undated["slug"])
     release.verify_page_contract(generator.generate_page(undated),undated["slug"],[],expected_endure_href=undated_endure)
     for field,value in [("taking_a_break",{"label":"Paused","line":"Not racing this year"}),("race_plan_eligible",False),("course_status","source_blocked")]:
         rd=copy.deepcopy(normal)
@@ -320,7 +320,7 @@ def test_real_generator_active_and_suppressed_custom_ctas():
         release.verify_page_contract(generator.generate_page(rd),rd["slug"],[])
     # Endure-primary races carry the approved Endure plan CTA instead.
     primary=generator.load_race_data(release.ROOT/"race-data/barry-roubaix.json")
-    endure_href=endure_plan_url(primary,campaign="race_profile")
+    endure_href=endure_plan_url(primary,campaign="endure_plan")
     assert endure_href
     release.verify_page_contract(generator.generate_page(primary),primary["slug"],[],expected_endure_href=endure_href)
 
@@ -495,8 +495,8 @@ def test_real_source_research_citation_does_not_become_a_commerce_failure(slug):
     from endure_offer import endure_plan_url, endure_signup_url
     rd = generator.load_race_data(release.ROOT / "race-data" / (slug + ".json"))
     endure_href = (
-        endure_plan_url(rd, campaign="race_profile")
-        or endure_signup_url(medium="race-page", campaign="race_profile", race=slug)
+        endure_plan_url(rd, campaign="endure_plan")
+        or endure_signup_url(medium="race-page", campaign="endure_plan", race=slug)
     )
     release.verify_page_contract(
         generator.generate_page(rd), slug, [], [c["url"] for c in rd["citations"]],

@@ -217,12 +217,13 @@ def build_hero(rd: dict, pack: dict) -> str:
             "page, free. If you want it built around your hours, your schedule, "
             "and your fitness, train for it in Endure Labs."
         )
+        disc = str(rd.get("discipline") or (rd.get("gravel_god_rating") or {}).get("discipline") or "gravel").strip().lower() or "gravel"
         endure_href = (
             endure_plan_url(rd, medium="training-plan-page", campaign="endure_plan")
             or endure_signup_url(medium="training-plan-page", campaign="endure_plan", race=slug)
         )
         action = f'''<div class="gg-tpp-hero-cta">
-    <a href="{esc(endure_href)}" class="gg-btn" data-cta="tpp_hero_build" data-ga="endure_plan_click" data-ga-surface="training-plan-page" data-ga-race="{esc(slug)}" id="gg-tpp-hero-cta">TRAIN IN ENDURE &mdash; {ENDURE_CTA_PRICE}</a>
+    <a href="{esc(endure_href)}" class="gg-btn" data-cta="tpp_hero_build" data-ga="endure_plan_click" data-ga-surface="training-plan-page" data-ga-race="{esc(slug)}" data-ga-discipline="{esc(disc)}" id="gg-tpp-hero-cta">TRAIN IN ENDURE &mdash; {ENDURE_CTA_PRICE}</a>
     <span class="gg-tpp-countdown" id="gg-tpp-countdown"></span>
   </div>'''
         status_html = ""
@@ -571,6 +572,7 @@ def build_cta(rd: dict) -> str:
   </div>
 </section>'''
 
+    disc = str(rd.get("discipline") or (rd.get("gravel_god_rating") or {}).get("discipline") or "gravel").strip().lower() or "gravel"
     endure_href = (
         endure_plan_url(rd, medium="training-plan-page", campaign="endure_plan")
         or endure_signup_url(medium="training-plan-page", campaign="endure_plan", race=rd["slug"])
@@ -583,7 +585,7 @@ def build_cta(rd: dict) -> str:
   fitness markers, and this exact course &mdash; then adjusts the week as you
   respond to the work.</p>
   <div class="gg-tpp-cta-row">
-    <a href="{esc(endure_href)}" class="gg-btn" data-cta="tpp_footer_build" data-ga="endure_plan_click" data-ga-surface="training-plan-page" data-ga-race="{slug}" id="gg-tpp-footer-cta">TRAIN IN ENDURE &mdash; {ENDURE_CTA_PRICE}</a>
+    <a href="{esc(endure_href)}" class="gg-btn" data-cta="tpp_footer_build" data-ga="endure_plan_click" data-ga-surface="training-plan-page" data-ga-race="{slug}" data-ga-discipline="{esc(disc)}" id="gg-tpp-footer-cta">TRAIN IN ENDURE &mdash; {ENDURE_CTA_PRICE}</a>
     <a href="/race/{slug}/" class="gg-btn gg-btn--outline" data-cta="tpp_race_page">READ THE {name.upper()} REVIEW</a>
   </div>
   <p class="gg-tpp-guarantee">{esc(ENDURE_TERMS_SHORT)}</p>

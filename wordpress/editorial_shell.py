@@ -464,13 +464,13 @@ def _cta_attrs(label: str) -> str:
     return f' data-event="article_cta_click" data-label="{esc(label)}"'
 
 
-def _btn(href: str, text: str, label: str, extra_class: str = "", *, cta: str | None = None) -> str:
+def _btn(href: str, text: str, label: str, extra_class: str = "", *, cta: str | None = None, ga_attrs: str = "") -> str:
     """A chamfered button. cta= adds data-cta, which blog_tracking's plan-intent
     script (a[data-cta][href*=...]) picks up as the canonical cta_click."""
     cls = f"btn {extra_class}".strip()
     cta_attr = f' data-cta="{esc(cta)}"' if cta else ""
     return (
-        f'<a class="{cls}" href="{esc(href)}"{_cta_attrs(label)}{cta_attr}>{esc(text)} '
+        f'<a class="{cls}" href="{esc(href)}"{_cta_attrs(label)}{cta_attr}{ga_attrs}>{esc(text)} '
         '<span class="chev" aria-hidden="true">&rsaquo;</span></a>'
     )
 
@@ -543,13 +543,14 @@ def render_ladder(lead: str = DEFAULT_LADDER_LEAD) -> str:
         f'      {_btn(o["href"], o["button"], o["key"], cta=o["key"])}\n    </div>'
         for o in pair
     )
+    ladder_ga = ' data-ga="endure_plan_click" data-ga-surface="article-ladder" data-ga-discipline="gravel"'
     return (
         '<div class="slot slot-ladder" data-slot="ladder">\n'
         '<aside class="ladder" aria-label="Training plans and coaching">\n'
         f'  <p class="lead">{esc(lead)}</p>\n'
         '  <div class="rung main">\n'
         f'    <div>\n      {rung_text(main)}\n    </div>\n'
-        f'    {_btn(main["href"], main["button"], main["key"], cta=main["key"])}\n'
+        f'    {_btn(main["href"], main["button"], main["key"], cta=main["key"], ga_attrs=ladder_ga)}\n'
         "  </div>\n"
         f'  <div class="pair">\n{pair_html}\n  </div>\n'
         f'  <p class="fine" style="font:400 13px/1.45 var(--serif);color:var(--ink3);margin:10px 0 0">'

@@ -546,14 +546,16 @@ def build_training_cta(race_a: dict, race_b: dict) -> str:
     href_b = endure_plan_url(race_b, medium="vs-page") or endure_signup_url(
         medium="vs-page", campaign="endure_plan", race=race_b["slug"]
     )
+    disc_a = str(race_a.get("discipline") or (race_a.get("gravel_god_rating") or {}).get("discipline") or "gravel").strip().lower() or "gravel"
+    disc_b = str(race_b.get("discipline") or (race_b.get("gravel_god_rating") or {}).get("discipline") or "gravel").strip().lower() or "gravel"
     return f'''<section class="gg-vs-cta">
   <h2>Still Deciding?</h2>
   <p>Build an adaptive training plan for either race in Endure Labs &mdash; tailored to your fitness, schedule, and goals.</p>
   <div class="gg-vs-cta-buttons">
-    <a href="{esc(href_a)}" class="gg-vs-cta-btn gg-vs-cta-btn-a" data-cta="race_a_plan" data-ga="endure_plan_click" data-ga-surface="vs-page" data-ga-race="{esc(race_a["slug"])}">
+    <a href="{esc(href_a)}" class="gg-vs-cta-btn gg-vs-cta-btn-a" data-cta="race_a_plan" data-ga="endure_plan_click" data-ga-surface="vs-page" data-ga-race="{esc(race_a["slug"])}" data-ga-discipline="{esc(disc_a)}">
       Train for {esc(race_a["name"][:25])}
     </a>
-    <a href="{esc(href_b)}" class="gg-vs-cta-btn gg-vs-cta-btn-b" data-cta="race_b_plan" data-ga="endure_plan_click" data-ga-surface="vs-page" data-ga-race="{esc(race_b["slug"])}">
+    <a href="{esc(href_b)}" class="gg-vs-cta-btn gg-vs-cta-btn-b" data-cta="race_b_plan" data-ga="endure_plan_click" data-ga-surface="vs-page" data-ga-race="{esc(race_b["slug"])}" data-ga-discipline="{esc(disc_b)}">
       Train for {esc(race_b["name"][:25])}
     </a>
   </div>

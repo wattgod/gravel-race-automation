@@ -86,7 +86,7 @@ def build_hero() -> str:
   <h1 class="gg-tp-hero-title">Your Race. Your Hours. Your Plan.</h1>
   <p class="gg-tp-hero-sub">Most training plans assume you&rsquo;re average &mdash; and keep pushing the same spreadsheet when you get sick, fatigue piles up, or work blows up. Endure Labs builds your gravel training plan from your goals, your schedule, and your current fitness, then adapts the week as you respond to the work.</p>
   <div class="gg-tp-hero-cta">
-    <a href="{esc(ENDURE_PRODUCT_URL)}" class="gg-tp-btn" data-cta="hero_build" data-ga="endure_plan_click" data-ga-surface="training-plans" data-ga-label="hero_build">Start Free 14-Day Trial</a>
+    <a href="{esc(ENDURE_PRODUCT_URL)}" class="gg-tp-btn" data-cta="hero_build" data-ga="endure_plan_click" data-ga-surface="training-plans" data-ga-discipline="gravel" data-ga-label="hero_build">Start Free 14-Day Trial</a>
     <a href="#how-it-works" class="gg-tp-btn gg-tp-btn-secondary" data-cta="hero_how">See How It Works</a>
   </div>
   <div class="gg-tp-hero-bar">
@@ -350,7 +350,7 @@ def build_pricing() -> str:
       </ul>
       <p class="gg-tp-support-terms">Want weekly 1:1 review and direct feedback from me? See <a href="{COACHING_URL}">1:1 Coaching</a>.</p>
       <div class="gg-tp-pricing-cta">
-        <a href="{esc(ENDURE_PRODUCT_URL)}" class="gg-tp-btn" data-cta="pricing_build" data-ga="endure_plan_click" data-ga-surface="training-plans" data-ga-label="pricing_build">Start Free 14-Day Trial</a>
+        <a href="{esc(ENDURE_PRODUCT_URL)}" class="gg-tp-btn" data-cta="pricing_build" data-ga="endure_plan_click" data-ga-surface="training-plans" data-ga-discipline="gravel" data-ga-label="pricing_build">Start Free 14-Day Trial</a>
       </div>
     </div>
     <div class="gg-tp-hybrid-card" id="hybrid-plan">
@@ -418,7 +418,7 @@ def build_faq() -> str:
 
 def build_mobile_sticky() -> str:
     return f'''<div class="gg-tp-sticky-cta" id="gg-tp-sticky-cta">
-  <a href="{esc(ENDURE_PRODUCT_URL)}" data-cta="sticky_mobile" data-ga="endure_plan_click" data-ga-surface="training-plans" data-ga-label="sticky_mobile">Start Free 14-Day Trial &mdash; {ENDURE_PRICE_SHORT}</a>
+  <a href="{esc(ENDURE_PRODUCT_URL)}" data-cta="sticky_mobile" data-ga="endure_plan_click" data-ga-surface="training-plans" data-ga-discipline="gravel" data-ga-label="sticky_mobile">Start Free 14-Day Trial &mdash; {ENDURE_PRICE_SHORT}</a>
 </div>'''
 
 

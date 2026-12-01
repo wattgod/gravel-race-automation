@@ -240,18 +240,26 @@ def test_unbound_training_ctas_share_the_endure_race_handoff():
     assert offer["endure"] is True
     assert 'data-cta="approved_custom_plan"' not in html
     assert "$49.99 / four weeks" not in html
-    for campaign, href in [
+    for label, href in [
         ("finish-outlook", hero_href), ("race_profile", profile_href), ("race_planner", offer["href"]),
     ]:
         url = urlsplit(href)
-        assert (url.scheme, url.netloc, url.path) == ("https", "endurelabs.app", "/sign-up")
+        assert (url.scheme, url.netloc, url.path) == ("https", "endurelabs.app", "/sign-up"), label
         params = parse_qs(url.query)
         assert params["race"] == ["unbound-200"]
         assert params["race_name"] == ["Unbound Gravel 200"]
         assert params["race_date"] == ["2027-06-05"]
         assert params["distance_mi"] == ["200"]
         assert params["discipline"] == ["gravel"]
-        assert params["utm_campaign"] == [campaign]
+        assert params["utm_medium"] == ["race-page"]
+        assert params["utm_campaign"] == ["endure_plan"]
+    assert 'class="gg-sim-signup"' in html
+    assert 'data-ga="endure_plan_click"' in html
+    assert 'data-ga-surface="race-page"' in html
+    assert 'data-ga-discipline="gravel"' in html
+    js = (PLANNER_JS / "gg-planner.js").read_text()
+    assert 'attrs["data-ga"] = "endure_plan_click"' in js
+    assert 'attrs["data-ga-discipline"] = cfg.discipline || "gravel"' in js
 
 
 def test_fuel_brackets_come_from_the_pipeline():
@@ -401,7 +409,7 @@ def test_release_contract_accepts_the_planner_in_place_of_the_calculator():
     unbound = page("unbound-200")
     from endure_offer import endure_plan_url
     race = load_race_data(ROOT / "race-data" / "unbound-200.json")
-    expected = endure_plan_url(race, campaign="race_profile")
+    expected = endure_plan_url(race, campaign="endure_plan")
     assert expected
     release.verify_page_contract(unbound, "unbound-200", [], expected_endure_href=expected)
     with pytest.raises(ValueError, match="Endure CTA"):
@@ -651,3 +659,13 @@ def test_finish_outlook_leaves_unreviewed_courses_and_unconfirmed_editions_alone
     assert not race_planner.build_finish_outlook({**cfg, "slug": "unbound-100"})
     assert not race_planner.build_finish_outlook({**cfg, "edition_short": "route edition not confirmed"})
     assert not race_planner.build_finish_outlook({**cfg, "visitor_sets_effort": True})
+
+
+def test_planner_config_gates_outlook_signup_on_show_offer():
+    rd = load_race_data(ROOT / "race-data" / "unbound-200.json")
+    cfg_hidden = race_planner.planner_config(rd, show_offer=False)
+    assert cfg_hidden["offer"] is None
+    assert cfg_hidden["outlook_signup"] is None
+    cfg_shown = race_planner.planner_config(rd, show_offer=True)
+    assert cfg_shown["offer"] is not None
+    assert cfg_shown["outlook_signup"].startswith("https://endurelabs.app/sign-up?")

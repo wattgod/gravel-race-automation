@@ -415,7 +415,10 @@ def build_results(variant) -> str:
         f'<div class="gg-sr-offer-plan">'
         f'<p class="gg-sr-offer-plan-price">{plan["price"]}</p>'
         f'<a class="gg-sr-offer-cta{"" if plan["key"] == "race" else " gg-sr-offer-cta-secondary"}" '
-        f'href="{plan["cta_href"]}" data-offer-cta data-plan-type="{plan["key"]}">{plan["cta"]}</a>'
+        f'href="{plan["cta_href"]}" data-offer-cta data-plan-type="{plan["key"]}"'
+        + (' data-ga="endure_plan_click" data-ga-surface="goals" data-ga-discipline="gravel"'
+           if plan["cta_href"].startswith("https://endurelabs.app/sign-up") else "")
+        + f'>{plan["cta"]}</a>'
         f"</div>"
         for plan in offer.get("plans", [])
     ) if offer else ""
@@ -1474,7 +1477,10 @@ def build_season_review_js(variant) -> str:
         try {
           var ctaUrl = new URL(cta.getAttribute("href"), window.location.href);
           ctaUrl.searchParams.set("offer_variant", key);
-          if (RACE_SLUG) { ctaUrl.searchParams.set("race", RACE_SLUG); }
+          if (RACE_SLUG) {
+            ctaUrl.searchParams.set("race", RACE_SLUG);
+            if (cta.hasAttribute("data-ga")) { cta.setAttribute("data-ga-race", RACE_SLUG); }
+          }
           // Carried as its own param, NOT written into src= — that stays
           // "goals" (the plan form's own entry-surface value for "came from
           // the goals funnel"). Losing which surface (home/race) originally
@@ -1482,7 +1488,9 @@ def build_season_review_js(variant) -> str:
           // plan-form arrival from here the same way.
           if (ENTRY_SRC) { ctaUrl.searchParams.set("entry_src", ENTRY_SRC); }
           if (planType === "season" && POSTER_TOKEN) { ctaUrl.searchParams.set("t", POSTER_TOKEN); }
-          cta.href = ctaUrl.pathname + ctaUrl.search;
+          cta.href = ctaUrl.origin === window.location.origin
+            ? ctaUrl.pathname + ctaUrl.search
+            : ctaUrl.toString();
         } catch (err) { /* keep the static href */ }
         ga4("goal_offer_view", { variant: VARIANT, offer_variant: key, plan_type: planType });
         cta.addEventListener("click", function() {

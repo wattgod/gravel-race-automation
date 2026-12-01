@@ -20,7 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.append(str(Path(__file__).parent.parent / "scripts"))
 from race_facts import is_ranked  # noqa: E402
-from brand_tokens import COLORS, get_favicon_head_snippet, get_font_face_css, get_ga4_head_snippet, get_tokens_css
+from brand_tokens import COLORS, get_ab_head_snippet, get_favicon_head_snippet, get_font_face_css, get_ga4_head_snippet, get_tokens_css
 from endure_offer import ENDURE_TRIAL_NOTE, endure_signup_url
 from shared_header import get_site_header_css, get_site_header_html, get_site_header_js
 from shared_footer import get_mega_footer_css, get_mega_footer_html
@@ -522,6 +522,7 @@ def build_hub_page(tier: int, races: list, all_races: list) -> str:
 }}
   </style>
   {get_ga4_head_snippet()}
+  {get_ab_head_snippet()}
 </head>
 <body style="margin:0;background:var(--gg-color-warm-paper)">
 
@@ -553,7 +554,7 @@ def build_hub_page(tier: int, races: list, all_races: list) -> str:
     <span class="gg-hub-cta-kicker">ENDURE TRAINING PLANS</span>
     <h2>Training for a Tier {tier} Race?</h2>
     <p>Build an adaptive gravel training plan in Endure calibrated to your target race, calendar, and weekly hours.</p>
-    <a href="{esc(endure_url)}" class="gg-hub-cta-btn" data-ga="endure_plan_click" data-ga-surface="tier-hub">Start Free 14-Day Trial</a>
+    <a href="{esc(endure_url)}" class="gg-hub-cta-btn" data-ga="endure_plan_click" data-ga-surface="tier-hub" data-ga-discipline="gravel" data-ab="endure_cta_btn">Start Free 14-Day Trial</a>
     <p class="gg-hub-cta-terms">{esc(ENDURE_TRIAL_NOTE)}. Cancel anytime.</p>
   </section>
 

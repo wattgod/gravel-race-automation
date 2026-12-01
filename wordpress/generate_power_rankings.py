@@ -20,7 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.append(str(Path(__file__).parent.parent / "scripts"))
 from race_facts import is_ranked  # noqa: E402
-from brand_tokens import COLORS, get_favicon_head_snippet, get_font_face_css, get_ga4_head_snippet, get_tokens_css, SITE_BASE_URL
+from brand_tokens import COLORS, get_ab_head_snippet, get_favicon_head_snippet, get_font_face_css, get_ga4_head_snippet, get_tokens_css, SITE_BASE_URL
 from endure_offer import ENDURE_TRIAL_NOTE, endure_signup_url
 from season import season_year
 from shared_header import get_site_header_css, get_site_header_html, get_site_header_js
@@ -426,6 +426,7 @@ body {{ margin: 0; background: var(--gg-color-warm-paper); }}
 }}
   </style>
   {get_ga4_head_snippet()}
+  {get_ab_head_snippet()}
 </head>
 <body>
 
@@ -477,7 +478,7 @@ body {{ margin: 0; background: var(--gg-color-warm-paper); }}
     <span class="gg-pr-cta-kicker">ENDURE RACE PLANNER</span>
     <h2>Ready to Train for One of the Top {len(races)}?</h2>
     <p>Build an adaptive gravel training plan in Endure calibrated to your target race date, course demands, and weekly hours.</p>
-    <a href="{esc(endure_url)}" class="gg-pr-cta-btn" data-ga="endure_plan_click" data-ga-surface="power-rankings">Start Free 14-Day Trial</a>
+    <a href="{esc(endure_url)}" class="gg-pr-cta-btn" data-ga="endure_plan_click" data-ga-surface="power-rankings" data-ga-discipline="gravel" data-ab="endure_cta_btn">Start Free 14-Day Trial</a>
     <p class="gg-pr-cta-terms">{esc(ENDURE_TRIAL_NOTE)}. Cancel anytime.</p>
     <div class="gg-pr-capture">
       <p class="gg-pr-capture-label">Or get notified when rankings update:</p>
@@ -574,9 +575,7 @@ body {{ margin: 0; background: var(--gg-color-warm-paper); }}
 }})();
 </script>
 
-''' + '<script>' + get_site_header_js() + '</script>' + '''
-
-{get_consent_banner_html()}
+''' + '<script>' + get_site_header_js() + '</script>\n\n' + get_consent_banner_html() + '''
 </body>
 </html>'''
 

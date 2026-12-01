@@ -1435,7 +1435,7 @@ def build_cta_training() -> str:
         <li>Strength training matched to your equipment</li>
         <li>Cancel online any time</li>
       </ul>
-      <a href="{esc(endure_url)}" class="gg-guide-btn gg-guide-btn--primary" data-ga="endure_plan_click" data-ga-surface="guide">START FREE 14-DAY TRIAL</a>
+      <a href="{esc(endure_url)}" class="gg-guide-btn gg-guide-btn--primary" data-ga="endure_plan_click" data-ga-surface="guide" data-ga-discipline="gravel">START FREE 14-DAY TRIAL</a>
     </div>
   </div>'''
 

@@ -21,8 +21,10 @@ import brand_tokens  # noqa: E402
 import cookie_consent  # noqa: E402
 import endure_offer  # noqa: E402
 import generate_calendar  # noqa: E402
+import generate_homepage  # noqa: E402
 import generate_neo_brutalist as gnb  # noqa: E402
 import generate_power_rankings  # noqa: E402
+import generate_prep_kit  # noqa: E402
 import generate_state_hubs  # noqa: E402
 import generate_tier_hubs  # noqa: E402
 import generate_tire_guide  # noqa: E402
@@ -102,10 +104,28 @@ class TestDynamicEndureEligibility:
         html = gnb.generate_page(rd, [])
         assert 'data-cta="approved_endure_plan"' in html
         assert 'data-ga="endure_plan_click"' in html
+        assert 'data-ga-discipline="gravel"' in html
+        assert 'data-ab="endure_cta_btn"' in html
+        assert 'data-ab="race_sticky_cta"' in html
+        assert "utm_campaign=endure_plan" in html
+        assert "utm_campaign=race_profile" not in html
         assert "Start free 14-day trial" in html
         assert 'id="gg-sticky-cta"' in html
         assert "utm_medium=sticky-bar" in html
         assert 'data-ga-surface="sticky-bar"' in html
+        assert "a[data-endure-plan]" not in html
+
+    def test_non_gravel_race_page_emits_true_discipline_in_ga_attrs(self):
+        # Find an eligible non-gravel race dynamically (e.g., mtb or bikepacking)
+        for path in sorted((ROOT / "race-data").glob("*.json")):
+            raw = json.loads(path.read_text(encoding="utf-8")).get("race", {})
+            disc = str(raw.get("discipline") or (raw.get("gravel_god_rating") or {}).get("discipline") or "gravel").lower()
+            if disc != "gravel" and endure_offer.is_endure_primary(raw, TODAY):
+                rd = gnb.load_race_data(path)
+                html = gnb.generate_page(rd, [])
+                assert f'data-ga-discipline="{rd["discipline"]}"' in html
+                return
+        pytest.skip("No eligible non-gravel race found in race-data/")
 
     def test_suppressed_race_page_emits_generic_endure_fallback_and_no_sticky_bar(self):
         rd = gnb.load_race_data(ROOT / "race-data" / "bighorn-gravel.json")
@@ -119,6 +139,51 @@ class TestDynamicEndureEligibility:
         assert "Build a custom adaptive plan in Endure" in html
         assert "utm_medium=race-page-fallback" in html
         assert 'data-ga="endure_plan_click"' in html
+        assert 'data-ga-discipline="gravel"' in html
+
+    def test_suppressed_race_parity_across_all_race_profiles(self):
+        """generate_neo_brutalist suppression must match endure_offer._is_suppressed() across all 327 races."""
+        suppressed_slugs = []
+        for path in sorted((ROOT / "race-data").glob("*.json")):
+            raw = json.loads(path.read_text(encoding="utf-8")).get("race", {})
+            rd = gnb.load_race_data(path)
+            raw_sup = endure_offer._is_suppressed(raw)
+            rd_sup = endure_offer._is_suppressed(rd) or not rd.get("race_plan_eligible", True)
+            assert raw_sup == rd_sup, f"Suppression mismatch for {path.stem}: raw={raw_sup} vs rd={rd_sup}"
+            if raw_sup:
+                suppressed_slugs.append(path.stem)
+        assert "unravel-gravel-va" in suppressed_slugs
+        assert len(suppressed_slugs) == 55
+
+        # Specifically verify unravel-gravel-va (eligibility.status == "unknown") renders fallback
+        rd_unravel = gnb.load_race_data(ROOT / "race-data" / "unravel-gravel-va.json")
+        html = gnb.generate_page(rd_unravel, [])
+        assert 'data-cta="endure_fallback"' in html
+        assert "utm_medium=race-page-fallback" in html
+        assert 'data-cta="approved_custom_plan"' not in html
+        assert 'data-cta="approved_coaching"' not in html
+        assert 'data-cta="approved_endure_plan"' not in html
+        assert 'id="gg-sticky-cta"' not in html
+        assert "/products/training-plans/?race=" not in html
+
+    @pytest.mark.parametrize("slug", ["belgian-waffle-ride-kansas", "unravel-gravel-va"])
+    def test_suppressed_tire_guide_uses_fallback_without_race_copy_or_ab(self, slug):
+        raw = json.loads((ROOT / "race-data" / f"{slug}.json").read_text(encoding="utf-8"))
+        rd = gnb.normalize_race_data(raw)
+        rd["slug"] = slug
+        tire_db = generate_tire_guide.load_tire_database()
+        html = generate_tire_guide.generate_tire_guide_page(rd, raw["race"], {}, tire_db)
+        assert "Training for another gravel race?" in html
+        assert "Build an adaptive training plan in Endure." in html
+        assert f"Training for {rd['name']}?" not in html
+        assert f"utm_content={slug}" not in html
+        assert f"race={slug}" not in html
+        assert "utm_medium=tire-guide" in html
+        assert "utm_campaign=endure_plan" in html
+        assert 'data-ga="endure_plan_click"' in html
+        assert 'data-ga-surface="tire-guide"' in html
+        assert f'data-ga-race="{slug}"' in html
+        assert 'data-ab="endure_cta_btn"' not in html
 
 
 # ── 2. Monetized Non-Race Organic Landing Surfaces ────────────
@@ -177,17 +242,27 @@ class TestOrganicHubMonetization:
         html = generate_tier_hubs.build_hub_page(1, self.SAMPLE_RACES[:1], self.SAMPLE_RACES)
         assert "https://endurelabs.app/sign-up?" in html
         assert "utm_medium=tier-hub" in html
+        assert "utm_campaign=endure_plan" in html
         assert 'data-ga="endure_plan_click"' in html
         assert 'data-ga-surface="tier-hub"' in html
+        assert 'data-ga-discipline="gravel"' in html
+        assert 'data-ab="endure_cta_btn"' in html
+        assert "gg-ab-tests" in html
         assert 'class="gg-mega-footer"' in html
         assert 'class="endure-trial-offer"' in html
+        assert "utm_medium=site-footer" in html
+        assert "utm_campaign=endure_trial" not in html
 
     def test_calendar_has_endure_cta_and_native_capture(self):
         html = generate_calendar.build_calendar_page(self.SAMPLE_RACES, 2027)
         assert "https://endurelabs.app/sign-up?" in html
         assert "utm_medium=calendar" in html
+        assert "utm_campaign=endure_plan" in html
         assert 'data-ga="endure_plan_click"' in html
         assert 'data-ga-surface="calendar"' in html
+        assert 'data-ga-discipline="gravel"' in html
+        assert 'data-ab="endure_cta_btn"' in html
+        assert "gg-ab-tests" in html
         assert 'id="gg-cal-email-form"' in html
         assert "fueling-lead-intake.gravelgodcoaching.workers.dev" in html
         assert 'name="website"' in html
@@ -197,8 +272,15 @@ class TestOrganicHubMonetization:
         html = generate_power_rankings.build_power_rankings_page(self.SAMPLE_RACES)
         assert "https://endurelabs.app/sign-up?" in html
         assert "utm_medium=power-rankings" in html
+        assert "utm_campaign=endure_plan" in html
         assert 'data-ga="endure_plan_click"' in html
         assert 'data-ga-surface="power-rankings"' in html
+        assert 'data-ga-discipline="gravel"' in html
+        assert 'data-ab="endure_cta_btn"' in html
+        assert "gg-ab-tests" in html
+        assert "{get_consent_banner_html()}" not in html
+        assert 'id="gg-consent-banner"' in html
+        assert "__ggGaDelegated" in html
         assert 'id="gg-pr-email-form"' in html
         assert "fueling-lead-intake.gravelgodcoaching.workers.dev" in html
         assert 'name="website"' in html
@@ -213,18 +295,40 @@ class TestOrganicHubMonetization:
         assert f"Training for {rd['name']}?" in html
         assert "https://endurelabs.app/sign-up?" in html
         assert "utm_medium=tire-guide" in html
+        assert "utm_campaign=endure_plan" in html
         assert 'data-ga="endure_plan_click"' in html
         assert 'data-ga-surface="tire-guide"' in html
         assert 'data-ga-race="unbound-200"' in html
+        assert 'data-ga-discipline="gravel"' in html
+        assert 'data-ab="endure_cta_btn"' in html
+        assert "gg-ab-tests" in html
 
     def test_state_hub_has_top_and_bottom_endure_ctas(self):
         html = generate_state_hubs.build_state_page("Colorado", self.SAMPLE_RACES, len(self.SAMPLE_RACES))
         assert 'class="gg-state-endure-strip"' in html
         assert html.count("utm_medium=state-hub") >= 2
         assert html.count('data-ga="endure_plan_click"') >= 2
+        assert html.count('data-ga-discipline="gravel"') >= 2
+        assert 'data-ab="endure_cta_btn"' in html
+        assert "gg-ab-tests" in html
         assert "https://endurelabs.app/sign-up?" in html
         assert "utm_content=colorado-top" in html
         assert "utm_content=colorado-bottom" in html
+
+    def test_prep_kit_has_endure_ctas_and_no_questionnaire_primary_cta(self):
+        filepath = ROOT / "race-data" / "unbound-200.json"
+        rd = gnb.load_race_data(filepath)
+        raw = generate_prep_kit.load_raw_training_data(filepath)
+        guide_sections = generate_prep_kit.load_guide_sections()
+        html = generate_prep_kit.generate_prep_kit_page(rd, raw, guide_sections)
+        assert "https://endurelabs.app/sign-up?" in html
+        assert "utm_medium=prep-kit" in html
+        assert "utm_campaign=endure_plan" in html
+        assert 'data-ga="endure_plan_click"' in html
+        assert 'data-ga-surface="prep-kit"' in html
+        assert 'data-ga-race="unbound-200"' in html
+        assert 'data-ga-discipline="gravel"' in html
+        assert "/questionnaire/?race=unbound-200" not in html
 
 
 # ── 3. GA4 Delegated Listener & A/B Anti-Flicker Fix ──────────
@@ -235,9 +339,18 @@ class TestGa4DelegationAndAbAntiFlicker:
         banner = cookie_consent.get_consent_banner_html()
         assert "__ggGaDelegated" in banner
         assert "closest('[data-ga]')" in banner
+        assert "brand:'gravel-god'" in banner
         assert "el.dataset.gaSurface" in banner
         assert "el.dataset.gaRace" in banner
+        assert "el.dataset.gaDiscipline" in banner
+        assert "el.dataset.discipline" in banner
+        assert "link_url:" in banner
         assert "gtag('event',evt" in banner
+
+    def test_homepage_listener_skips_delegated_endure_plan_clicks(self):
+        js = generate_homepage.build_homepage_js()
+        assert "event_name === 'endure_plan_click'" in js
+        assert "el.hasAttribute('data-ga-surface')" in js
 
     def test_gg_ab_php_guards_dom_access_on_dom_content_loaded(self):
         php_src = (ROOT / "wordpress" / "mu-plugins" / "gg-ab.php").read_text(encoding="utf-8")

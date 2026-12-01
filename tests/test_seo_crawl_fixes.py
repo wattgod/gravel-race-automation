@@ -73,8 +73,8 @@ def test_race_description_without_tagline_is_unique():
 
 
 @pytest.mark.parametrize("module", [
-    "generate_insights.py", "generate_methodology.py",
-    "generate_state_hubs.py", "generate_tier_hubs.py",
+    "generate_calendar.py", "generate_insights.py", "generate_methodology.py",
+    "generate_power_rankings.py", "generate_state_hubs.py", "generate_tier_hubs.py",
 ])
 def test_no_unformatted_consent_banner_placeholder(module):
     # The tail of these templates is a plain string (not an f-string), so a

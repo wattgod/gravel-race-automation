@@ -602,7 +602,7 @@ h2[id],h3[id],[data-slot],figure[id]{scroll-margin-top:72px}
 
 <aside class="article-offer" data-gg-added aria-label="Related resource">
   <div><h2 data-no-toc id="endure-labs-training-plan">Endure Labs training plan</h2><p class="article-offer-detail">$24/mo · 14-day free trial</p></div>
-  <a class="btn" href="https://endurelabs.app/sign-up?source=ggc&amp;intent=training&amp;interval=year&amp;utm_source=gravel-god&amp;utm_medium=article-offer&amp;utm_campaign=endure_plan&amp;utm_content=2026-is-coming-part-1" data-event="article_cta_click" data-label="custom_plan" data-cta="custom_plan">Start free trial <span aria-hidden="true">&rsaquo;</span></a>
+  <a class="btn" href="https://endurelabs.app/sign-up?source=ggc&amp;intent=training&amp;interval=year&amp;utm_source=gravel-god&amp;utm_medium=article-offer&amp;utm_campaign=endure_plan&amp;utm_content=2026-is-coming-part-1" data-event="article_cta_click" data-label="custom_plan" data-cta="custom_plan" data-ga="endure_plan_click" data-ga-surface="article-offer" data-ga-discipline="gravel">Start free trial <span aria-hidden="true">&rsaquo;</span></a>
 </aside>
     </article>
   </div>
@@ -919,7 +919,7 @@ h2[id],h3[id],[data-slot],figure[id]{scroll-margin-top:72px}
       if(!el||typeof gtag!=='function')return;
       var evt=el.dataset&&el.dataset.ga;
       if(!evt)return;
-      gtag('event',evt,{surface:el.dataset.gaSurface||el.dataset.gaLabel||'',race_slug:el.dataset.gaRace||'',link_url:el.href||el.getAttribute('href')||''});
+      gtag('event',evt,{brand:'gravel-god',surface:el.dataset.gaSurface||el.dataset.gaLabel||'',race_slug:el.dataset.gaRace||'',discipline:el.dataset.gaDiscipline||el.dataset.discipline||'gravel',link_url:el.href||el.getAttribute('href')||''});
     });
   }
   var b=document.getElementById('gg-consent-banner');

@@ -322,7 +322,7 @@ class TestInShortAndLadder:
     def test_ladder_links(self, page):
         ladder = page.split('class="slot slot-ladder"', 1)[1].split("</aside>", 1)[0]
         links = re.findall(
-            r'<a class="btn" href="([^"]+)" data-event="article_cta_click" data-label="([^"]+)" data-cta="([^"]+)">',
+            r'<a class="btn" href="([^"]+)" data-event="article_cta_click" data-label="([^"]+)" data-cta="([^"]+)"[^>]*>',
             ladder,
         )
         assert len(links) == 2

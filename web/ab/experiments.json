@@ -1,36 +1,38 @@
 {
   "version": 1,
-  "generated": "2026-11-13",
+  "generated": "2026-12-03",
   "experiments": [
     {
-      "id": "cta_button_text",
-      "selector": "[data-ab='training_cta_btn']",
+      "id": "endure_cta_copy",
+      "selector": "[data-ab='endure_cta_btn']",
       "pages": [
-        "/",
-        "/index.html",
-        "/about/"
+        "/race/*",
+        "/race/tier-*",
+        "/race/best-gravel-races-*",
+        "/race/calendar/*",
+        "/race/power-rankings-*"
       ],
       "traffic": 1.0,
       "variants": [
         {
           "id": "control",
-          "name": "BUILD MY PLAN",
-          "content": "BUILD MY PLAN"
+          "name": "Start Free 14-Day Trial",
+          "content": "Start Free 14-Day Trial"
         },
         {
           "id": "variant_a",
-          "name": "GET MY PLAN",
-          "content": "GET MY PLAN"
+          "name": "Build My Endure Plan",
+          "content": "Build My Endure Plan"
         },
         {
           "id": "variant_b",
-          "name": "START TRAINING",
-          "content": "START TRAINING"
+          "name": "Train With Endure",
+          "content": "Train With Endure"
         }
       ],
       "conversion": {
         "type": "click",
-        "selector": "[data-ab='training_cta_btn']"
+        "selector": "[data-ab='endure_cta_btn']"
       }
     }
   ]

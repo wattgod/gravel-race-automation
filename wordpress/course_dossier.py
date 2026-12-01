@@ -447,6 +447,7 @@ def build_yours_card(rd: dict, *, planner_route: str | None, plan_href: str | No
     marketing is suppressed. '' when the page has none."""
     parts = []
     slug = rd.get('slug', '')
+    discipline = esc(str(rd.get('discipline') or (rd.get('gravel_god_rating') or {}).get('discipline') or 'gravel').strip().lower() or 'gravel')
     if planner_route is not None:
         parts.append(f'''<form class="gg-cd-well gg-cd-est" data-cd-estimator novalidate>
       <div class="gg-cd-q">How long will it take you?</div>
@@ -466,7 +467,7 @@ def build_yours_card(rd: dict, *, planner_route: str | None, plan_href: str | No
         cta = "approved_endure_plan" if endure else "approved_custom_plan"
         label = ENDURE_RACE_CTA if endure else "Start my plan"
         ga_attrs = (
-            f' data-ga="endure_plan_click" data-ga-surface="race-page" data-ga-race="{esc(slug)}"'
+            f' data-ab="endure_cta_btn" data-ga="endure_plan_click" data-ga-surface="race-page" data-ga-race="{esc(slug)}" data-ga-discipline="{discipline}"'
             if endure else ''
         )
         rate = (f'<div class="gg-cd-fine">{esc(ENDURE_TRIAL_NOTE)}</div>' if endure
@@ -477,7 +478,7 @@ def build_yours_card(rd: dict, *, planner_route: str | None, plan_href: str | No
     {coach}''')
     elif fallback_href:
         parts.append(f'''<div class="gg-cd-plan"><div class="gg-cd-q">Training for another gravel race?</div><p class="gg-cd-fine">Build a custom adaptive plan in Endure &mdash; {esc(ENDURE_TRIAL_NOTE)}.</p></div>
-    <a class="gg-cd-buy" href="{esc(fallback_href)}" data-cta="endure_fallback" data-ga="endure_plan_click" data-ga-surface="race-page-fallback" data-ga-race="{esc(slug)}">Build a custom adaptive plan in Endure</a>''')
+    <a class="gg-cd-buy" href="{esc(fallback_href)}" data-cta="endure_fallback" data-ga="endure_plan_click" data-ga-surface="race-page-fallback" data-ga-race="{esc(slug)}" data-ga-discipline="{discipline}">Build a custom adaptive plan in Endure</a>''')
     if not parts:
         return ''
     section_name = "endure-plan" if endure else ("endure-fallback" if (fallback_href and not plan_href) else "custom-plan")

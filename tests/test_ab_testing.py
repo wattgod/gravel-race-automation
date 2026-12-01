@@ -839,6 +839,51 @@ class TestApplyVariantCorrectness:
             "(dead code if >1)"
         )
 
+    def test_apply_variant_mutates_all_matching_elements(self):
+        """applyVariant must mutate every matching element on multi-CTA pages."""
+        code = f"""
+{JS_FUNCTIONS}
+var els = [{{ textContent: 'Start Free Trial' }}, {{ textContent: 'Start Free 14-Day Trial' }}];
+global.document = {{
+  querySelectorAll: function(sel) {{
+    return sel === "[data-ab='endure_cta_btn']" ? els : [];
+  }}
+}};
+var applied = applyVariant({{ id: 'endure_cta_copy', selector: "[data-ab='endure_cta_btn']" }}, {{ content: 'Train With Endure' }});
+var missing = applyVariant({{ id: 'missing', selector: "[data-ab='missing']" }}, {{ content: 'X' }});
+console.log(JSON.stringify({{ applied: applied, missing: missing, texts: els.map(function(e) {{ return e.textContent; }}) }}));
+"""
+        res = run_js(code)
+        assert res.returncode == 0, res.stderr
+        out = json.loads(res.stdout.strip())
+        assert out["applied"] is True
+        assert out["missing"] is False
+        assert out["texts"] == ["Train With Endure", "Train With Endure"]
+
+    def test_bootstrap_mutates_all_matching_elements(self):
+        """Inline anti-flicker bootstrap must swap all matching elements."""
+        from brand_tokens import get_ab_bootstrap_js
+        bootstrap = get_ab_bootstrap_js()
+        code = f"""
+var els = [{{ textContent: 'A' }}, {{ textContent: 'B' }}];
+var store = {{
+  gg_ab_assign: JSON.stringify({{ endure_cta_copy: 'variant_b' }}),
+  gg_ab_cache: JSON.stringify({{ endure_cta_copy: {{ sel: "[data-ab='endure_cta_btn']", txt: 'Train With Endure' }} }})
+}};
+global.localStorage = {{ getItem: function(k) {{ return store[k] || null; }} }};
+global.document = {{
+  readyState: 'complete',
+  querySelectorAll: function(sel) {{
+    return sel === "[data-ab='endure_cta_btn']" ? els : [];
+  }}
+}};
+{bootstrap}
+console.log(JSON.stringify(els.map(function(e) {{ return e.textContent; }})));
+"""
+        res = run_js(code)
+        assert res.returncode == 0, res.stderr
+        assert json.loads(res.stdout.strip()) == ["Train With Endure", "Train With Endure"]
+
 
 
 class TestMissingTargetIsNotAnExposure:
@@ -864,3 +909,122 @@ class TestMissingTargetIsNotAnExposure:
         js = get_ab_js()
         assert "var impressionSent = fireGA4('ab_impression'" in js
         assert js.index("if (!impressionSent) continue;") < js.index("bindConversion(exp, variant);")
+
+
+# ── 16. M2A /race/* + Hub Targeting & Hook Parity ────────────
+
+
+class TestRaceAndHubAbTargeting:
+    def test_active_experiments_target_race_and_hubs_not_root(self):
+        config = export_config()
+        assert len(config["experiments"]) >= 1
+        for exp in config["experiments"]:
+            assert "/race/*" in exp["pages"]
+            assert "/" not in exp["pages"]
+            assert "/index.html" not in exp["pages"]
+            assert "/about/" not in exp["pages"]
+
+    def test_matches_page_covers_race_and_hub_paths(self):
+        exp = export_config()["experiments"][0]
+        pages_json = json.dumps(exp["pages"])
+        for path in [
+            "/race/unbound-200/",
+            "/race/tier-1/",
+            "/race/best-gravel-races-kansas/",
+            "/race/calendar/2027/",
+            "/race/power-rankings-2027/",
+            "/race/unbound-200/tires/",
+        ]:
+            code = f"{JS_FUNCTIONS}\nglobal.location = {{ pathname: {json.dumps(path)} }};\nconsole.log(matchesPage({pages_json}) ? 'true' : 'false');"
+            res = run_js(code)
+            assert res.returncode == 0, res.stderr
+            assert res.stdout.strip() == "true", f"Expected match for {path}"
+        for excluded in ["/", "/about/"]:
+            code = f"{JS_FUNCTIONS}\nglobal.location = {{ pathname: {json.dumps(excluded)} }};\nconsole.log(matchesPage({pages_json}) ? 'true' : 'false');"
+            res = run_js(code)
+            assert res.returncode == 0, res.stderr
+            assert res.stdout.strip() == "false", f"Did not expect match for {excluded}"
+
+    @pytest.mark.parametrize("module", [
+        "generate_tier_hubs.py",
+        "generate_state_hubs.py",
+        "generate_calendar.py",
+        "generate_power_rankings.py",
+        "generate_tire_guide.py",
+    ])
+    def test_hub_generators_include_ab_head_and_endure_cta_hook(self, module):
+        src = (PROJECT_ROOT / "wordpress" / module).read_text(encoding="utf-8")
+        assert "get_ab_head_snippet()" in src, f"{module} missing get_ab_head_snippet()"
+        assert 'data-ab="endure_cta_btn"' in src, f"{module} missing data-ab=\"endure_cta_btn\""
+
+    def test_race_page_has_endure_cta_and_sticky_ab_hooks(self):
+        dossier_src = (PROJECT_ROOT / "wordpress" / "course_dossier.py").read_text(encoding="utf-8")
+        assert 'data-ab="endure_cta_btn"' in dossier_src
+        nb_src = (PROJECT_ROOT / "wordpress" / "generate_neo_brutalist.py").read_text(encoding="utf-8")
+        assert 'data-ab="race_sticky_cta"' in nb_src
+
+    def test_publish_workflow_regenerates_experiments_json_before_sync(self):
+        wf = (PROJECT_ROOT / ".github" / "workflows" / "publish-site.yml").read_text(encoding="utf-8")
+        assert "python3 wordpress/ab_experiments.py" in wf
+        assert wf.index("python3 wordpress/ab_experiments.py") < wf.index("python3 scripts/push_wordpress.py")
+        assert "--sync-ab" in wf.split("python3 scripts/push_wordpress.py", 1)[1]
+
+    def test_state_hub_all_ab_targets_mutated_and_bound_consistently(self):
+        """State hubs render 2 [data-ab='endure_cta_btn'] anchors; both must mutate and bind."""
+        import generate_state_hubs
+        html = generate_state_hubs.build_state_page(
+            "Kansas",
+            [{
+                "slug": "unbound-200",
+                "name": "Unbound Gravel 200",
+                "location": "Emporia, KS",
+                "region": "Midwest",
+                "tier": 1,
+                "overall_score": 96,
+                "distance_mi": 200,
+                "elevation_ft": 11000,
+                "month": "June",
+                "discipline": "gravel",
+                "tagline": "The iconic Flint Hills 200.",
+                "status": "active",
+                "scores": {"technicality": 3, "length": 5},
+            }],
+            1,
+        )
+        matches = re.findall(r'<a\b[^>]*data-ab="endure_cta_btn"[^>]*>([^<]*)</a>', html)
+        assert len(matches) == 2
+        exp = export_config()["experiments"][0]
+        for variant in exp["variants"]:
+            code = f"""
+{JS_FUNCTIONS}
+var els = {json.dumps(matches)}.map(function(t) {{
+  return {{ textContent: t, dataset: {{}}, listeners: {{}}, addEventListener: function(ev, fn) {{ this.listeners[ev] = fn; }} }};
+}});
+var events = [];
+global.gtag = function(cmd, name, params) {{ events.push({{ name: name, params: params }}); }};
+global.sessionStorage = {{
+  _s: {{}},
+  getItem: function(k) {{ return this._s[k] || null; }},
+  setItem: function(k, v) {{ this._s[k] = v; }}
+}};
+global.document = {{
+  querySelectorAll: function(sel) {{
+    return sel === {json.dumps(exp["selector"])} ? els : [];
+  }}
+}};
+var exp = {json.dumps(exp)};
+var variant = {json.dumps(variant)};
+var applied = applyVariant(exp, variant);
+bindConversion(exp, variant);
+console.log(JSON.stringify({{
+  applied: applied,
+  texts: els.map(function(e) {{ return e.textContent; }}),
+  boundCount: els.filter(function(e) {{ return !!e.listeners.click; }}).length
+}}));
+"""
+            res = run_js(code)
+            assert res.returncode == 0, res.stderr
+            out = json.loads(res.stdout.strip())
+            assert out["applied"] is True
+            assert out["texts"] == [variant["content"], variant["content"]]
+            assert out["boundCount"] == 2

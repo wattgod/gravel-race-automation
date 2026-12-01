@@ -91,7 +91,7 @@ function gg_cookie_consent_banner() {
       if(!el||typeof gtag!=='function')return;
       var evt=el.dataset&&el.dataset.ga;
       if(!evt)return;
-      gtag('event',evt,{surface:el.dataset.gaSurface||el.dataset.gaLabel||'',race_slug:el.dataset.gaRace||'',link_url:el.href||el.getAttribute('href')||''});
+      gtag('event',evt,{brand:'gravel-god',surface:el.dataset.gaSurface||el.dataset.gaLabel||'',race_slug:el.dataset.gaRace||'',discipline:el.dataset.gaDiscipline||el.dataset.discipline||'gravel',link_url:el.href||el.getAttribute('href')||''});
     });
   }
   var b=document.getElementById('gg-consent-banner');

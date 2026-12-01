@@ -50,7 +50,7 @@ def test_relevant_offer_routes_and_personal_default():
     training=render_offer(offer_for_slug('sweet-spot-training-cycling'))
     race=render_offer(offer_for_slug('i-screwed-up-unbound-2024-so-you-dont-have-to'))
     personal=render_offer(offer_for_slug('nobody-asked-you-to-retire'))
-    assert training.count('data-cta=')==1 and '/products/training-plans/' in training
+    assert training.count('data-cta=')==1 and 'https://endurelabs.app/sign-up?' in training
     assert race.count('data-cta=')==1 and '/race/unbound-200/' in race
     assert personal==''
     assert render_offer(offer_for_slug('unknown-future-essay'))==''
@@ -100,6 +100,6 @@ console.log(JSON.stringify(events));
 
 def test_plan_offer_reads_canonical_price(monkeypatch):
     import article_offers
-    monkeypatch.setattr(article_offers.plan_offer, 'PRICE_TO_RACE', '$123.45 every 4 weeks until race week')
+    monkeypatch.setattr(article_offers, 'ENDURE_PRICE_SHORT', '$29/mo')
     offer = article_offers.offer_for_slug('sweet-spot-training-cycling')
-    assert offer['detail'] == '$123.45 every 4 weeks until race week'
+    assert offer['detail'] == '$29/mo · 14-day free trial'

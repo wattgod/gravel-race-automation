@@ -36,14 +36,25 @@ from pricing import (
     PLAN_REFUND_DAYS,
     WEEK_PRICE,
 )
+from endure_offer import (
+    ENDURE_ANNUAL_PRICE,
+    ENDURE_PRICE_LINE,
+    ENDURE_PRICE_SHORT,
+    ENDURE_TERMS_SHORT,
+    ENDURE_TRIAL_NOTE,
+    endure_signup_url,
+)
 import plan_offer
 
 OUTPUT_DIR = Path(__file__).parent / "output"
 
 # ── Constants ─────────────────────────────────────────────────
 
-# The one-page questionnaire sells the plan billed every 4 weeks (the
-# checkout server refuses the retired two-step flow for it).
+ENDURE_PRODUCT_URL = endure_signup_url(
+    medium="training-plans",
+    campaign="endure_plan",
+    content="product_page",
+)
 QUESTIONNAIRE_URL = f"{SITE_BASE_URL}/questionnaire/"
 TRAINING_PLANS_URL = f"{SITE_BASE_URL}/products/training-plans/"
 COACHING_URL = f"{SITE_BASE_URL}/coaching/"
@@ -72,18 +83,18 @@ def build_nav() -> str:
 def build_hero() -> str:
     return f'''<section class="gg-tp-hero" id="hero">
   <h1 class="gg-tp-hero-title">Your Race. Your Hours. Your Plan.</h1>
-  <p class="gg-tp-hero-sub">Most training plans assume you&rsquo;re average. A parent with 5 hours a week needs a plan that fits five hours; someone with 15 has more room to work. This isn&rsquo;t a template with your name on it. It&rsquo;s a plan built from your schedule, your fitness, your race, and the specific demands of the course you&rsquo;re lining up for.</p>
+  <p class="gg-tp-hero-sub">Most training plans assume you&rsquo;re average &mdash; and keep pushing the same spreadsheet when you get sick, fatigue piles up, or work blows up. Endure Labs builds your gravel training plan from your goals, your schedule, and your current fitness, then adapts the week as you respond to the work.</p>
   <div class="gg-tp-hero-cta">
-    <a href="{QUESTIONNAIRE_URL}?src=product_page" class="gg-tp-btn" data-cta="hero_build">Build My Plan</a>
+    <a href="{esc(ENDURE_PRODUCT_URL)}" class="gg-tp-btn" data-cta="hero_build" data-ga="endure_plan_click" data-ga-surface="training-plans" data-ga-label="hero_build">Start Free 14-Day Trial</a>
     <a href="#how-it-works" class="gg-tp-btn gg-tp-btn-secondary" data-cta="hero_how">See How It Works</a>
   </div>
   <div class="gg-tp-hero-bar">
-    <div class="gg-tp-hero-bar-item"><strong>24 Hours</strong><span>Delivery</span></div>
-    <div class="gg-tp-hero-bar-item"><strong>Matched</strong><span>Methodology</span></div>
-    <div class="gg-tp-hero-bar-item"><strong>{BLOCK_PRICE}</strong><span>Every {BLOCK_WEEKS} Weeks</span></div>
+    <div class="gg-tp-hero-bar-item"><strong>14 Days</strong><span>Free Trial</span></div>
+    <div class="gg-tp-hero-bar-item"><strong>Adaptive</strong><span>Daily Readiness</span></div>
+    <div class="gg-tp-hero-bar-item"><strong>{ENDURE_PRICE_SHORT}</strong><span>Or {ENDURE_ANNUAL_PRICE}</span></div>
     <div class="gg-tp-hero-bar-item"><strong>5 min</strong><span>To Start</span></div>
   </div>
-  <p class="gg-tp-delivery-terms">{plan_offer.BLOCKS_LINE} {plan_offer.PRICE_TO_RACE}.</p>
+  <p class="gg-tp-delivery-terms">{esc(ENDURE_TERMS_SHORT)}</p>
 </section>'''
 
 
@@ -257,10 +268,10 @@ def build_what_you_get() -> str:
 
 def build_how_it_works() -> str:
     process_cards = [
-        ("01", "Questionnaire", "5 min form"),
-        ("02", "TrainingPeaks", "Connect account"),
-        ("03", "Plan Built", "Matched to you"),
-        ("04", "You Train", "Delivered within 24 hours"),
+        ("01", "Set Your Goal", "Race, date & hours"),
+        ("02", "Connect Devices", "Sync your workouts"),
+        ("03", "Check In Daily", "Readiness & load"),
+        ("04", "Train & Adapt", "Plan shifts with you"),
     ]
     cards_html = ""
     for num, title, desc in process_cards:
@@ -271,14 +282,14 @@ def build_how_it_works() -> str:
       </div>
 '''
     steps = [
-        ("01", "Fill Out the Questionnaire",
-         "Your race. Your hours. Your fitness. Your constraints. Injuries. Goals. The stuff most plans never ask about. Five minutes. Be honest &mdash; the plan is only as good as the data."),
-        ("02", "Connect on TrainingPeaks",
-         "Attach to my TrainingPeaks Coach Account. This is how the plan gets to your calendar. Free TrainingPeaks account works fine."),
-        ("03", "I Build Your Plan",
-         "I choose the training approach that fits your available time, experience, and race demands."),
-        ("04", "Plan Drops Into Your Calendar",
-         "Your plan, personally reviewed and delivered in TrainingPeaks within 24 hours."),
+        ("01", "Tell Endure Labs Your Goal Race &amp; Schedule",
+         "Your target gravel race, your weekly hours, your experience, and your training days. Five minutes to set up around your real life."),
+        ("02", "Start Your 14-Day Free Trial",
+         "Get your full structured plan immediately &mdash; power or RPE targets, fueling guidance, and strength matched to your race."),
+        ("03", "Check In With Daily Readiness",
+         "Every day, Endure Labs weighs your sleep, fatigue, soreness, and recent load to pick the right work for that day."),
+        ("04", "Your Plan Adapts as Life Changes",
+         "Sick week, travel, or heavy fatigue? Endure moves, shortens, or swaps sessions and tells you why so your week still builds toward race day."),
     ]
     steps_html = ""
     for num, title, desc in steps:
@@ -314,7 +325,7 @@ def build_honest_check() -> str:
     return f'''<section class="gg-tp-section gg-tp-section-alt" id="honest-check">
   <div class="gg-tp-section-label">Coaching</div>
   <h2>Are You Actually Serious About Getting Fast?</h2>
-  <p class="gg-tp-coaching-copy">A training plan gives you the structure. If you want weekly review, direct feedback, and recurring adjustments as life and fitness change, you&rsquo;re going to need more than a training plan and a ChatGPT subscription.</p>
+  <p class="gg-tp-coaching-copy">Endure Labs gives you an adaptive training plan built around your race. If you want weekly 1:1 review, direct feedback from me, and ongoing race-strategy work as your season unfolds, apply for coaching.</p>
   <a href="{COACHING_URL}" class="gg-tp-btn gg-tp-coaching-cta" data-cta="honest_coaching">Get Coaching</a>
 </section>'''
 
@@ -322,29 +333,28 @@ def build_honest_check() -> str:
 def build_pricing() -> str:
     return f'''<section class="gg-tp-section" id="pricing">
   <div class="gg-tp-section-label">Pricing</div>
-  <h2>{BLOCK_PRICE} Every {BLOCK_WEEKS} Weeks. One Block at a Time.</h2>
+  <h2>{ENDURE_PRICE_SHORT}. 14 Days Free.</h2>
   <div class="gg-tp-pricing-wrap">
     <div class="gg-tp-pricing-card">
-      <div class="gg-tp-pricing-header">Custom Training Plan</div>
-      <div class="gg-tp-price">{BLOCK_PRICE}<span> every {BLOCK_WEEKS} weeks until race week</span></div>
+      <div class="gg-tp-pricing-header">Endure Labs Training Plan</div>
+      <div class="gg-tp-price">{ENDURE_PRICE_SHORT}<span> after 14-day free trial (or {ENDURE_ANNUAL_PRICE})</span></div>
       <ul class="gg-tp-pricing-list">
-        <li>One payment per {BLOCK_WEEKS}-week block. If your race isn&rsquo;t a whole number of blocks away, the last, shorter block costs {WEEK_PRICE} a week</li>
-        <li>Ends after race week. Nothing is charged after that</li>
-        <li>Cancel any time from your plan page; you keep any block you&rsquo;ve paid for</li>
-        <li>On your TrainingPeaks calendar one {BLOCK_WEEKS}-week block at a time. I look over every block before it goes on</li>
-        <li>A training guide for your race and plan with block 1, and a guide to each block&rsquo;s workouts with that block</li>
-        <li>Race-optimized fueling plan</li>
-        <li>Custom strength program</li>
-        <li>Block 1 within {PLAN_DELIVERY_HOURS} hours of your payment or of you connecting TrainingPeaks, whichever is later</li>
+        <li>14-day free trial. Card required; cancel before the trial ends to avoid a charge</li>
+        <li>Adaptive training plan built for your gravel race, weekly hours, and current fitness</li>
+        <li>Daily readiness check-ins that adjust workouts when fatigue, sleep, or work shifts</li>
+        <li>Structured workouts with power, heart rate, or RPE targets</li>
+        <li>Race-specific fueling targets and pacing built around your course demands</li>
+        <li>Strength work matched to your equipment and season phase</li>
+        <li>Cancel online any time in Endure Labs</li>
       </ul>
-      <p class="gg-tp-support-terms">Questions about your plan by email; I answer within 2 business days. Weekly review and week-to-week changes are part of Coaching.</p>
+      <p class="gg-tp-support-terms">Want weekly 1:1 review and direct feedback from me? See <a href="{COACHING_URL}">1:1 Coaching</a>.</p>
       <div class="gg-tp-pricing-cta">
-        <a href="{QUESTIONNAIRE_URL}?src=product_page" class="gg-tp-btn" data-cta="pricing_build">Build My Plan</a>
+        <a href="{esc(ENDURE_PRODUCT_URL)}" class="gg-tp-btn" data-cta="pricing_build" data-ga="endure_plan_click" data-ga-surface="training-plans" data-ga-label="pricing_build">Start Free 14-Day Trial</a>
       </div>
     </div>
   </div>
   <div class="gg-tp-fine">
-    <p>Within {PLAN_REFUND_DAYS} days of your first payment, cancel from your plan page and you get all of it back. Refunding it ends the plan.</p>
+    <p>{esc(ENDURE_TERMS_SHORT)} Existing 4-week custom plan subscriber? <a href="/plan/manage">Manage or cancel your plan here</a>.</p>
   </div>
 </section>'''
 
@@ -352,31 +362,31 @@ def build_pricing() -> str:
 FAQ_ITEMS = [
     (
         "Do I need a power meter?",
-        "Not required. Every workout includes RPE targets so you can train by feel. But a power meter is strongly recommended &mdash; watt targets remove guesswork entirely. Heart rate works as a middle ground.",
+        "Not required. Every workout includes RPE targets so you can train by feel. A power meter removes guesswork, and heart rate works as a solid middle ground.",
     ),
     (
         "What if I don&rsquo;t know my FTP?",
-        "Mark it unknown. Week 1 includes an FTP test protocol. Reply with the result and your next block is built on it.",
+        "Start with your best estimate or train by RPE. Endure Labs calibrates your zones and adjusts as your completed rides come in.",
     ),
     (
-        "How are workouts delivered?",
-        f"On your TrainingPeaks calendar, one {BLOCK_WEEKS}-week block at a time, so they sync to your device from there. Each block comes with a guide to its workouts; your first payment also brings the training guide for your race and plan.",
+        "How does the plan adapt when my week changes?",
+        "Every day you rate sleep, fatigue, soreness, stress, and mood. Endure Labs combines your check-in with recent load and moves, shortens, or swaps workouts when you need recovery instead of blind intensity.",
     ),
     (
-        "How is the price calculated?",
-        f"{BLOCK_PRICE} every {BLOCK_WEEKS} weeks, one payment per block, from the day you sign up until race week. If your race isn&rsquo;t a whole number of {BLOCK_WEEKS}-week blocks away, the last, shorter block costs {WEEK_PRICE} a week. The form shows your first payment before you pay.",
+        "How much does Endure Labs cost?",
+        f"Start with a 14-day free trial (card required). After the trial, Endure Labs is {ENDURE_PRICE_LINE} or $199 a year. Cancel online before your trial ends to avoid a charge.",
     ),
     (
-        "Is this coaching?",
-        "No. It&rsquo;s a plan you ride yourself, one block at a time, and I look over each block before it goes on your calendar. Questions by email, answered within 2 business days. Weekly review and week-to-week changes are part of Coaching.",
+        "Is this 1:1 coaching?",
+        "No. Endure Labs is a self-serve adaptive training app built around your goals and schedule. Weekly 1:1 review and direct feedback from me are part of Coaching.",
     ),
     (
         "How do I cancel?",
-        f"From your plan page, any time. You keep any block you&rsquo;ve paid for. Within {PLAN_REFUND_DAYS} days of your first payment, cancelling there refunds that payment in full and ends the plan. Later payments aren&rsquo;t refunded, except where the law says otherwise.",
+        "Cancel online any time in Endure Labs. If you&rsquo;re an existing 4-week custom plan subscriber, you can still manage or cancel your plan at <a href=\"/plan/manage\">gravelgodcycling.com/plan/manage</a>.",
     ),
     (
         "What if my race isn&rsquo;t in the database?",
-        "The training still works. You won&rsquo;t get race-specific intel (suffering zones, terrain breakdown), but the workouts, phases, and structure are identical.",
+        "You can enter any target race date and distance in Endure Labs and still get a full adaptive plan built around your schedule.",
     ),
 ]
 
@@ -400,7 +410,7 @@ def build_faq() -> str:
 
 def build_mobile_sticky() -> str:
     return f'''<div class="gg-tp-sticky-cta" id="gg-tp-sticky-cta">
-  <a href="{QUESTIONNAIRE_URL}?src=product_page" data-cta="sticky_mobile">Build My Plan &mdash; {BLOCK_PRICE} every {BLOCK_WEEKS} weeks</a>
+  <a href="{esc(ENDURE_PRODUCT_URL)}" data-cta="sticky_mobile" data-ga="endure_plan_click" data-ga-surface="training-plans" data-ga-label="sticky_mobile">Start Free 14-Day Trial &mdash; {ENDURE_PRICE_SHORT}</a>
 </div>'''
 
 
@@ -1265,22 +1275,22 @@ def build_jsonld() -> str:
 {{
   "@context": "https://schema.org",
   "@type": "Product",
-  "name": "Custom Gravel Training Plan",
-  "description": "Race-specific training plan built from your schedule, fitness, and target event. Includes structured workouts, training guide, nutrition plan, strength program, and heat/altitude protocols.",
+  "name": "Endure Labs Gravel Training Plan",
+  "description": "Adaptive gravel training plans built from your schedule, fitness, and target event in Endure Labs. 14-day free trial, then $24/month or $199/year.",
   "brand": {{
     "@type": "Organization",
-    "name": "Gravel God Cycling",
-    "url": "{SITE_BASE_URL}"
+    "name": "Endure Labs",
+    "url": "https://endurelabs.app"
   }},
   "offers": {{
     "@type": "Offer",
-    "price": "{BLOCK_PRICE.replace('$', '')}",
+    "price": "24.00",
     "priceCurrency": "USD",
     "priceSpecification": {{
       "@type": "UnitPriceSpecification",
-      "price": "{BLOCK_PRICE.replace('$', '')}",
+      "price": "24.00",
       "priceCurrency": "USD",
-      "billingDuration": "P{BLOCK_WEEKS}W"
+      "billingDuration": "P1M"
     }},
     "availability": "https://schema.org/InStock"
   }},
@@ -1317,12 +1327,12 @@ def generate_training_page(external_assets: dict = None) -> str:
         inline_js = build_inline_js()
 
     meta_desc = (
-        "Gravel training plans built for your goal race. 16-week periodized "
-        f"programs with race-specific prep. Data-driven. {plan_offer.PRICE_TO_RACE}."
+        "Adaptive gravel training plans built for your goal race in Endure Labs. "
+        f"14-day free trial, then {ENDURE_PRICE_SHORT} (or {ENDURE_ANNUAL_PRICE})."
     )
 
-    og_tags = f'''<meta property="og:title" content="Custom Training Plans | Gravel God">
-  <meta property="og:description" content="Race-specific training plans. {plan_offer.PRICE_TO_RACE}, one block at a time. Structured workouts, nutrition, strength, and race protocols.">
+    og_tags = f'''<meta property="og:title" content="Gravel Training Plans | Endure Labs &times; Gravel God">
+  <meta property="og:description" content="Adaptive gravel training plans in Endure Labs. 14-day free trial, then {ENDURE_PRICE_SHORT} (or {ENDURE_ANNUAL_PRICE}). Structured workouts, readiness check-ins, fueling, and strength.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{esc(canonical_url)}">
   <meta property="og:image" content="{SITE_BASE_URL}/og/page-training-plans.jpg">
@@ -1330,8 +1340,8 @@ def generate_training_page(external_assets: dict = None) -> str:
   <meta property="og:image:height" content="630">
   <meta property="og:site_name" content="Gravel God Cycling">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Custom Training Plans | Gravel God">
-  <meta name="twitter:description" content="Race-specific training plans. {plan_offer.PRICE_TO_RACE}, one block at a time.">
+  <meta name="twitter:title" content="Gravel Training Plans | Endure Labs &times; Gravel God">
+  <meta name="twitter:description" content="Adaptive gravel training plans in Endure Labs. 14-day free trial, then {ENDURE_PRICE_SHORT}.">
   <meta name="twitter:image" content="{SITE_BASE_URL}/og/page-training-plans.jpg">'''
 
     preload = get_preload_hints()

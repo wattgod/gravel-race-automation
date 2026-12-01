@@ -32,9 +32,9 @@ def _assert_score_contract(race: dict, score: int, tier: int) -> None:
 
 def test_pyrenees_catalanes_uses_the_official_2026_course() -> None:
     race = _race("pyrenees-catalanes-gravel-tour")
-    assert race["vitals"]["date_specific"] == "2026: September 26 (Saturday)"
+    assert race["vitals"]["date_specific"] == "2027: July 17 (Saturday, CONFIRMED — ucigravelworldseries.com)"
     assert race["vitals"]["distance_km"] == 100
-    assert race["vitals"]["elevation_m"] == 2286
+    assert race["vitals"]["elevation_m"] == 2033
     assert race["vitals"]["max_elevation_asl_ft"] == 6581
     assert race["eligibility"]["race_plan_eligible"] is True
     assert race["source_review"]["race_date"] == "2026-09-26"
@@ -44,7 +44,7 @@ def test_pyrenees_catalanes_uses_the_official_2026_course() -> None:
 
 def test_gravel_chile_keeps_first_edition_unknowns_explicit() -> None:
     race = _race("gravel-chile")
-    assert race["vitals"]["date_specific"] == "2026: October 3 (Saturday)"
+    assert race["vitals"]["date_specific"] == "TBD — Postponed on UCI calendar; no new date published"
     assert race["vitals"]["distance_km"] == 100
     assert race["vitals"]["elevation_m"] == 665
     assert race["vitals"]["field_size"] == "Not published"

@@ -51,7 +51,17 @@ from shared_footer import get_mega_footer_css, get_mega_footer_html
 from shared_header import get_site_header_css, get_site_header_html, get_site_header_js
 from pricing import plan_quote_js
 import plan_offer
-from endure_offer import ENDURE_PLAN_COPY, ENDURE_PRIMARY_RACES, endure_plan_url, endure_signup_url
+from endure_offer import (
+    ENDURE_CTA_PRICE,
+    ENDURE_PLAN_COPY,
+    ENDURE_PRICE_SHORT,
+    ENDURE_PRIMARY_RACES,
+    ENDURE_RACE_CTA,
+    ENDURE_TERMS_SHORT,
+    ENDURE_TRIAL_NOTE,
+    endure_plan_url,
+    endure_signup_url,
+)
 from page_dates import race_updated_date
 from fact_consistency import check_race
 from race_calculator import build_race_calculator, get_race_calculator_css, race_calculator_context
@@ -994,20 +1004,13 @@ def normalize_race_data(data: dict) -> dict:
     edition_note = (edition_display(date_specific, project=may_estimate(race))
                     if date_specific else None)
 
-    # Parse entry cost from registration string, then fallback to rating explanations
+    # Parse entry cost from registration string only (No Fallbacks: omit if
+    # registration text has no price).
     reg = vitals.get('registration', '')
     entry_cost = None
     cost_match = re.search(r'[\$€£][\d,]+(?:\s*[-–]\s*[\$€£]?[\d,]+)?', reg)
     if cost_match:
         entry_cost = cost_match.group(0)
-    if not entry_cost:
-        # Fallback: scan value/expenses explanations for dollar amounts
-        for dim_key in ('value', 'expenses', 'logistics'):
-            expl = bor.get(dim_key, {}).get('explanation', '')
-            fallback_match = re.search(r'\$[\d,]+', expl)
-            if fallback_match:
-                entry_cost = fallback_match.group(0)
-                break
 
     # Parse field size into short form
     field_size_raw = vitals.get('field_size', '')
@@ -1397,23 +1400,13 @@ def build_radar_charts(
 
 
 def build_sticky_cta(race_name: str, slug: str = "", *, endure_href: Optional[str] = None) -> str:
-    """Build sticky bottom CTA bar HTML."""
-    if endure_href:
-        return f'''<div class="gg-sticky-cta" id="gg-sticky-cta">
-  <div class="gg-sticky-cta-inner">
-    <span class="gg-sticky-cta-name">{esc(race_name)}</span>
-    <div style="display:flex;align-items:center;gap:12px">
-      <a href="{esc(endure_href)}" class="gg-btn" id="gg-sticky-cta-link" data-cta="endure_sticky" data-ga="endure_plan_click" data-ga-surface="sticky-bar" data-ga-race="{esc(slug)}"><span id="gg-sticky-cta-text">START FREE 14-DAY TRIAL</span></a>
-      <button class="gg-sticky-dismiss" id="gg-sticky-dismiss" aria-label="Dismiss">&times;</button>
-    </div>
-  </div>
-</div>'''
-    plan_href = f"{TRAINING_PLANS_URL}?race={esc(slug)}" if slug else esc(TRAINING_PLANS_URL)
+    """Build sticky bottom CTA bar HTML (Endure Labs primary CTA)."""
+    href = endure_href or endure_signup_url(medium="sticky-bar", campaign="endure_plan", race=slug or None)
     return f'''<div class="gg-sticky-cta" id="gg-sticky-cta">
   <div class="gg-sticky-cta-inner">
     <span class="gg-sticky-cta-name">{esc(race_name)}</span>
     <div style="display:flex;align-items:center;gap:12px">
-      <a href="{plan_href}" class="gg-btn" id="gg-sticky-cta-link" data-cta="build_plan"><span id="gg-sticky-cta-text" data-ab="race_sticky_cta">BUILD MY PLAN &mdash; {plan_offer.CTA_PRICE}</span></a>
+      <a href="{esc(href)}" class="gg-btn" id="gg-sticky-cta-link" data-cta="endure_sticky" data-ga="endure_plan_click" data-ga-surface="sticky-bar" data-ga-race="{esc(slug)}"><span id="gg-sticky-cta-text" data-ab="race_sticky_cta">START FREE 14-DAY TRIAL</span></a>
       <button class="gg-sticky-dismiss" id="gg-sticky-dismiss" aria-label="Dismiss">&times;</button>
     </div>
   </div>
@@ -2555,14 +2548,10 @@ document.querySelectorAll('.gg-pack-workout').forEach(function(card) {
       var ctaText = 'GET YOUR ' + weeks + '-WEEK ' + rd.race_name.toUpperCase() + ' PLAN';
       cfgCtaLink.textContent = ctaText;
       cfgCtaLink.removeAttribute('tabindex');
-      // Pass configurator selections to questionnaire for pre-population
-      cfgCtaLink.href = '/questionnaire/?race=' + encodeURIComponent(rd.slug) +
-        '&level=' + encodeURIComponent(level) +
-        '&hours=' + encodeURIComponent(hours) +
-        '&weeks=' + weeks + '&src=race_configurator';
-      // Rate only, on every brand (Matti, 2026-11-17): never a total or payment count.
-      cfgCtaDetail.textContent = '__GG_PLAN_PRICE_LINE__ until race week' +
-        ' \u00b7 Phase-periodized for ' + rd.race_name;
+      // Route configurator CTA directly to Endure Labs ($24/mo, 14-day free trial)
+      var endureBase = 'https://endurelabs.app/sign-up?source=ggc&intent=training&utm_source=gravel-god&utm_medium=race-configurator&utm_campaign=endure_plan';
+      cfgCtaLink.href = endureBase + '&race=' + encodeURIComponent(rd.slug);
+      cfgCtaDetail.textContent = '__GG_PLAN_PRICE_LINE__ \u00b7 14-day free trial \u00b7 Phase-periodized for ' + rd.race_name;
       cfgCta.style.display = 'block';
       cfgCta.removeAttribute('aria-hidden');
     }
@@ -2571,13 +2560,10 @@ document.querySelectorAll('.gg-pack-workout').forEach(function(card) {
     var stickyText = document.getElementById('gg-sticky-cta-text');
     var stickyLink = document.getElementById('gg-sticky-cta-link');
     if (stickyText) {
-      stickyText.textContent = weeks + '-WEEK PLAN \u2014 __GG_PLAN_CTA_PRICE__';
+      stickyText.textContent = 'START FREE 14-DAY TRIAL \u2014 __GG_PLAN_CTA_PRICE__';
     }
-    if (stickyLink) {
-      stickyLink.href = '/questionnaire/?race=' + encodeURIComponent(rd.slug) +
-        '&level=' + encodeURIComponent(level) +
-        '&hours=' + encodeURIComponent(hours) +
-        '&weeks=' + weeks + '&src=race_sticky';
+    if (stickyLink && !stickyLink.href.includes('endurelabs.app')) {
+      stickyLink.href = 'https://endurelabs.app/sign-up?source=ggc&intent=training&utm_source=gravel-god&utm_medium=sticky-bar&utm_campaign=endure_plan&race=' + encodeURIComponent(rd.slug);
     }
 
     previewActive = true;
@@ -2741,8 +2727,8 @@ document.querySelectorAll('.gg-pack-workout').forEach(function(card) {
     # Pricing sentinels come from data/pricing.json, not literals (D18).
     return (_js
             .replace('__GG_PLAN_QUOTE_JS__', plan_quote_js())
-            .replace('__GG_PLAN_PRICE_LINE__', plan_offer.PRICE_LINE)
-            .replace('__GG_PLAN_CTA_PRICE__', plan_offer.CTA_PRICE))
+            .replace('__GG_PLAN_PRICE_LINE__', ENDURE_PRICE_SHORT)
+            .replace('__GG_PLAN_CTA_PRICE__', ENDURE_CTA_PRICE))
 
 
 # ── Phase 3D: JSON-LD Schema ──────────────────────────────────
@@ -2957,10 +2943,16 @@ def _hero_rider_cell(rd: dict) -> str:
         n = rr.get('total_ratings') or 0
         so_far = (f'{n} RATING{"S" if n != 1 else ""} SO FAR' if n > 0
                   else 'NO RATINGS YET')
-        rider_cell = (
-            '<a class="gg-hero-score-label gg-hero-rider-ask gg-hero-rider-empty" href="#racer-reviews" data-cta="hero_rate_race">'
-            f'RIDER SCORE &middot; {so_far} &middot; RATE IT &rarr;</a>'
-        )
+        if rd.get('race_plan_eligible', True):
+            rider_cell = (
+                '<a class="gg-hero-score-label gg-hero-rider-ask gg-hero-rider-empty" href="#racer-reviews" data-cta="hero_rate_race">'
+                f'RIDER SCORE &middot; {so_far} &middot; RATE IT &rarr;</a>'
+            )
+        else:
+            rider_cell = (
+                '<div class="gg-hero-score-label gg-hero-rider-empty">'
+                f'RIDER SCORE &middot; {so_far}</div>'
+            )
     return rider_cell
 
 
@@ -4132,6 +4124,10 @@ def build_training(rd: dict) -> str:
     </div>
   </section>'''
 
+    endure_href = (
+        endure_plan_url(rd, campaign="race_profile")
+        or endure_signup_url(medium="race-page", campaign="endure_plan", race=rd['slug'])
+    )
     return f'''<section id="training" class="gg-section gg-training-offer gg-fade-section" data-measure-section="offer">
     <div class="gg-section-header">
       <span class="gg-section-kicker">BUILT FOR THIS</span>
@@ -4140,16 +4136,16 @@ def build_training(rd: dict) -> str:
     <div class="gg-section-body">
       {countdown_html}
       <div class="gg-training-primary">
-        <h3>Custom Training Plan</h3>
-        <p class="gg-training-subtitle" data-ab="race_offer_price">{esc(plan_offer.PRICE_TO_RACE)}, one 4-week block at a time. I look over every block before it goes on your calendar.</p>
-        <p class="gg-training-built-for">Your race date, your available hours, and the demands above determine the build. Start with a short questionnaire; the plan follows from your answers.</p>
+        <h3>Train in Endure Labs</h3>
+        <p class="gg-training-subtitle" data-ab="race_offer_price">{esc(ENDURE_TRIAL_NOTE)}.</p>
+        <p class="gg-training-built-for">Your race date, your available hours, and the demands above shape your plan &mdash; and Endure adjusts the week as you respond to the work.</p>
         <ul class="gg-training-bullets">
-          <li>Race-specific workouts pushed to your device</li>
-          <li>Fueling, heat, altitude, and strength protocols where this race calls for them</li>
-          <li>Built around the weeks and training time you actually have</li>
+          <li>Race-specific workouts built for your schedule and fitness</li>
+          <li>Daily readiness check-ins that adapt your workouts when life or fatigue shifts</li>
+          <li>Fueling, pacing, and strength built around {esc(race_name)}</li>
         </ul>
-        <a href="{esc(TRAINING_PLANS_URL)}?race={esc(rd['slug'])}" class="gg-btn" data-cta="custom_plan"><span data-ab="race_offer_cta">BUILD MY PLAN</span></a>
-        <p class="gg-training-terms">{esc(plan_offer.REFUND_LINE)} {esc(plan_offer.CANCEL_LINE)}</p>
+        <a href="{esc(endure_href)}" class="gg-btn" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-surface="race-page" data-ga-race="{esc(rd['slug'])}"><span data-ab="race_offer_cta">{esc(ENDURE_RACE_CTA.upper())}</span></a>
+        <p class="gg-training-terms">{esc(ENDURE_TERMS_SHORT)}</p>
       </div>
       <div class="gg-training-secondary">
         <div class="gg-training-secondary-text">
@@ -4165,7 +4161,7 @@ def build_training(rd: dict) -> str:
 
 
 def build_custom_plan_offer(rd: dict) -> str:
-    """Build the owner-approved custom-plan offer used in the short spine."""
+    """Build the owner-approved Endure Labs training-plan offer used in the short spine."""
     race_name = rd['name']
     if rd.get('slug') == 'unbound-200':
         copy = (
@@ -4177,25 +4173,19 @@ def build_custom_plan_offer(rd: dict) -> str:
             f"A training plan for {race_name}—shaped to your fitness and the "
             "hours you have."
         )
-    # src= names the entry surface so the questionnaire can attribute arrivals
-    # (carried onto tp_page_view / tp_form_start / tp_form_submit / begin_checkout).
-    href = f"{TRAINING_PLANS_URL}?race={rd['slug']}&src=race_profile"
-    endure_href = endure_plan_url(rd)
-    endure_link = (
-        f'\n    <a class="gg-endure-link" href="{esc(endure_href)}" '
-        f'data-cta="endure_plan" data-endure-plan>{esc(ENDURE_PLAN_COPY)}</a>'
-        if endure_href else ''
+    endure_href = (
+        endure_plan_url(rd, campaign="race_profile")
+        or endure_signup_url(medium="race-page", campaign="endure_plan", race=rd['slug'])
     )
-    return f'''<section class="gg-approved-section gg-offer" data-measure-section="custom-plan">
+    return f'''<section class="gg-approved-section gg-offer" data-measure-section="endure-plan">
   <div class="gg-approved-inner">
-    <span class="gg-approved-kicker">Custom plan</span>
+    <span class="gg-approved-kicker">Endure Labs</span>
     <h2>Train for {esc(race_name)}</h2>
     <p>{esc(copy)}</p>
   </div>
   <div class="gg-approved-inner gg-offer-action">
-    <a class="gg-plan-cta" href="{esc(href)}" data-cta="approved_custom_plan">START MY CUSTOM PLAN &rarr;</a>
-    <span class="gg-offer-price">{plan_offer.CTA_PRICE}</span>
-    {endure_link}
+    <a class="gg-plan-cta" href="{esc(endure_href)}" data-cta="approved_endure_plan" data-ga="endure_plan_click" data-ga-surface="race-page" data-ga-race="{esc(rd['slug'])}" data-endure-plan>{esc(ENDURE_RACE_CTA.upper())} &rarr;</a>
+    <span class="gg-offer-price">{esc(ENDURE_TRIAL_NOTE)}</span>
   </div>
 </section>'''
 
@@ -5629,7 +5619,10 @@ def build_prep_strip(rd: dict) -> str:
     cd_start = upcoming_race_start(rd['vitals'].get('date_specific', ''))
     date_attr = f' data-race-date="{esc(cd_start)}"' if cd_start else ''
 
-    plan_url = f"{TRAINING_PLANS_URL}?race={esc(slug)}"
+    plan_url = (
+        endure_plan_url(rd, medium="prep-strip", campaign="endure_plan")
+        or endure_signup_url(medium="prep-strip", campaign="endure_plan", race=slug)
+    )
 
     return f'''<section id="prep-strip" class="gg-prep-strip"{date_attr} aria-label="Preparation profile summary">
     <div class="gg-prep-head">
@@ -5642,7 +5635,7 @@ def build_prep_strip(rd: dict) -> str:
     </div>
     <div class="gg-prep-actions">
       <a href="#train-for-race" class="gg-btn gg-btn--outline" data-cta="prep_profile_full">FULL PREP PROFILE &darr;</a>
-      <a href="{plan_url}" class="gg-btn" data-cta="prep_strip_build" id="gg-prep-cta">BUILD MY PLAN &mdash; {plan_offer.CTA_PRICE}</a>
+      <a href="{esc(plan_url)}" class="gg-btn" data-cta="prep_strip_build" id="gg-prep-cta" data-ga="endure_plan_click" data-ga-surface="prep-strip" data-ga-race="{esc(slug)}">TRAIN IN ENDURE &mdash; {ENDURE_CTA_PRICE}</a>
       <a href="#prep-kit-capture" class="gg-prep-kit-link" data-cta="prep_strip_kit">Free {esc(race_name)} prep kit &rarr;</a>
     </div>
   </section>'''
@@ -5841,7 +5834,10 @@ def build_train_for_race(
     workouts_html = '\n      '.join(workout_cards)
     num_workouts = len(workout_cards)
 
-    plan_url = f"{TRAINING_PLANS_URL}?race={esc(slug)}"
+    plan_url = (
+        endure_plan_url(rd, medium="train-for-race", campaign="endure_plan")
+        or endure_signup_url(medium="train-for-race", campaign="endure_plan", race=slug)
+    )
 
     # Embed race data for client-side configurator
     race_data_js = {
@@ -5918,12 +5914,12 @@ def build_train_for_race(
         <div class="gg-cfg-details" id="gg-cfg-details"></div>
       </div>
       <div class="gg-pack-cta" id="gg-pack-cta-default">
-        <a href="{plan_url}" class="gg-btn" id="gg-pack-cta-link">BUILD MY PLAN &mdash; {plan_offer.CTA_PRICE}</a>
-        <p class="gg-pack-cta-detail">Race-specific. Built for {esc(race_name)}. {esc(plan_offer.PRICE_TO_RACE)}, one 4-week block at a time.</p>
+        <a href="{esc(plan_url)}" class="gg-btn" id="gg-pack-cta-link" data-ga="endure_plan_click" data-ga-surface="train-for-race" data-ga-race="{esc(slug)}">TRAIN IN ENDURE &mdash; {ENDURE_CTA_PRICE}</a>
+        <p class="gg-pack-cta-detail">Race-specific. Built for {esc(race_name)} in Endure Labs. {esc(ENDURE_TRIAL_NOTE)}.</p>
         <p class="gg-pack-cta-detail"><a href="/race/{esc(slug)}/training-plan/" data-cta="pack_plan_guide">Read the full {esc(race_name)} training guide &rarr;</a></p>
       </div>
       <div class="gg-pack-cta gg-cfg-cta" id="gg-cfg-cta" style="display:none;" aria-hidden="true">
-        <a href="{plan_url}" class="gg-btn gg-cfg-cta-btn" id="gg-cfg-cta-link" tabindex="-1">BUILD MY PLAN</a>
+        <a href="{esc(plan_url)}" class="gg-btn gg-cfg-cta-btn" id="gg-cfg-cta-link" tabindex="-1" data-ga="endure_plan_click" data-ga-surface="race-configurator" data-ga-race="{esc(slug)}">TRAIN IN ENDURE</a>
         <p class="gg-pack-cta-detail" id="gg-cfg-cta-detail"></p>
       </div>'''
         race_data_script = f'<script>window.__GG_RACE_DATA__={race_data_json};</script>'
@@ -8031,10 +8027,12 @@ def generate_page(rd: dict, race_index: list = None, external_assets: dict = Non
                          DISCIPLINE_LABELS.get(discipline, discipline.upper()) if discipline != 'gravel' else '',
                          route_cite=route_n, finish_outlook=finish_outlook)
 
-    endure_href = (endure_plan_url(rd, campaign="race_profile")
-                   if not suppress_plan_marketing else None)
-    plan_href = (None if suppress_plan_marketing else
-                 endure_href or f"{TRAINING_PLANS_URL}?race={rd['slug']}&src=race_profile")
+    endure_href = (
+        (endure_plan_url(rd, campaign="race_profile")
+         or endure_signup_url(medium="race-page", campaign="race_profile", race=rd['slug']))
+        if not suppress_plan_marketing else None
+    )
+    plan_href = endure_href
     fallback_href = (endure_signup_url(medium="race-page-fallback", campaign="endure_plan")
                      if suppress_plan_marketing else None)
     coaching_href = None if suppress_plan_marketing else f"{COACHING_URL}?race={rd['slug']}"

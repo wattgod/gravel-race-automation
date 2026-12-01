@@ -33,7 +33,7 @@ from urllib.parse import urlencode
 from brand_tokens import SITE_BASE_URL, get_font_face_css, get_tokens_css
 import plan_offer
 from course_dossier import PRICE_RATE
-from endure_offer import ENDURE_PRIMARY_RACES, ENDURE_RACE_CTA, endure_plan_url
+from endure_offer import ENDURE_PRIMARY_RACES, ENDURE_RACE_CTA, endure_plan_url, endure_signup_url
 
 REPO = Path(__file__).resolve().parent.parent
 PLANNER_DIR = REPO / "data" / "planner"
@@ -361,7 +361,11 @@ def planner_config(rd: dict, show_offer: bool) -> dict | None:
     summary = _course_summary(slug)
     names = asset_names()
     gear = _gear()
-    endure_href = endure_plan_url(rd, campaign="race_planner") if show_offer else None
+    endure_href = (
+        (endure_plan_url(rd, campaign="race_planner")
+         or endure_signup_url(medium="race-planner", campaign="race_planner", race=slug))
+        if show_offer else None
+    )
     return {
         "slug": slug,
         "race": str(rd.get("name") or slug),
@@ -386,13 +390,10 @@ def planner_config(rd: dict, show_offer: bool) -> dict | None:
         "bottle_default": next(i for i, b in enumerate(gear["bottles"]) if b["ml"] == 750),
         "packs": [{"label": q["model"], "litres": q["litres"], "kg": round(q["g"] / 1000 + q["litres"], 3)} for q in gear["packs"]],
         "gels": [{"id": x["id"], "label": x["model"], "g": x["g"], "url": x["url"]} for x in gear["gels"]],
-        "outlook_signup": endure_plan_url(rd, campaign="finish-outlook") if endure_href else None,
-        "offer": ({"href": endure_href, "endure": True, "label": ENDURE_RACE_CTA} if endure_href else {
-            "href": f"{PLAN_URL}?race={slug}&src=race_planner",
-            "price": PRICE_RATE,
-            "price_note": f"{plan_offer.REFUND_LINE} Cancel any time from your plan page.",
-            "includes": [plan_offer.BLOCKS_LINE, plan_offer.FIRST_BLOCK_LINE],
-        } if show_offer else None),
+        "outlook_signup": endure_plan_url(rd, campaign="finish-outlook") or (
+            endure_signup_url(medium="finish-outlook", campaign="finish-outlook", race=slug) if endure_href else None
+        ),
+        "offer": ({"href": endure_href, "endure": True, "label": ENDURE_RACE_CTA} if endure_href else None),
         "events": {"result": EVENT_RESULT, "cta": EVENT_CTA},
         "map": PLANNER_MAP,
         "cite": planner_source_numbers(rd),

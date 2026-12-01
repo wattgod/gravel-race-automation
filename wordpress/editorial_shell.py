@@ -164,6 +164,7 @@ from datetime import date
 from html.parser import HTMLParser
 from typing import Literal, Sequence
 
+from endure_offer import ENDURE_PRICE_SHORT, ENDURE_TERMS_SHORT, endure_signup_url
 import plan_offer
 import pricing
 from blog_tracking import get_plan_intent_tracking_script
@@ -498,23 +499,21 @@ def render_in_short(claims: Sequence[Claim]) -> str:
 
 
 def ladder_offers() -> list[dict]:
-    """The ladder rungs, every number read from data/pricing.json. The
-    Season Plan rung was retired 2026-10-23 (Matti: one product); the
-    one-off plan gave way to the plan billed every 4 weeks on 2026-11-13."""
-    race = pricing.RACE_PLAN_4WEEKLY
+    """The ladder rungs: Endure Labs replaced the four-weekly custom plan as
+    the primary training-plan CTA on 2026-12-01."""
     coaching = pricing.PRICING["products"]["coaching"]
     return [
         {
             "key": "custom_plan",
-            "kicker": "One race",
-            "name": race["name"],
-            "price": plan_offer.PRICE_TO_RACE,
+            "kicker": "Adaptive plan",
+            "name": "Endure Labs Training Plan",
+            "price": f"{ENDURE_PRICE_SHORT} · 14-day free trial",
             "desc": (
-                "One race, periodised to your date, on your TrainingPeaks calendar "
-                "one 4-week block at a time. I look over every block first."
+                "Built for your goal race, schedule, and current fitness — "
+                "and adapts day to day as you respond to the work."
             ),
-            "href": CUSTOM_PLAN_URL,
-            "button": "Get a custom plan",
+            "href": endure_signup_url(medium="article-ladder", campaign="endure_plan"),
+            "button": "Start 14-day free trial",
         },
         {
             "key": "coaching",
@@ -554,7 +553,7 @@ def render_ladder(lead: str = DEFAULT_LADDER_LEAD) -> str:
         "  </div>\n"
         f'  <div class="pair">\n{pair_html}\n  </div>\n'
         f'  <p class="fine" style="font:400 13px/1.45 var(--serif);color:var(--ink3);margin:10px 0 0">'
-        f'{esc(main["name"])}: {esc(plan_offer.REFUND_LINE)}</p>\n'
+        f'{esc(main["name"])}: {esc(ENDURE_TERMS_SHORT)}</p>\n'
         "</aside>\n</div>"
     )
 

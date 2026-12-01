@@ -416,20 +416,22 @@ def prepare(destination: Path, scope: str, slug: str | None) -> None:
     # Validate each race’s active training destination against its source.
     sys.path.insert(0, str(ROOT / "wordpress"))
     import generate_neo_brutalist as generator
-    from endure_offer import ENDURE_PRIMARY_RACES, endure_plan_url
+    from endure_offer import ENDURE_PRIMARY_RACES, endure_plan_url, endure_signup_url
     eligible_ctas = 0
     for selected in slugs:
         rd = generator.load_race_data(ROOT / "race-data" / (selected + ".json"))
         if not isinstance(rd.get("vitals"), dict):
             raise ValueError(f"Race {selected} has no valid vitals; repair its source profile")
         suppressed = rd["vitals"].get("course_status") == "source_blocked" or bool(rd.get("taking_a_break")) or not rd.get("race_plan_eligible", True)
-        endure_href = (endure_plan_url(rd, campaign="race_profile")
-                       if not suppressed else None)
-        offer = Markup(); offer.feed("" if suppressed or endure_href else generator.build_custom_plan_offer(rd))
-        hrefs = [a["href"] for a in offer.anchors if a.get("data-cta") == "approved_custom_plan"]
-        if not suppressed and not (hrefs or endure_href):
+        endure_href = (
+            (endure_plan_url(rd, campaign="race_profile")
+             or endure_signup_url(medium="race-page", campaign="race_profile", race=selected))
+            if not suppressed else None
+        )
+        hrefs = []
+        if not suppressed and not endure_href:
             raise ValueError("Eligible source offer has no active training CTA")
-        eligible_ctas += bool(hrefs or endure_href)
+        eligible_ctas += bool(endure_href)
         verify_page_contract((package / "pages" / (selected + ".html")).read_text(), selected, hrefs,
                              [c["url"] for c in rd.get("citations", []) if isinstance(c, dict) and isinstance(c.get("url"), str)],
                              expected_endure_href=endure_href)

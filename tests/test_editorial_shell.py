@@ -325,10 +325,10 @@ class TestInShortAndLadder:
             r'<a class="btn" href="([^"]+)" data-event="article_cta_click" data-label="([^"]+)" data-cta="([^"]+)">',
             ladder,
         )
-        assert links == [
-            ("/products/training-plans/", "custom_plan", "custom_plan"),
-            ("/coaching/", "coaching", "coaching"),
-        ]
+        assert len(links) == 2
+        assert links[0][0].startswith("https://endurelabs.app/sign-up?")
+        assert links[0][1:] == ("custom_plan", "custom_plan")
+        assert links[1] == ("/coaching/", "coaching", "coaching")
         assert "/season-plan/" not in ladder  # retired 2026-10-23
 
     def test_plan_intent_script_catches_ladder_buttons(self, page):
@@ -347,11 +347,12 @@ class TestInShortAndLadder:
 
 class TestLadderPricing:
     def test_prices_come_from_pricing_json(self, page):
-        # Plan billed every 4 weeks (2026-11-13) replaced the one-off plan.
-        race, season = pricing.RACE_PLAN_4WEEKLY, pricing.SEASON_PLAN
+        # Endure Labs ($24/mo, 14-day free trial) replaced the 4-weekly plan on 2026-12-01.
+        season = pricing.SEASON_PLAN
         coaching = pricing.PRICING["products"]["coaching"]
-        assert f'{race["block_price_display"]} every {race["block_weeks"]} weeks until race week' in page
-        assert f'Full refund within {race["refund_window_days"]} days of your first payment.' in page
+        assert "$24/mo · 14-day free trial" in page
+        assert "14-day free trial, then $24/mo (or $199/yr)." in page
+        assert "$49.99" not in page
         assert "paid once" not in page
         assert pricing.RACE_PLAN["weekly_rate_display"] + "/week" not in page
         assert "capped at" not in page
@@ -359,14 +360,11 @@ class TestLadderPricing:
         assert f'From {coaching["from_display"]} every {coaching["interval_weeks"]} weeks' in page
 
     def test_ladder_follows_a_price_change(self, monkeypatch):
-        import plan_offer
-        monkeypatch.setattr(plan_offer, "PRICE_TO_RACE", "$99.99 every 4 weeks until race week")
-        monkeypatch.setattr(plan_offer, "REFUND_LINE", "Full refund within 3 days of your first payment.")
+        monkeypatch.setattr(es, "ENDURE_PRICE_SHORT", "$29/mo")
+        monkeypatch.setattr(es, "ENDURE_TERMS_SHORT", "14-day free trial, then $29/mo.")
         html = es.render_ladder()
-        assert "$99.99 every 4 weeks" in html
-        # Refund terms sit in the fine print under the rungs, never in a rung's pitch (Matti, 2026-11-16).
-        assert re.search(r'<p class="fine"[^>]*>Custom Training Plan: Full refund within 3 days of your first payment\.</p>', html)
-        assert html.lower().count("refund") == 1
+        assert "$29/mo · 14-day free trial" in html
+        assert re.search(r'<p class="fine"[^>]*>Endure Labs Training Plan: 14-day free trial, then \$29/mo\.</p>', html)
 
     def test_no_money_literals_in_shell_source(self):
         src = (PROJECT_ROOT / "wordpress" / "editorial_shell.py").read_text()

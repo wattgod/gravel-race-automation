@@ -51,7 +51,21 @@ def get_endure_offer_html() -> str:
 
 ENDURE_RACE_CTA = "Train for this race in Endure"
 
+ENDURE_MONTHLY_AMOUNT = "$24"
+ENDURE_PRICE_SHORT = "$24/mo"
+
+ENDURE_PRICE_LINE = "$24/month"
+
+ENDURE_ANNUAL_PRICE = "$199/yr"
+
+ENDURE_CTA_PRICE = "$24/MO"
+
 ENDURE_TRIAL_NOTE = "Start free 14-day trial \u00b7 $24/month after 14 days free"
+
+ENDURE_TERMS_SHORT = (
+    "14-day free trial, then $24/mo (or $199/yr). Card required. "
+    "Cancel before the trial ends to avoid a charge."
+)
 
 ENDURE_PLAN_COPY = "Or train in Endure: $24/month, 14 days free"
 

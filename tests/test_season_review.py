@@ -278,12 +278,10 @@ class TestGoalsPage:
             assert event in js, event
 
     def test_the_offer_terms_follow_matti_s_walkthrough(self):
-        # Sep 23 walkthrough: he builds it (not "looks at it"), no refund
-        # line (reads as a risky purchase), no cap a Season Plan would break.
         terms = VARIANTS["goal_2027"]["offer"]["terms"]
-        assert terms.startswith("I build every plan myself")
+        assert "14-day free trial" in terms
+        assert "$24/mo" in terms
         assert "refund" not in terms.lower()
-        assert "$" not in terms
 
     def test_goal_section_carries_number_and_is_scroll_triggered(self):
         # Fired on a real scroll into view (IntersectionObserver), never a
@@ -427,16 +425,13 @@ class TestGoalsPage:
         assert 'ctaUrl.searchParams.set("t", POSTER_TOKEN)' in js
 
     def test_only_the_custom_plan_is_offered(self):
-        # Matti ruling (2026-10-23): one product. The Season Plan offer is
-        # retired; the goals results offer only the custom plan.
-        # Since 2026-11-13 the custom plan is billed every 4 weeks.
-        from pricing import PLAN_PRICE_LINE
         plans = VARIANTS["goal_2027"]["offer"]["plans"]
         assert [p["key"] for p in plans] == ["race"]
         (race,) = plans
-        assert f"{PLAN_PRICE_LINE} until race week" in race["price"]
+        assert "$24/mo" in race["price"]
+        assert "$49.99" not in race["price"]
         assert "paid once" not in race["price"]
-        assert race["cta_href"] == "/questionnaire/?src=goals"
+        assert race["cta_href"].startswith("https://endurelabs.app/sign-up?")
 
     def test_offer_html_renders_only_the_plan_cta(self):
         html = page("goal_2027")

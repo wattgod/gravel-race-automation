@@ -52,6 +52,7 @@ from brand_tokens import (
 from season import season_year
 from shared_footer import get_mega_footer_css, get_mega_footer_html
 from cookie_consent import get_consent_banner_html
+from endure_offer import ENDURE_CTA_PRICE, ENDURE_TRIAL_NOTE, endure_plan_url, endure_signup_url
 import plan_offer
 
 # Disable glossary tooltips in guide renderers (we don't need them here)
@@ -2393,14 +2394,18 @@ def build_pk_footer_cta(rd: dict) -> str:
         f' &middot; <a href="/race/{slug}/training-plan/">How to Train for {name}</a>'
         if _has_training_guide(rd["slug"]) else ''
     )
+    endure_href = (
+        endure_plan_url(rd, medium="prep-kit", campaign="endure_plan")
+        or endure_signup_url(medium="prep-kit", campaign="endure_plan", race=rd.get("slug"))
+    )
     return f'''<footer class="gg-pk-footer">
     <div class="gg-pk-footer-inner">
       <h3>Ready to Race {name}?</h3>
-      <p>This free prep kit covers the essentials. For a fully personalized plan built
-         specifically for {name} — structured workouts, nutrition protocols, and race-day
-         strategy — get a custom training plan.</p>
+      <p>This free prep kit covers the essentials. For an adaptive training plan built
+         specifically for {name} &mdash; structured workouts, daily readiness adjustments,
+         and fueling targets &mdash; {esc(ENDURE_TRIAL_NOTE)}.</p>
       <div class="gg-pk-footer-buttons">
-        <a href="{esc(TRAINING_PLANS_URL)}" class="gg-pk-btn gg-pk-btn--primary">BUILD MY PLAN &mdash; {plan_offer.CTA_PRICE}</a>
+        <a href="{esc(endure_href)}" class="gg-pk-btn gg-pk-btn--primary" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-surface="prep-kit" data-ga-race="{slug}">TRAIN IN ENDURE &mdash; {ENDURE_CTA_PRICE}</a>
         <a href="{esc(COACHING_URL)}" class="gg-pk-btn gg-pk-btn--secondary">1:1 COACHING</a>
       </div>
       <p class="gg-pk-footer-back">

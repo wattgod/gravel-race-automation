@@ -7,13 +7,13 @@
     "vitals": {
       "distance_km": 100,
       "distance_mi": 62.1,
-      "elevation_m": 2286,
-      "elevation_ft": 7500,
+      "elevation_m": 2033,
+      "elevation_ft": 6670,
       "location": "Font-Romeu, Pyrénées-Orientales, France",
       "location_badge": "FONT-ROMEU, FRANCE",
       "country": "France",
-      "date": "Late September",
-      "date_specific": "2026: September 26 (Saturday)",
+      "date": "Mid-July",
+      "date_specific": "2027: July 17 (Saturday, CONFIRMED — ucigravelworldseries.com)",
       "terrain_types": [
         "High-altitude Pyrenean gravel",
         "Cerdagne plateau",
@@ -32,7 +32,7 @@
       "start_elevation_asl_ft": 5774,
       "max_elevation_asl_ft": 6581,
       "route_options": [
-        "Granfondo: 100 km / 62.1 mi with 2,286 m / 7,500 ft of climbing — qualifier for elites, men 19-59, and women 19-49",
+        "Granfondo: 100 km / 62.1 mi with 2,033 m / 6,670 ft of climbing — qualifier for elites, men 19-59, and women 19-49",
         "Mediofondo: 77 km / 47.8 mi with 1,726 m / 5,663 ft of climbing — qualifier for men 60+ and women 50+"
       ]
     },
@@ -77,7 +77,7 @@
       "value": 3,
       "expenses": 2,
       "cultural_impact": 1,
-      "score_note": "The second-edition UCI qualifier scores on real altitude, 2,286 metres of climbing, and a strong competitive field. Its short history, rural access, and still-developing community keep it below elite status.",
+      "score_note": "The Pyrenean UCI qualifier scores on real altitude, 2,033 metres of climbing, and a strong competitive field. Its short history, rural access, and still-developing community keep it below elite status.",
       "discipline": "gravel",
       "display_tier": 2,
       "display_tier_label": "TIER 2"
@@ -89,7 +89,7 @@
       },
       "length": {
         "score": 3,
-        "explanation": "The 100 km Granfondo fits the published 60-100 mile scoring band once converted to 62.1 miles. The compact distance means the 2,286 metres of climbing arrives with little flat recovery."
+        "explanation": "The 100 km Granfondo fits the published 60-100 mile scoring band once converted to 62.1 miles. The compact distance means the 2,033 metres of climbing arrives with little flat recovery."
       },
       "technicality": {
         "score": 3,
@@ -97,7 +97,7 @@
       },
       "elevation": {
         "score": 4,
-        "explanation": "The organizer publishes 2,286 metres, or about 7,500 feet, of climbing on the Granfondo. That sits squarely in the published 6,000-10,000-foot score-four band."
+        "explanation": "The UCI publishes 2,033 metres, or 6,670 feet, of climbing on the Granfondo. That sits squarely in the published 6,000-10,000-foot score-four band."
       },
       "climate": {
         "score": 3,
@@ -183,7 +183,7 @@
     },
     "biased_opinion": {
       "verdict": "Short Distance, Full Mountain Cost",
-      "summary": "Do not read 100 km and expect a friendly half-day. The course packs 2,286 metres of climbing into three loops, never drops below meaningful altitude, and saves its highest point for the final 12 km. It is a young race, but the UCI field and Pyrenean course are already legitimate.",
+      "summary": "Do not read 100 km and expect a friendly half-day. The course packs 2,033 metres of climbing into three loops, never drops below meaningful altitude, and saves its highest point for the final 12 km. It is a young race, but the UCI field and Pyrenean course are already legitimate.",
       "strengths": [
         "Real high-altitude demands",
         "UCI qualifier field",
@@ -220,6 +220,10 @@
     },
     "editions": [
       {
+        "year": 2026,
+        "date": "2026-09-26"
+      },
+      {
         "year": 2025,
         "date": "2025-09-13",
         "edition": 1,
@@ -230,8 +234,8 @@
     "guide_variables": {
       "race_name": "Pyrénées Catalanes Gravel Tour",
       "race_distance": "100 km / 62.1 miles",
-      "race_elevation": "2,286 m / 7,500 feet",
-      "race_date": "September 26, 2026",
+      "race_elevation": "2,033 m / 6,670 feet",
+      "race_date": "July 17, 2027",
       "race_location": "Font-Romeu, France",
       "race_terrain": "High-altitude Pyrenean gravel across three climbing loops",
       "race_weather": "Early-autumn mountain conditions with wind and temperature swings",
@@ -290,7 +294,7 @@
       "tier_overrides": {},
       "marketplace_variables": {
         "race_name": "Pyrénées Catalanes Gravel Tour",
-        "race_hook": "Six weeks to make the 2,286 metres survivable.",
+        "race_hook": "Build for 2,033 metres of climbing at Pyrenean altitude.",
         "race_hook_detail": "A Save My Race block for the high-altitude UCI qualifier in Font-Romeu.",
         "distance": "62.1",
         "dark_mile": "55",
@@ -319,7 +323,7 @@
     ],
     "final_verdict": {
       "score": "67 / 100",
-      "one_liner": "A young UCI qualifier with grown-up altitude and 7,500 feet of climbing in only 62 miles.",
+      "one_liner": "A young UCI qualifier with grown-up altitude and 6,670 feet of climbing in only 62 miles.",
       "should_you_race": "Race it if UCI age-group stakes and a compact mountain course appeal to you. Skip it if you cannot arrive with either altitude exposure or a conservative pacing plan.",
       "alternatives": "Wish One Millau for a lower-altitude French qualifier; The Majestics Gravel for a longer-established Alpine event."
     },
@@ -348,9 +352,9 @@
     "eligibility": {
       "status": "active",
       "race_plan_eligible": true,
-      "verified": "2026-08-12",
+      "verified": "2026-12-01",
       "source": "https://ucigravelworldseries.com/en/66-degres/",
-      "status_note": "The UCI and organizer confirm a competitive qualifier on Saturday, September 26, 2026, with official long- and short-course facts. Current runway supports only the six-week Save My Race product."
+      "status_note": "The UCI Gravel World Series confirms Saturday, July 17, 2027 in Bolquère (2,033 m Granfondo climbing published on the UCI page; course details audited against the 2026 Font-Romeu profile pending the Bolquère upgrade)."
     },
     "source_review": {
       "reviewed_at": "2026-08-12",
@@ -437,7 +441,7 @@
           "name": "Schwalbe G-One R Pro",
           "width_mm": 50
         },
-        "rationale": "The rear carries 53% of the weight and does the traction work on 7,500 ft of climbing, so it gets the 2.1mm center knobs; the front rolls the faster file tread."
+        "rationale": "The rear carries 53% of the weight and does the traction work on 6,670 ft of climbing, so it gets the 2.1mm center knobs; the front rolls the faster file tread."
       },
       "race_surface_profile": "mixed",
       "recommended_width_mm": 50,

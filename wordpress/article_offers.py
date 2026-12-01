@@ -9,6 +9,7 @@ import html
 import json
 from pathlib import Path
 
+from endure_offer import ENDURE_PRICE_SHORT, endure_signup_url
 import plan_offer
 import pricing
 
@@ -62,9 +63,10 @@ GUIDE_ARTICLES = {
 
 def offer_for_slug(slug: str) -> dict | None:
     if slug in PLAN_ARTICLES:
-        return {'kind':'custom_plan', 'title':'Custom training plan',
-                'detail':plan_offer.PRICE_TO_RACE,
-                'href':'/products/training-plans/', 'button':'See training plans'}
+        return {'kind':'custom_plan', 'title':'Endure Labs training plan',
+                'detail':f'{ENDURE_PRICE_SHORT} · 14-day free trial',
+                'href':endure_signup_url(medium='article-offer', campaign='endure_plan', content=slug),
+                'button':'Start free trial'}
     if slug in COACHING_ARTICLES:
         product=pricing.PRICING['products']['coaching']
         return {'kind':'coaching', 'title':'Coaching',

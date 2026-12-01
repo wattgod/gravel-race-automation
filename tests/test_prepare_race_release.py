@@ -307,13 +307,12 @@ def test_real_generator_active_and_suppressed_custom_ctas():
     gw_endure=endure_plan_url(normal,campaign="race_profile")
     assert gw_endure
     release.verify_page_contract(generator.generate_page(normal),normal["slug"],[],expected_endure_href=gw_endure)
-    # Active race without a confirmed future date falls back to custom-plan CTA.
+    # Active race without a confirmed future date routes to generic Endure Labs signup.
     undated=copy.deepcopy(normal)
     undated["vitals"]["date_specific"]="2027: TBD"
-    offer=release.Markup(); offer.feed(generator.build_custom_plan_offer(undated))
-    expected=[a["href"] for a in offer.anchors if a.get("data-cta")=="approved_custom_plan"]
-    assert len(expected) >= 1
-    release.verify_page_contract(generator.generate_page(undated),undated["slug"],expected)
+    from endure_offer import endure_signup_url
+    undated_endure = endure_signup_url(medium="race-page", campaign="race_profile", race=undated["slug"])
+    release.verify_page_contract(generator.generate_page(undated),undated["slug"],[],expected_endure_href=undated_endure)
     for field,value in [("taking_a_break",{"label":"Paused","line":"Not racing this year"}),("race_plan_eligible",False),("course_status","source_blocked")]:
         rd=copy.deepcopy(normal)
         if field=="course_status":rd["vitals"][field]=value
@@ -493,10 +492,16 @@ def test_real_source_research_citation_does_not_become_a_commerce_failure(slug):
     import sys
     sys.path.insert(0, str(release.ROOT / "wordpress"))
     import generate_neo_brutalist as generator
+    from endure_offer import endure_plan_url, endure_signup_url
     rd = generator.load_race_data(release.ROOT / "race-data" / (slug + ".json"))
-    offer = release.Markup(); offer.feed(generator.build_custom_plan_offer(rd))
-    expected = [a["href"] for a in offer.anchors if a.get("data-cta") == "approved_custom_plan"]
-    release.verify_page_contract(generator.generate_page(rd), slug, expected, [c["url"] for c in rd["citations"]])
+    endure_href = (
+        endure_plan_url(rd, campaign="race_profile")
+        or endure_signup_url(medium="race-page", campaign="race_profile", race=slug)
+    )
+    release.verify_page_contract(
+        generator.generate_page(rd), slug, [], [c["url"] for c in rd["citations"]],
+        expected_endure_href=endure_href,
+    )
 
 
 def test_committed_race_media_names_match_their_urls():

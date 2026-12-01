@@ -377,7 +377,8 @@ class TestSectionBuilders:
 
     def test_footer_cta(self):
         html = build_pk_footer_cta(self.full_rd)
-        assert "BUILD MY PLAN" in html
+        assert "TRAIN IN ENDURE" in html
+        assert "$24/MO" in html
         assert "1:1 COACHING" in html
         assert self.full_rd["slug"] in html
 

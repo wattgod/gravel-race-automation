@@ -432,16 +432,17 @@ class TestStickyCTA:
         assert 'id="gg-sticky-cta-text"' in html
 
     def test_sticky_cta_preserves_original_text(self):
-        """Sticky CTA must show original text before configurator activates."""
+        """Sticky CTA must show Endure Labs trial CTA before configurator activates."""
         html = build_sticky_cta("Test Race", "test-race")
-        assert 'BUILD MY PLAN' in html
-        assert '$49.99 EVERY 4 WEEKS' in html
+        assert 'START FREE 14-DAY TRIAL' in html
+        assert '$49.99' not in html
         assert '$15/WK' not in html
 
     def test_sticky_cta_has_race_param(self):
-        """Sticky CTA link must include ?race= parameter."""
+        """Sticky CTA link must include race= parameter on Endure signup URL."""
         html = build_sticky_cta("Test Race", "test-race")
-        assert '?race=test-race' in html
+        assert 'https://endurelabs.app/sign-up?' in html
+        assert 'race=test-race' in html
 
 
 # ── Accessibility Tests ───────────────────────────────────────
@@ -546,27 +547,20 @@ class TestConfiguratorJS:
         assert "cta_name: 'personalized_plan'" in js_content
 
     def test_cta_passes_configurator_params(self, js_content):
-        """CTA link must pass level, hours, weeks to questionnaire URL."""
-        assert '&level=' in js_content
-        assert '&hours=' in js_content
-        assert '&weeks=' in js_content
-        assert 'encodeURIComponent' in js_content
+        """CTA link must pass encoded race slug to Endure Labs signup URL."""
+        assert 'endurelabs.app/sign-up' in js_content
+        assert 'encodeURIComponent(rd.slug)' in js_content
 
     def test_cta_links_to_questionnaire_not_coaching(self, js_content):
-        """Configurator CTA must link to /questionnaire/, not /coaching.
-
-        Bug found in Sprint 41 audit: configurator CTA linked to /coaching
-        which is a different product (1:1 coaching). The self-serve training
-        plan funnel must go through /questionnaire/.
-        """
-        # Both the cfg CTA and sticky CTA set their href in JS
+        """Configurator CTA must link to Endure Labs, not /coaching."""
         cta_href_lines = [
             line.strip() for line in js_content.split('\n')
             if '.href' in line and 'race=' in line
         ]
+        assert cta_href_lines
         for line in cta_href_lines:
-            assert '/questionnaire/' in line, (
-                f"CTA href must point to /questionnaire/, not /coaching: {line}"
+            assert 'endure' in line.lower(), (
+                f"CTA href must point to Endure Labs, not /coaching: {line}"
             )
         # Should never contain /coaching? as a CTA destination
         assert "'/coaching?" not in js_content, (
@@ -921,8 +915,6 @@ class TestSecurity:
         """CTA hrefs must use encodeURIComponent for user-derived values."""
         js = build_inline_js()
         assert 'encodeURIComponent(rd.slug)' in js
-        assert 'encodeURIComponent(level)' in js
-        assert 'encodeURIComponent(hours)' in js
 
 
 # ── Integration: Verify All Race-Pack Categories ──────────────

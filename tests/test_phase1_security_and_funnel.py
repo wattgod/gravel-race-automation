@@ -7,7 +7,7 @@ Covers:
   and cache-busting version in wordpress/mu-plugins/gg-training-form.php
 - Restored #prep-kit-capture on race pages without web/race-packs/{slug}.json
 - Canonical slugs in wordpress/mu-plugins/gg-race-ctas.php
-- Exact CORS matching in review-intake & training-plan-intake workers + HTML escaping
+- Exact CORS matching in review-intake worker + HTML escaping; removal of orphaned training-plan-intake worker
 - Multi-v1 Stripe signature rotation, timestamp window, and bundle revenue split in course-access
 - Constant-time auth comparison in course-nudge and Mission Control webhooks
 - Svix replay-window enforcement and per-caller IP rate limiting in Mission Control webhooks
@@ -76,6 +76,478 @@ class TestSafeDomConstruction:
         assert "onclick" not in src
         assert "google-analytics.com/collect" not in src
 
+    def test_render_saved_bar_uses_safe_dom_not_innerhtml(self):
+        src = (ROOT / "web" / "gravel-race-search.js").read_text(encoding="utf-8")
+        fn = _extract_js_function(src, "renderSavedBar")
+        assert "innerHTML" not in fn
+        assert "onclick" not in fn
+        assert "document.createElement" in fn
+        assert "createTextNode" in fn
+        assert "gg-saved-btn" in fn
+        assert "gg-saved-pill" in fn
+        assert "gg-saved-delete" in fn
+
+    def test_gravel_race_search_has_no_inline_handlers_and_escapes_calendar_compare(self):
+        src = (ROOT / "web" / "gravel-race-search.js").read_text(encoding="utf-8")
+        pat_inline_on = re.compile(
+            r"(?<![.\w$])\bon(?:click|change|input|submit|load|error|mouseover|mouseout|mouseenter|mouseleave|focus|blur|keydown|keyup|keypress)\s*=",
+            re.I,
+        )
+        pat_js_on_prop = re.compile(r"^\s*[A-Za-z_$][\w$.]*\.on[a-z]+\s*=")
+        inline_hits = [
+            (idx, line.strip())
+            for idx, line in enumerate(src.splitlines(), 1)
+            if not pat_js_on_prop.match(line) and pat_inline_on.search(line)
+        ]
+        assert inline_hits == [], f"Unexpected inline on*= in web/gravel-race-search.js: {inline_hits}"
+
+        cal_fn = _extract_js_function(src, "renderCalendar")
+        cmp_fn = _extract_js_function(src, "renderComparePanel")
+        assert "escHtml(r.profile_url)" in cal_fn
+        assert "escHtml(r.name)" in cal_fn
+        assert "escHtml(r.location" in cal_fn
+        assert "escHtml(r.profile_url)" in cmp_fn
+        assert "escHtml(r.name)" in cmp_fn
+        assert "escHtml(r.location" in cmp_fn
+        assert "escHtml(r.month" in cmp_fn
+
+    @pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+    def test_gravel_race_search_delegated_clicks_and_saved_bar_xss_safety(self, tmp_path):
+        js_path = ROOT / "web" / "gravel-race-search.js"
+        script = r"""
+import fs from 'node:fs';
+
+const src = fs.readFileSync(process.argv[2], 'utf8');
+
+function makeClassList(el) {
+  const set = new Set();
+  return {
+    add(...cls) { cls.forEach(c => { if (c) set.add(c); }); el._syncClass(); },
+    remove(...cls) { cls.forEach(c => set.delete(c)); el._syncClass(); },
+    toggle(c, force) {
+      if (force === undefined) {
+        if (set.has(c)) { set.delete(c); el._syncClass(); return false; }
+        set.add(c); el._syncClass(); return true;
+      }
+      if (force) set.add(c); else set.delete(c);
+      el._syncClass();
+      return !!force;
+    },
+    contains(c) { return set.has(c); },
+    _set: set,
+  };
+}
+
+function makeElement(tagName, id = '') {
+  const el = {
+    tagName: tagName.toUpperCase(),
+    id,
+    children: [],
+    parentNode: null,
+    style: {},
+    dataset: {},
+    attributes: {},
+    value: '',
+    selectedIndex: 0,
+    checked: false,
+    disabled: false,
+    title: '',
+    type: '',
+    _text: '',
+    _innerHTML: '',
+    _listeners: {},
+    _syncClass() { this.attributes.class = Array.from(this.classList._set).join(' '); },
+    set className(val) {
+      this.classList._set.clear();
+      String(val || '').split(/\s+/).filter(Boolean).forEach(c => this.classList._set.add(c));
+      this._syncClass();
+    },
+    get className() { return Array.from(this.classList._set).join(' '); },
+    set textContent(val) { this.children = []; this._innerHTML = ''; this._text = String(val ?? ''); },
+    get textContent() {
+      if (this.children.length === 0) return this._text;
+      return this._text + this.children.map(c => c.textContent).join('');
+    },
+    set innerHTML(val) { this.children = []; this._text = ''; this._innerHTML = String(val ?? ''); },
+    get innerHTML() { return this._innerHTML; },
+    appendChild(child) { child.parentNode = this; this.children.push(child); return child; },
+    setAttribute(k, v) {
+      this.attributes[k] = String(v);
+      if (k === 'id') this.id = String(v);
+    },
+    getAttribute(k) { return this.attributes[k] ?? null; },
+    hasAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attributes, k); },
+    addEventListener(ev, fn) { (this._listeners[ev] ||= []).push(fn); },
+    dispatchEvent(ev) { (this._listeners[ev.type] || []).forEach(fn => fn(ev)); },
+    querySelector() { return null; },
+    querySelectorAll() { return []; },
+    scrollIntoView() {},
+    closest(selector) {
+      let cur = this;
+      while (cur) {
+        if (matchesSimple(cur, selector)) return cur;
+        cur = cur.parentNode;
+      }
+      return null;
+    },
+  };
+  el.classList = makeClassList(el);
+  if (id) el.attributes.id = id;
+  return el;
+}
+
+function matchesSimple(el, selector) {
+  if (!el || !el.tagName) return false;
+  return selector.split(',').some(part => {
+    const s = part.trim();
+    if (s.startsWith('.')) return el.classList.contains(s.slice(1));
+    if (s.startsWith('button.')) return el.tagName === 'BUTTON' && el.classList.contains(s.slice(7));
+    return el.tagName === s.toUpperCase();
+  });
+}
+
+const byId = new Map();
+function reg(tag, id, initial = {}) {
+  const el = makeElement(tag, id);
+  Object.assign(el, initial);
+  byId.set(id, el);
+  return el;
+}
+
+const searchEl = reg('input', 'gg-search');
+const tierSel = reg('select', 'gg-tier');
+const regionSel = reg('select', 'gg-region');
+const distSel = reg('select', 'gg-distance');
+const monthSel = reg('select', 'gg-month');
+const discSel = reg('select', 'gg-discipline', { value: 'gravel' });
+const sliderGrid = reg('div', 'gg-slider-grid');
+const tierContainer = reg('div', 'gg-tier-container');
+const countEl = reg('div', 'gg-count');
+const activeFilters = reg('div', 'gg-active-filters');
+const savedBar = reg('div', 'gg-saved-bar');
+const compareBar = reg('div', 'gg-compare-bar');
+const comparePills = reg('div', 'gg-compare-pills');
+const compareBtn = reg('button', 'gg-btn-compare');
+const resetBtn = reg('button', 'gg-btn-reset');
+const favToggle = reg('button', 'gg-fav-toggle');
+const mapContainer = reg('div', 'gg-map-container');
+const calContainer = reg('div', 'gg-calendar-container');
+
+['distance', 'technicality', 'climbing', 'adventure', 'competition', 'prestige', 'budget'].forEach(k => {
+  const s = reg('input', 'gg-q-' + k, { value: '3' });
+  s.className = 'gg-slider-input';
+  sliderGrid.appendChild(s);
+});
+
+const resetSelectA = makeElement('select');
+resetSelectA.selectedIndex = 2;
+const resetSliderA = makeElement('input');
+resetSliderA.className = 'gg-slider-input';
+resetSliderA.value = '5';
+
+const docListeners = {};
+const winListeners = {};
+const document = {
+  readyState: 'complete',
+  getElementById(id) { return byId.get(id) || null; },
+  createElement(tag) { return makeElement(tag); },
+  createTextNode(text) {
+    return {
+      nodeType: 3,
+      parentNode: null,
+      get textContent() { return String(text); },
+      closest() { return null; },
+    };
+  },
+  querySelectorAll(sel) {
+    if (sel === '#gg-race-search select') return [resetSelectA];
+    if (sel === '#gg-race-search .gg-slider-input, #gg-slider-grid input[type="range"]') return [resetSliderA];
+    return [];
+  },
+  addEventListener(type, fn) { (docListeners[type] ||= []).push(fn); },
+};
+
+let promptReply = null;
+const window = {
+  location: { search: '', pathname: '/gravel-races/', hash: '' },
+  history: { replaceState() {} },
+  addEventListener(type, fn) { (winListeners[type] ||= []).push(fn); },
+  dispatchEvent(ev) { (winListeners[ev.type] || []).forEach(fn => fn(ev)); },
+};
+globalThis.window = window;
+globalThis.history = window.history;
+globalThis.Event = class Event { constructor(type) { this.type = type; } };
+globalThis.URLSearchParams = URLSearchParams;
+globalThis.prompt = () => promptReply;
+
+const xssName = '<img src=x onerror=alert(1)>';
+const store = {
+  'gg-favorites': '[]',
+  'gg-saved-filters': JSON.stringify([
+    { name: xssName, filters: { search: 'xss-loaded', discipline: 'gravel' } },
+    { name: 'Second Saved', filters: { search: 'second', discipline: 'gravel' } },
+  ]),
+};
+const localStorage = {
+  getItem(k) { return store[k] ?? null; },
+  setItem(k, v) { store[k] = String(v); },
+};
+
+const races = Array.from({ length: 45 }, (_, i) => ({
+  slug: 'race-' + i,
+  name: 'Race ' + i,
+  tier: i < 25 ? 1 : 2,
+  discipline: 'gravel',
+  region: 'West',
+  distance_mi: 100,
+  elevation_ft: 5000,
+  month: 'June',
+  location: 'Boulder, CO',
+  overall_score: 80 - i,
+  has_profile: true,
+  profile_url: '/race/race-' + i + '/',
+  scores: { length: 4, technicality: 3, elevation: 4, climate: 3, altitude: 3, logistics: 3, adventure: 4, field_depth: 3, race_quality: 4, prestige: 3, value: 3, expenses: 3 },
+}));
+
+globalThis.fetch = async () => ({ ok: true, status: 200, async json() { return races; } });
+
+new Function('window', 'document', 'localStorage', src)(window, document, localStorage);
+await new Promise(r => setTimeout(r, 20));
+
+const clickHandler = (docListeners.click || [])[0];
+function clickEl(el) { clickHandler({ target: el }); }
+
+// 1. Saved bar XSS safety & click delegation
+const pills = savedBar.children.filter(c => c.classList && c.classList.contains('gg-saved-pill'));
+const xssPill = pills[0];
+const imgNodes = [];
+(function walk(node) {
+  if (node.tagName === 'IMG') imgNodes.push(node);
+  (node.children || []).forEach(walk);
+})(savedBar);
+const xssTextSafe = xssPill.textContent === xssName + '\u00d7' && imgNodes.length === 0 && savedBar.innerHTML === '';
+
+// Click pill -> loads saved config
+clickEl(xssPill);
+const loadedSearch = searchEl.value;
+
+// Click delete button inside pill -> deletes without loading config
+searchEl.value = 'keep-me';
+const secondPill = savedBar.children.filter(c => c.classList && c.classList.contains('gg-saved-pill'))[1];
+const delBtn = secondPill.children.find(c => c.classList && c.classList.contains('gg-saved-delete'));
+clickEl(delBtn);
+const keptSearchAfterDelete = searchEl.value;
+const remainingSavedCount = JSON.parse(store['gg-saved-filters']).length;
+
+// Click SAVE button -> saves new config
+searchEl.value = '';
+promptReply = 'My Config';
+const saveBtn = savedBar.children.find(c => c.classList && c.classList.contains('gg-saved-btn'));
+clickEl(saveBtn);
+const afterSaveCount = JSON.parse(store['gg-saved-filters']).length;
+
+// 2. Tier mode: header toggles tier, tier link does NOT toggle tier, load-more expands tier
+window.toggleDisplayMode('tiers');
+const beforeTierLinkHtml = tierContainer.innerHTML;
+const tierHeader = makeElement('button');
+tierHeader.className = 'gg-tier-section-header tier-1';
+tierHeader.dataset.tier = '1';
+const tierLink = makeElement('a');
+tierLink.className = 'gg-tier-name-link';
+tierHeader.appendChild(tierLink);
+
+clickEl(tierLink);
+const linkDidNotToggle = tierContainer.innerHTML === beforeTierLinkHtml && /aria-expanded="true"/.test(tierContainer.innerHTML);
+
+clickEl(tierHeader);
+const headerToggledClosed = /aria-expanded="false"/.test(tierContainer.innerHTML);
+clickEl(tierHeader);
+const headerToggledOpen = /aria-expanded="true"/.test(tierContainer.innerHTML);
+
+const tierMoreBtn = makeElement('button');
+tierMoreBtn.className = 'gg-load-more';
+tierMoreBtn.dataset.loadMore = 'tier';
+tierMoreBtn.dataset.tier = '1';
+clickEl(tierMoreBtn);
+const tierLoadedMore = tierContainer.innerHTML.includes('Showing 45 of 45 races');
+
+// 3. Stream mode load-more
+window.toggleDisplayMode('stream');
+const streamBefore = countEl.textContent;
+const streamHadBtn = tierContainer.innerHTML.includes('data-load-more="stream"');
+const streamMoreBtn = makeElement('button');
+streamMoreBtn.className = 'gg-load-more';
+streamMoreBtn.dataset.loadMore = 'stream';
+clickEl(streamMoreBtn);
+const streamLoadedAll = !tierContainer.innerHTML.includes('data-load-more="stream"');
+
+// 4. Match mode load-more & reset
+window.runMatch();
+const matchHadBtn = tierContainer.innerHTML.includes('data-load-more="matches"');
+const matchMoreBtn = makeElement('button');
+matchMoreBtn.className = 'gg-load-more';
+matchMoreBtn.dataset.loadMore = 'matches';
+clickEl(matchMoreBtn);
+const matchExpanded = tierContainer.innerHTML.includes('Showing 40 of 45 races');
+
+const matchResetBtn = makeElement('button');
+matchResetBtn.className = 'gg-match-reset-btn';
+clickEl(matchResetBtn);
+const matchResetWorked = !tierContainer.innerHTML.includes('gg-match-banner');
+
+// 5. Compare exit
+window.toggleCompare('race-0', true);
+window.toggleCompare('race-1', true);
+window.showCompare();
+const compareShown = tierContainer.innerHTML.includes('gg-compare-exit-btn');
+const compareExitBtn = makeElement('button');
+compareExitBtn.className = 'gg-compare-exit-btn';
+clickEl(compareExitBtn);
+const compareExited = !tierContainer.innerHTML.includes('gg-compare-banner');
+
+// 6. No-results reset
+let resetEventFired = false;
+window.addEventListener('gg-reset-filters', () => { resetEventFired = true; });
+const noResBtn = makeElement('button');
+noResBtn.className = 'gg-no-results-reset';
+clickEl(noResBtn);
+const noResResetWorked = resetEventFired && resetSelectA.selectedIndex === 0 && resetSliderA.value === 3;
+
+console.log(JSON.stringify({
+  clickListeners: (docListeners.click || []).length,
+  xssTextSafe,
+  loadedSearch,
+  keptSearchAfterDelete,
+  remainingSavedCount,
+  afterSaveCount,
+  linkDidNotToggle,
+  headerToggledClosed,
+  headerToggledOpen,
+  tierLoadedMore,
+  streamHadBtn,
+  streamLoadedAll,
+  matchHadBtn,
+  matchExpanded,
+  matchResetWorked,
+  compareShown,
+  compareExited,
+  noResResetWorked,
+}));
+"""
+        runner = tmp_path / "test_gravel_search.mjs"
+        runner.write_text(script, encoding="utf-8")
+        out = subprocess.run(
+            ["node", str(runner), str(js_path)],
+            capture_output=True, text=True, timeout=30,
+        )
+        assert out.returncode == 0, out.stderr
+        res = json.loads(out.stdout.strip().splitlines()[-1])
+        assert res == {
+            "clickListeners": 1,
+            "xssTextSafe": True,
+            "loadedSearch": "xss-loaded",
+            "keptSearchAfterDelete": "keep-me",
+            "remainingSavedCount": 1,
+            "afterSaveCount": 2,
+            "linkDidNotToggle": True,
+            "headerToggledClosed": True,
+            "headerToggledOpen": True,
+            "tierLoadedMore": True,
+            "streamHadBtn": True,
+            "streamLoadedAll": True,
+            "matchHadBtn": True,
+            "matchExpanded": True,
+            "matchResetWorked": True,
+            "compareShown": True,
+            "compareExited": True,
+            "noResResetWorked": True,
+        }
+
+    def test_repo_wide_no_inline_handlers_or_unallowlisted_dom_html_sinks(self):
+        js_files = sorted((ROOT / "web").glob("*.js"))
+        py_files = sorted((ROOT / "wordpress").glob("*.py"))
+        assert len(js_files) >= 6
+        assert len(py_files) >= 79
+
+        pat_inline_on = re.compile(
+            r"(?<![.\w$])\bon(?:click|change|input|submit|load|error|mouseover|mouseout|mouseenter|mouseleave|focus|blur|keydown|keyup|keypress)\s*=",
+            re.I,
+        )
+        pat_js_on_prop = re.compile(r"^\s*[A-Za-z_$][\w$.]*\.on[a-z]+\s*=")
+        pat_dom_sink = re.compile(
+            r"\.(?:inner|outer)HTML\s*[+]?=|\[['\"](?:inner|outer)HTML['\"]\]\s*[+]?=|\binsertAdjacentHTML\s*\(|\bdocument\.write(?:ln)?\s*\("
+        )
+        pat_forbidden_sink = re.compile(
+            r"\.outerHTML\s*[+]?=|\[['\"]outerHTML['\"]\]\s*[+]?=|\bdocument\.write(?:ln)?\s*\("
+        )
+
+        # Pre-existing verified-safe static inline handlers in wordpress/*.py only.
+        # Zero inline handlers are allowed in web/*.js.
+        py_inline_allowlist = {
+            "wordpress/generate_admin_dashboard.py": 3,
+            "wordpress/generate_courses.py": 1,
+            "wordpress/generate_guide.py": 2,
+        }
+
+        # Pre-existing verified-safe DOM HTML sinks (static/escaped/build-time).
+        # Any new file or count increase fails immediately.
+        dom_sink_allowlist = {
+            "web/gravel-race-search.js": 13,
+            "web/training-plans-details.js": 1,
+            "web/training-plans.js": 1,
+            "wordpress/generate_admin_dashboard.py": 1,
+            "wordpress/generate_blog_index_page.py": 2,
+            "wordpress/generate_coaching_apply.py": 1,
+            "wordpress/generate_guide_cluster.py": 5,
+            "wordpress/generate_insights.py": 4,
+            "wordpress/generate_neo_brutalist.py": 1,
+            "wordpress/generate_prep_kit.py": 1,
+            "wordpress/generate_training_plans.py": 1,
+        }
+
+        observed_js_inline: dict[str, int] = {}
+        observed_py_inline: dict[str, int] = {}
+        observed_sinks: dict[str, int] = {}
+        forbidden_hits: list[tuple[str, int, str]] = []
+
+        for path in js_files + py_files:
+            rel = str(path.relative_to(ROOT))
+            lines = path.read_text(encoding="utf-8").splitlines()
+            inline_count = 0
+            sink_count = 0
+            for idx, line in enumerate(lines, 1):
+                if not pat_js_on_prop.match(line):
+                    inline_count += len(pat_inline_on.findall(line))
+                sink_count += len(pat_dom_sink.findall(line))
+                if pat_forbidden_sink.search(line):
+                    forbidden_hits.append((rel, idx, line.strip()))
+            if inline_count:
+                if rel.startswith("web/"):
+                    observed_js_inline[rel] = inline_count
+                else:
+                    observed_py_inline[rel] = inline_count
+            if sink_count:
+                observed_sinks[rel] = sink_count
+
+        assert forbidden_hits == [], f"Forbidden outerHTML/document.write sinks: {forbidden_hits}"
+        assert observed_js_inline == {}, f"Inline on*= handlers found in web/*.js: {observed_js_inline}"
+
+        unexpected_py_inline = {
+            k: v for k, v in observed_py_inline.items()
+            if k not in py_inline_allowlist or v > py_inline_allowlist[k]
+        }
+        assert unexpected_py_inline == {}, (
+            f"Unallowlisted or increased inline on*= handlers in wordpress/*.py: {unexpected_py_inline}"
+        )
+
+        unexpected_sinks = {
+            k: v for k, v in observed_sinks.items()
+            if k not in dom_sink_allowlist or v > dom_sink_allowlist[k]
+        }
+        assert unexpected_sinks == {}, (
+            f"Unallowlisted or increased DOM HTML sinks (.innerHTML/insertAdjacentHTML): {unexpected_sinks}"
+        )
+
 
 # ── 3. Questionnaire Prefill & Cache-Busting ────────────────────────────────
 
@@ -92,7 +564,10 @@ class TestQuestionnairePrefillAndCaching:
 
     def test_gg_training_form_mu_plugin_uses_cache_busting_version(self):
         php = (ROOT / "wordpress" / "mu-plugins" / "gg-training-form.php").read_text(encoding="utf-8")
-        assert "filemtime(" in php
+        assert "filemtime(" not in php
+        assert "hash_file(" in php or "md5_file(" in php
+        assert "file_exists(" in php
+        assert "is_readable(" in php
         assert re.search(r"wp_enqueue_script\(\s*'gg-training-form'.*?\$version", php, re.S)
         # Ensure literal `null` version is gone from wp_enqueue_script
         enqueue_block = php[php.index("wp_enqueue_script"):]
@@ -197,12 +672,11 @@ console.log(JSON.stringify({
         assert res["goodOptAcao"] == "https://gravelgodcycling.com"
         assert res["missingOriginStatus"] == 403
 
-    def test_training_plan_intake_exact_cors_and_html_escaping(self, tmp_path):
-        src = (ROOT / "workers" / "training-plan-intake" / "worker.js").read_text(encoding="utf-8")
-        assert "allowedOrigins.includes(origin)" in src
-        assert "startsWith" not in src
-        assert "function esc(" in src
-        assert "${esc(req.athlete.name)}" in src
+    def test_orphaned_training_plan_intake_removed(self):
+        assert not (ROOT / "workers" / "training-plan-intake").exists()
+        review_src = (ROOT / "workers" / "review-intake" / "worker.js").read_text(encoding="utf-8")
+        assert "function esc(" in review_src
+        assert "${esc(" in review_src
 
     def test_course_access_stripe_sig_rotation_and_timestamp_window(self, tmp_path):
         shutil.copy(ROOT / "workers" / "course-access" / "worker.js", tmp_path / "worker.mjs")

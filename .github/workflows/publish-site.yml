@@ -192,10 +192,10 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/push_wordpress.py \
-            --sync-pages --sync-plan-pages --sync-training-plans --sync-training \
+            --sync-pages --sync-plan-pages --sync-training-plans --sync-training --sync-training-form \
             --sync-guide --sync-legal --sync-consent --sync-season-review --sync-plan-intake \
             --season-review-variants athlete,goal_2027 \
-            --sync-redirects --sync-sitemap --sync-meta-descriptions \
+            --sync-redirects --sync-sitemap --sync-meta-descriptions --sync-ctas \
             --sync-insights --sync-about --sync-tire-guides \
             --sync-series --sync-homepage --sync-index --sync-widget \
             --sync-llms-txt --sync-rss --sync-embed --sync-ab --sync-blog-index --sync-courses \

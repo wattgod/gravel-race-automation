@@ -540,16 +540,22 @@ def test_a_failed_solve_shows_no_time_and_says_why(solved, slug):
 
 
 def test_base_map_is_the_sites_leaflet_and_osm_tiles_with_no_stand_in():
-    """The Replay map is Leaflet (pinned, SRI) over OpenStreetMap tiles, as on the
-    race search page. If the map cannot load, the page says so; it never draws
-    a bare route outline in its place."""
-    cfg = config(page("unbound-200"))
+    """The Replay map is Leaflet (pinned, SRI) over keyless OpenTopoMap tiles.
+    If the map cannot load, the page says so; it never draws a bare route
+    outline in its place."""
+    html = page("unbound-200")
+    cfg = config(html)
     m = cfg["map"]
     assert m["js"] == "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" and m["js_sri"].startswith("sha256-")
     assert m["css"] == "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" and m["css_sri"].startswith("sha256-")
-    assert m["tiles"] == "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-    assert "OpenStreetMap" in m["attribution"] and "OpenStreetMap" in m["credit"]
+    assert m["tiles"] == "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
+    assert m["max_zoom"] == 17
+    assert "OpenTopoMap" in m["attribution"] and "OpenStreetMap" in m["attribution"]
+    assert "OpenTopoMap" in m["credit"] and "OpenStreetMap" in m["credit"]
     assert not re.search(r"(token|key|access)=", m["tiles"]), "no keyed tile source"
+    # Reading progress bar moves to top: 0 when the sticky site header hides so
+    # it does not draw a horizontal line across the Replay panel while scrolling.
+    assert ".gg-site-header.gg-header-hidden + .gg-reading-progress { top: 0; }" in html
     js = (PLANNER_JS / "gg-planner.js").read_text()
     assert "https://" not in js, "every third-party URL comes from the config"
     assert "integrity: M.js_sri" in js and "integrity: M.css_sri" in js and 'crossorigin: "anonymous"' in js

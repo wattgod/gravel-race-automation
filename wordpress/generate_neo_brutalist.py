@@ -7523,9 +7523,10 @@ body {{ margin: 0; background: var(--gg-color-warm-paper); }}
 @keyframes gg-ticker-scroll {{ 0% {{ transform: translateX(0); }} 100% {{ transform: translateX(-100%); }} }}
 
 /* Reading progress bar */
-.gg-reading-progress {{ position: sticky; top: var(--gg-header-height, 72px); z-index: 899; height: 3px; background: var(--gg-color-tan); }}
+.gg-reading-progress {{ position: sticky; top: var(--gg-header-height, 72px); z-index: 899; height: 3px; background: var(--gg-color-tan); transition: top var(--gg-transition-hover); }}
+.gg-site-header.gg-header-hidden + .gg-reading-progress {{ top: 0; }}
 .gg-reading-progress-bar {{ height: 100%; width: 0%; background: var(--gg-color-gold); transition: width 0.1s linear; }}
-@media (max-width: 768px) {{ .gg-reading-progress {{ top: var(--gg-header-height, 56px); }} }}
+@media (max-width: 768px) {{ .gg-reading-progress {{ top: var(--gg-header-height, 56px); }} .gg-site-header.gg-header-hidden + .gg-reading-progress {{ top: 0; }} }}
 
 /* Sticky CTA */
 .gg-sticky-cta {{ position: fixed; bottom: 0; left: 0; right: 0; z-index: 200; background: var(--gg-color-near-black); border-top: 3px solid var(--gg-color-teal); padding: 12px 24px; transform: translateY(100%); transition: transform 0.3s ease; }}

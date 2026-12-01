@@ -332,14 +332,14 @@
       var popupHtml = '<div class="gg-map-popup">' +
         '<p class="gg-popup-name">' +
           (race.has_profile
-            ? '<a href="' + race.profile_url + '">' + race.name + '</a>'
-            : race.name) +
+            ? '<a href="' + safeHref(race.profile_url) + '">' + escHtml(race.name) + '</a>'
+            : escHtml(race.name)) +
         '</p>' +
-        '<p class="gg-popup-meta">' + (race.location || '') +
-          (race.month ? ' &middot; ' + race.month : '') + '</p>' +
+        '<p class="gg-popup-meta">' + escHtml(race.location || '') +
+          (race.month ? ' &middot; ' + escHtml(race.month) : '') + '</p>' +
         '<p class="gg-popup-stats">' +
-          (race.overall_score ? '<span class="gg-popup-score">' + race.overall_score + '</span>' : '') +
-          (race.distance_mi ? race.distance_mi + ' mi' : '') +
+          (race.overall_score ? '<span class="gg-popup-score">' + escHtml(race.overall_score) + '</span>' : '') +
+          (race.distance_mi ? escHtml(race.distance_mi) + ' mi' : '') +
           (race.distance_mi && race.elevation_ft ? ' &middot; ' : '') +
           (race.elevation_ft ? Number(race.elevation_ft).toLocaleString() + ' ft' : '') +
         '</p>' +
@@ -383,7 +383,7 @@
         '</div>';
       races.forEach(function(r) {
         var nameTag = r.has_profile
-          ? '<a class="gg-cal-name" href="' + escHtml(r.profile_url) + '">' + escHtml(r.name) + '</a>'
+          ? '<a class="gg-cal-name" href="' + safeHref(r.profile_url) + '">' + escHtml(r.name) + '</a>'
           : '<span class="gg-cal-name">' + escHtml(r.name) + '</span>';
         var distBadge = '';
         if (userLat !== null && raceDistances[r.slug] !== undefined) {
@@ -403,7 +403,7 @@
         '<span class="gg-cal-month-count">' + noMonth.length + ' race' + (noMonth.length !== 1 ? 's' : '') + '</span></div>';
       noMonth.forEach(function(r) {
         var nameTag = r.has_profile
-          ? '<a class="gg-cal-name" href="' + escHtml(r.profile_url) + '">' + escHtml(r.name) + '</a>'
+          ? '<a class="gg-cal-name" href="' + safeHref(r.profile_url) + '">' + escHtml(r.name) + '</a>'
           : '<span class="gg-cal-name">' + escHtml(r.name) + '</span>';
         html += '<div class="gg-cal-race">' +
           '<span class="gg-tier-badge gg-tier-' + r.tier + '">T' + r.tier + '</span>' +
@@ -637,6 +637,11 @@
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  function safeHref(url) {
+    var u = String(url == null ? '' : url).replace(/[\u0000-\u001f\u007f]/g, '').trim();
+    return escHtml(/^(\/(?![/\\])|https?:\/\/)/i.test(u) ? u : '#');
+  }
+
   function getTranscriptSnippet(searchText, query) {
     if (!searchText || !query) return '';
     var lower = searchText.toLowerCase();
@@ -800,7 +805,7 @@
 
   function renderCard(race) {
     var nameTag = race.has_profile
-      ? '<a class="gg-card-name" href="' + escHtml(race.profile_url) + '">' + escHtml(race.name) + '</a>'
+      ? '<a class="gg-card-name" href="' + safeHref(race.profile_url) + '">' + escHtml(race.name) + '</a>'
       : '<span class="gg-card-name no-link">' + escHtml(race.name) + '</span>';
 
     var breakdownId = 'gg-score-breakdown-' + escHtml(race.slug);
@@ -952,34 +957,35 @@
     });
     var html = '<div class="gg-results-count">Showing ' + totalVisible + ' of ' + filtered.length + ' races</div>';
 
-    [1, 2, 3, 4].forEach(function(t) {
-      var races = groups[t];
-      if (races.length === 0) return;
+    if (filtered.length === 0) {
+      html += noResultsHtml();
+    } else {
+      [1, 2, 3, 4].forEach(function(t) {
+        var races = groups[t];
+        if (races.length === 0) return;
 
-      var collapsed = tierCollapsed[t];
-      var visible = races.slice(0, tierVisibleCounts[t]);
-      var remaining = races.length - visible.length;
+        var collapsed = tierCollapsed[t];
+        var visible = races.slice(0, tierVisibleCounts[t]);
+        var remaining = races.length - visible.length;
 
-      html += '<div class="gg-tier-section">' +
-        '<button type="button" class="gg-tier-section-header tier-' + t + '" data-tier="' + t + '" aria-expanded="' + (!collapsed) + '" aria-controls="gg-tier-body-' + t + '">' +
-          '<div class="gg-tier-section-title">' +
-            '<span class="gg-tier-badge gg-tier-' + t + '">TIER ' + t + '</span>' +
-            '<h3><a href="/race/tier-' + t + '/" class="gg-tier-name-link">' + TIER_NAMES[t] + '</a></h3>' +
-            '<span class="gg-tier-section-count">' + races.length + ' race' + (races.length !== 1 ? 's' : '') + '</span>' +
+        html += '<div class="gg-tier-section">' +
+          '<button type="button" class="gg-tier-section-header tier-' + t + '" data-tier="' + t + '" aria-expanded="' + (!collapsed) + '" aria-controls="gg-tier-body-' + t + '">' +
+            '<div class="gg-tier-section-title">' +
+              '<span class="gg-tier-badge gg-tier-' + t + '">TIER ' + t + '</span>' +
+              '<h3><a href="/race/tier-' + t + '/" class="gg-tier-name-link">' + TIER_NAMES[t] + '</a></h3>' +
+              '<span class="gg-tier-section-count">' + races.length + ' race' + (races.length !== 1 ? 's' : '') + '</span>' +
+            '</div>' +
+            '<p class="gg-tier-section-desc">' + TIER_DESCS[t] + '</p>' +
+            '<span class="gg-tier-section-chevron' + (collapsed ? ' collapsed' : '') + '">▾</span>' +
+          '</button>' +
+          '<div class="gg-tier-section-body' + (collapsed ? ' collapsed' : '') + '" id="gg-tier-body-' + t + '">' +
+            '<div class="gg-grid">' + visible.map(renderCard).join('') + '</div>' +
+            (remaining > 0 ? '<button type="button" class="gg-load-more" data-load-more="tier" data-tier="' + t + '">Show ' + Math.min(remaining, TIER_PAGE_SIZE) + ' more of ' + remaining + ' remaining</button>' : '') +
           '</div>' +
-          '<p class="gg-tier-section-desc">' + TIER_DESCS[t] + '</p>' +
-          '<span class="gg-tier-section-chevron' + (collapsed ? ' collapsed' : '') + '">▾</span>' +
-        '</button>' +
-        '<div class="gg-tier-section-body' + (collapsed ? ' collapsed' : '') + '" id="gg-tier-body-' + t + '">' +
-          '<div class="gg-grid">' + visible.map(renderCard).join('') + '</div>' +
-          (remaining > 0 ? '<button type="button" class="gg-load-more" data-load-more="tier" data-tier="' + t + '">Show ' + Math.min(remaining, TIER_PAGE_SIZE) + ' more of ' + remaining + ' remaining</button>' : '') +
-        '</div>' +
-      '</div>';
-    });
-
-    if (!html) {
-      html = noResultsHtml();
+        '</div>';
+      });
     }
+
     container.innerHTML = html;
   }
 
@@ -1227,7 +1233,7 @@
     html += '<thead><tr><th class="gg-compare-label-col"></th>';
     races.forEach(function(r, i) {
       html += '<th style="border-left:3px solid ' + COMPARE_COLORS[i].stroke + '">' +
-        (r.has_profile ? '<a href="' + escHtml(r.profile_url) + '">' + escHtml(r.name) + '</a>' : escHtml(r.name)) +
+        (r.has_profile ? '<a href="' + safeHref(r.profile_url) + '">' + escHtml(r.name) + '</a>' : escHtml(r.name)) +
       '</th>';
     });
     html += '</tr></thead><tbody>';
@@ -1360,7 +1366,7 @@
     // View links row
     html += '<tr><td class="gg-compare-label-col"></td>';
     races.forEach(function(r) {
-      html += '<td>' + (r.has_profile ? '<a href="' + escHtml(r.profile_url) + '" class="gg-compare-view-link">View Profile &rarr;</a>' : '') + '</td>';
+      html += '<td>' + (r.has_profile ? '<a href="' + safeHref(r.profile_url) + '" class="gg-compare-view-link">View Profile &rarr;</a>' : '') + '</td>';
     });
     html += '</tr>';
 
@@ -1601,10 +1607,34 @@
     });
 
     window.addEventListener('gg-reset-filters', function() {
+      var searchInput = document.getElementById('gg-search');
+      if (searchInput) searchInput.value = '';
       displayMode = 'stream';
       matchScores = {};
       matchVisibleCount = TIER_PAGE_SIZE;
+      var resetMatchBtn = document.getElementById('gg-btn-reset');
+      if (resetMatchBtn) resetMatchBtn.style.display = 'none';
+      document.querySelectorAll('.gg-display-btn').forEach(function(b) {
+        b.classList.toggle('active', b.dataset.display === 'stream');
+      });
+      userLat = null;
+      userLng = null;
       nearMeRadius = 0;
+      raceDistances = {};
+      var nearMeBtn = document.getElementById('gg-nearme-btn');
+      if (nearMeBtn) {
+        nearMeBtn.classList.remove('active');
+        nearMeBtn.textContent = 'NEAR ME';
+        nearMeBtn.disabled = false;
+      }
+      var radiusSel = document.getElementById('gg-nearme-radius');
+      if (radiusSel) radiusSel.style.display = 'none';
+      var nearMeStatus = document.getElementById('gg-nearme-status');
+      if (nearMeStatus) nearMeStatus.textContent = '';
+      if (currentSort === 'nearby') {
+        currentSort = 'score';
+        updateSortButtons();
+      }
       compareSlugs = [];
       compareMode = false;
       showFavoritesOnly = false;
@@ -1679,6 +1709,8 @@
       return;
     }
     if (e.target.closest('.gg-no-results-reset')) {
+      var searchInput = document.getElementById('gg-search');
+      if (searchInput) searchInput.value = '';
       document.querySelectorAll('#gg-race-search select').forEach(function(s) { s.selectedIndex = 0; });
       document.querySelectorAll('#gg-race-search .gg-slider-input, #gg-slider-grid input[type="range"]').forEach(function(s) { s.value = 3; });
       window.dispatchEvent(new Event('gg-reset-filters'));

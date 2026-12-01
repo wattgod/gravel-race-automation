@@ -58,20 +58,19 @@ PLAN_URL = f"{SITE_BASE_URL}/questionnaire/"
 EVENT_RESULT = "planner_result_shown"
 EVENT_CTA = "plan_cta_click"
 
-# Base map for the planner's Replay panel: the same library and tile server the
-# race search page already uses (web/gravel-race-search.js). Leaflet is pinned
-# to 1.9.4 with the SRI hashes Leaflet publishes for that release. Only the
-# library and the tiles load from other sites; no key or token is involved.
+# Base map for the planner's Replay panel: Leaflet (pinned to 1.9.4 with SRI)
+# over keyless OpenTopoMap tiles for terrain and hill shading. Only the library
+# and the tiles load from other sites; no key or token is involved.
 PLANNER_MAP = {
     "js": "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
     "js_sri": "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=",
     "css": "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
     "css_sri": "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=",
-    "tiles": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    "attribution": '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    "tiles": "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+    "attribution": 'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="http://viewfinderpanoramas.org">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)',
     "prefix": '<a href="https://leafletjs.com">Leaflet</a>',
-    "credit": "© OpenStreetMap contributors, OpenStreetMap's standard map",
-    "max_zoom": 18,
+    "credit": "Map data © OpenStreetMap contributors, SRTM | Map style © OpenTopoMap (CC-BY-SA)",
+    "max_zoom": 17,
 }
 
 _SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")

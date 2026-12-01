@@ -61,21 +61,23 @@ def test_pilot_statuses_are_imported():
     assert SHOWN, "no eligible or flagged race imported"
 
 
-def test_every_tier1_race_is_in_the_rollout_and_nothing_else():
+def test_every_rollout_tier_race_is_in_status_and_nothing_else():
     """Independent of the importer: read the race profiles themselves."""
-    tier1 = set()
+    tiers = set(json.loads((ROOT / "data/planner/rollout.json").read_text())["tiers"])
+    expected = set()
     for path in (ROOT / "race-data").glob("*.json"):
         rating = json.loads(path.read_text()).get("race", {}).get("gravel_god_rating", {})
         try:
-            if float(rating.get("tier")) == 1:
-                tier1.add(path.stem)
+            if int(float(rating.get("tier"))) in tiers:
+                expected.add(path.stem)
         except (TypeError, ValueError):
             pass
-    assert len(tier1) >= 20, "Tier 1 list looks wrong"
-    assert set(STATUS["races"]) == tier1, "every Tier 1 race has an imported status, and only those"
-    # A race outside Tier 1 keeps its calculator.
-    other = sorted(p.stem for p in (ROOT / "race-data").glob("*.json") if p.stem not in tier1)[0]
-    assert 'id="finish-time"' not in page(other)
+    assert len(expected) >= 20, "rollout race list looks wrong"
+    assert set(STATUS["races"]) == expected, "every race in rollout tiers has an imported status, and only those"
+    # A race with no bundle keeps its calculator.
+    no_bundle = sorted(s for s, v in STATUS["races"].items() if v["status"] == "no bundle")
+    assert no_bundle, "expected at least one no-bundle race"
+    assert 'id="finish-time"' not in page(no_bundle[0])
 
 
 @pytest.mark.parametrize("slug", SHOWN)
@@ -540,16 +542,22 @@ def test_a_failed_solve_shows_no_time_and_says_why(solved, slug):
 
 
 def test_base_map_is_the_sites_leaflet_and_osm_tiles_with_no_stand_in():
-    """The Replay map is Leaflet (pinned, SRI) over OpenStreetMap tiles, as on the
-    race search page. If the map cannot load, the page says so; it never draws
-    a bare route outline in its place."""
-    cfg = config(page("unbound-200"))
+    """The Replay map is Leaflet (pinned, SRI) over keyless OpenTopoMap tiles.
+    If the map cannot load, the page says so; it never draws a bare route
+    outline in its place."""
+    html = page("unbound-200")
+    cfg = config(html)
     m = cfg["map"]
     assert m["js"] == "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" and m["js_sri"].startswith("sha256-")
     assert m["css"] == "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" and m["css_sri"].startswith("sha256-")
-    assert m["tiles"] == "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-    assert "OpenStreetMap" in m["attribution"] and "OpenStreetMap" in m["credit"]
+    assert m["tiles"] == "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
+    assert m["max_zoom"] == 17
+    assert "OpenTopoMap" in m["attribution"] and "OpenStreetMap" in m["attribution"]
+    assert "OpenTopoMap" in m["credit"] and "OpenStreetMap" in m["credit"]
     assert not re.search(r"(token|key|access)=", m["tiles"]), "no keyed tile source"
+    # Reading progress bar moves to top: 0 when the sticky site header hides so
+    # it does not draw a horizontal line across the Replay panel while scrolling.
+    assert ".gg-site-header.gg-header-hidden + .gg-reading-progress { top: 0; }" in html
     js = (PLANNER_JS / "gg-planner.js").read_text()
     assert "https://" not in js, "every third-party URL comes from the config"
     assert "integrity: M.js_sri" in js and "integrity: M.css_sri" in js and 'crossorigin: "anonymous"' in js

@@ -80,10 +80,9 @@
     return { ok: true, H: out };
   }
 
-  /* Fills cols.T/ws/wd for each bin from the station nearest the bin and the
-     hour nearest the rider's predicted clock time there. */
-  function placeWeather(cols, H, t0, cum) {
-    var n = cols.g.length, near = new Array(n);
+  /* Nearest weather station index per bin (course geometry never moves between passes). */
+  function nearestStations(cols, H) {
+    var n = cols.g.length, near = new Int32Array(n);
     for (var i = 0; i < n; i++) {
       var best = 0, bd = Infinity;
       for (var s = 0; s < H.length; s++) {
@@ -92,36 +91,93 @@
       }
       near[i] = best;
     }
-    var T = new Array(n), ws = new Array(n), wd = new Array(n);
+    return near;
+  }
+
+  /* Fills cols.T/ws/wd for each bin from the station nearest the bin and the
+     hour nearest the rider's predicted clock time there. */
+  function placeWeather(cols, H, t0, cum, near) {
+    var n = cols.g.length;
+    if (!near) near = nearestStations(cols, H);
+    var T = new Array(n), ws = new Array(n), wd = new Array(n), idx = new Int32Array(n);
     for (var j = 0; j < n; j++) {
       var st = H[near[j]], t = t0 + (cum ? cum[j] : 0), k = 0;
       for (var q = 0; q < st.t.length; q++) if (Math.abs(st.t[q] - t) < Math.abs(st.t[k] - t)) k = q;
       if (Math.abs(st.t[k] - t) > 5400) return { ok: false, why: "the past race-day weather does not cover your predicted time on course" };
       if (st.ws[k] == null || st.wd[k] == null || st.T[k] == null) return { ok: false, why: "the past race-day weather has a gap" };
-      T[j] = st.T[k]; ws[j] = st.ws[k]; wd[j] = st.wd[k];
+      idx[j] = k; T[j] = st.T[k]; ws[j] = st.ws[k]; wd[j] = st.wd[k];
     }
-    return { ok: true, T: T, ws: ws, wd: wd };
+    return { ok: true, T: T, ws: ws, wd: wd, idx: idx };
+  }
+
+  function sameHours(a, b) {
+    if (!a || !b || a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+
+  function prepCache(E, D, share) {
+    if (!D._prep) D._prep = {};
+    var key = String(share || 0);
+    if (!D._prep[key]) {
+      var B = E.prep(D, { share: share, dcut: DRAG_CUT });
+      var w = new Float64Array(B.length);
+      var hw = new Float64Array(B.length);
+      for (var i = 0; i < B.length; i++) { w[i] = D.phi[B[i].bd]; hw[i] = B[i].hw; }
+      D._prep[key] = { B: B, w: w, hw: hw };
+    }
+    return D._prep[key];
+  }
+
+  function avgPower(B, r) {
+    var t = 0, a = 0;
+    for (var i = 0; i < B.length; i++) if (B[i].ok) { t += r.T[i]; a += r.Pw[i] * r.T[i]; }
+    return t > 0 ? a / t : NaN;
   }
 
   /* ---------- one model run ---------- */
   /* P: {np, m, cda, cap, share, heatKeep}. Returns {ok:true,total,T,Pw,np,ap}
      or {ok:false, why}. */
   function runOnce(E, D, P) {
-    var B = E.prep(D, { share: P.share, dcut: DRAG_CUT });
-    var w = new Float64Array(B.length);
-    for (var i = 0; i < B.length; i++) w[i] = D.phi[B[i].bd];
+    var cached = prepCache(E, D, P.share);
+    var B = cached.B, w = cached.w;
     var r = E.planNP(B, w, P.np, P.m, P.cda, D.crr, D.wf, P.cap);
     if (!r.ok) return { ok: false, why: "solve:" + (r.why || "unknown") };
-    var cool = E.stats(B, r);
+    var coolNp = isNum(r.np) ? r.np : E.stats(B, r).np;
+    var coolAp = isNum(r.avg) ? r.avg : avgPower(B, r);
     if (P.heatKeep > 0) r = E.heat(B, r, P.heatKeep, P.m, P.cda, D.crr, D.wf, P.cap);
     var total = E.total(B, r.T);
     if (!(total > 0) || !isFinite(total)) return { ok: false, why: "solve:time" };
-    var hw = new Float64Array(B.length);
-    for (var j = 0; j < B.length; j++) hw[j] = B[j].hw;
     // ap: the plan before heat (what the effort targets); apRide: what the
     // ride actually averages once the race day's heat is applied.
-    var ride = P.heatKeep > 0 ? E.stats(B, r) : cool;
-    return { ok: true, total: total, T: r.T, Pw: r.Pw, np: cool.np, ap: cool.ap, apRide: ride.ap, hw: hw };
+    var rideAp = P.heatKeep > 0 ? avgPower(B, r) : coolAp;
+    return { ok: true, total: total, T: r.T, Pw: r.Pw, np: coolNp, ap: coolAp, apRide: rideAp, hw: cached.hw };
+  }
+
+  /* Fixed point for default effort on E.ifDefault(level, h) = IF: identical
+     stopping rule to E.defaultIF (tol = 1/360 h, cap = 30), warm-started from
+     the previous weather pass's hours and accelerated with secant steps after
+     two points so long courses converge in 2-4 evaluations instead of 6+. */
+  function solveDefaultIF(E, level, runAt, startH) {
+    var tol = 1 / 360, cap = 30;
+    var h = isNum(startH) && startH > 0 ? startH : 1;
+    var prevH = null, prevG = null;
+    for (var it = 1; it <= cap; it++) {
+      var IF = E.ifDefault(level, h);
+      if (IF == null || !(IF > 0)) return { ok: false, why: "level", it: it };
+      var run = runAt(IF);
+      var h2 = run.ok ? run.total / 3600 : NaN;
+      if (!(h2 > 0)) return { ok: false, why: "time", it: it };
+      var g = h2 - h;
+      if (Math.abs(g) < tol) return { ok: true, IF: IF, h: h2, it: it, run: run };
+      var nextH = h2;
+      if (prevH != null && prevG !== g) {
+        var sec = h - g * (h - prevH) / (g - prevG);
+        if (isFinite(sec) && sec > 0.25 && sec < 200) nextH = sec;
+      }
+      prevH = h; prevG = g; h = nextH;
+    }
+    return { ok: false, why: "cap", it: cap, h: h };
   }
 
   function engineData(course, wx) {
@@ -230,21 +286,28 @@
     };
     function withNP(np, extra) { var o = {}, k; for (k in base) o[k] = base[k]; o.np = np; if (extra) for (k in extra) o[k] = extra[k]; return o; }
 
-    /* Weather by predicted clock time: three passes, each settling the effort. */
-    var cum = null, D = null, IFused = null, def = null, mid = null;
+    /* Weather by predicted clock time: up to three passes, stopping early when
+       every bin keeps the same weather hour and warm-starting effort between
+       passes. */
+    var near = nearestStations(course.bins.cols, hw.H);
+    var cum = null, prevIdx = null, D = null, IFused = null, def = null, mid = null, prevH = null;
     for (var pass = 0; pass < 3; pass++) {
-      var wx = placeWeather(course.bins.cols, hw.H, t0, cum);
+      var wx = placeWeather(course.bins.cols, hw.H, t0, cum, near);
       if (!wx.ok) return { ok: false, why: wx.why };
+      if (pass > 0 && sameHours(wx.idx, prevIdx)) break;
+      prevIdx = wx.idx;
       D = engineData(course, wx);
       if (rider.IF != null) {
         IFused = rider.IF;
+        mid = runOnce(E, D, withNP(IFused * F.mid));
+        if (!mid.ok) return { ok: false, why: mid.why };
       } else {
-        def = E.defaultIF(level, function (IF) { var r = runOnce(E, D, withNP(IF * F.mid)); return r.ok ? r.total : NaN; });
+        def = solveDefaultIF(E, level, function (IF) { return runOnce(E, D, withNP(IF * F.mid)); }, prevH);
         if (!def.ok) return { ok: false, why: "effort:" + def.why };
         IFused = def.IF;
+        mid = def.run;
+        prevH = def.h;
       }
-      mid = runOnce(E, D, withNP(IFused * F.mid));
-      if (!mid.ok) return { ok: false, why: mid.why };
       cum = cumOf(mid.T);
     }
     var hours = mid.total / 3600;

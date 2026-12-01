@@ -51,6 +51,7 @@ def get_endure_offer_html() -> str:
 
 ENDURE_RACE_CTA = "Train for this race in Endure"
 
+ENDURE_MONTHLY_AMOUNT = "$24"
 ENDURE_PRICE_SHORT = "$24/mo"
 
 ENDURE_PRICE_LINE = "$24/month"

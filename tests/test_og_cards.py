@@ -92,10 +92,10 @@ def test_no_hardcoded_counts_or_prices_in_generators():
 # ── Plans / coaching / season review page cards ────────────────
 
 def test_plans_card_prices_from_pricing():
-    from endure_offer import ENDURE_CTA_PRICE
+    from endure_offer import ENDURE_MONTHLY_AMOUNT
     card = page_og.training_plans_card_html()
     text = _text(card)
-    assert f"ENDURE LABS {ENDURE_CTA_PRICE}" in text and "14-DAY FREE TRIAL" in text
+    assert f"PER MONTH {ENDURE_MONTHLY_AMOUNT}" in text and "14-DAY FREE TRIAL" in text
     assert "ONE PAYMENT" not in text and "PER WEEK" not in text
     assert "CAPPED" not in text
     assert _lit(card) == "TRAINING PLANS"

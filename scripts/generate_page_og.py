@@ -41,12 +41,12 @@ def minutes_from_intro(intro: str) -> int | None:
 
 
 def training_plans_card_html() -> str:
-    from endure_offer import ENDURE_CTA_PRICE
+    from endure_offer import ENDURE_MONTHLY_AMOUNT
     return og_topo.pillar_card(
-        pillar="plans", key="training-plans", kicker="ENDURE LABS TRAINING PLANS",
+        pillar="plans", key="training-plans", kicker="ENDURE LABS",
         title_html="Your Race.<br>Your Hours.<br>Your Plan.", size=80, lines=3,
         line="14-DAY FREE TRIAL · ADAPTS DAILY",
-        tag=("ENDURE LABS", ENDURE_CTA_PRICE), tag_width=340)
+        tag=("PER MONTH", ENDURE_MONTHLY_AMOUNT), tag_width=340)
 
 
 def coaching_card_html() -> str:

@@ -85,6 +85,7 @@ def test_eligible_and_flagged_pages_carry_the_planner(slug):
     html = page(slug)
     sec = section(html)
     assert 'id="race-calculator"' not in html, "the planner replaces the Endure Labs handoff"
+    assert "None route" not in sec, f"{slug} printed None route (missing edition_year without edition flag)"
     cfg = config(html)
     assert cfg["slug"] == slug and cfg["status"] == STATUS["races"][slug]["status"]
     for flag in STATUS["races"][slug].get("flags", []):

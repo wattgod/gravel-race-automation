@@ -382,6 +382,12 @@
           '<span class="gg-cal-month-count">' + races.length + ' race' + (races.length !== 1 ? 's' : '') + '</span>' +
         '</div>';
       races.forEach(function(r) {
+        var tierNum = Number(r.tier);
+        var tier = (isFinite(tierNum) && tierNum > 0) ? tierNum : 4;
+        var distNum = Number(r.distance_mi);
+        var dist = isFinite(distNum) ? distNum : 0;
+        var scoreNum = Number(r.overall_score);
+        var score = isFinite(scoreNum) ? scoreNum : 0;
         var nameTag = r.has_profile
           ? '<a class="gg-cal-name" href="' + safeHref(r.profile_url) + '">' + escHtml(r.name) + '</a>'
           : '<span class="gg-cal-name">' + escHtml(r.name) + '</span>';
@@ -390,10 +396,10 @@
           distBadge = ' <span class="gg-distance-badge">' + raceDistances[r.slug].toLocaleString() + ' mi</span>';
         }
         html += '<div class="gg-cal-race">' +
-          '<span class="gg-tier-badge gg-tier-' + r.tier + '">T' + r.tier + '</span>' +
+          '<span class="gg-tier-badge gg-tier-' + tier + '">T' + tier + '</span>' +
           '<div class="gg-cal-info">' + nameTag + '<div class="gg-cal-loc">' + escHtml(r.location || '') +
-            (r.distance_mi ? ' &middot; ' + r.distance_mi + ' mi' : '') + distBadge + '</div></div>' +
-          (r.overall_score ? '<span class="gg-cal-score">' + r.overall_score + '</span>' : '') +
+            (dist ? ' &middot; ' + dist + ' mi' : '') + distBadge + '</div></div>' +
+          (score ? '<span class="gg-cal-score">' + score + '</span>' : '') +
         '</div>';
       });
       html += '</div>';
@@ -402,13 +408,17 @@
       html += '<div class="gg-cal-month"><div class="gg-cal-month-header"><span>DATE TBD</span>' +
         '<span class="gg-cal-month-count">' + noMonth.length + ' race' + (noMonth.length !== 1 ? 's' : '') + '</span></div>';
       noMonth.forEach(function(r) {
+        var tierNum = Number(r.tier);
+        var tier = (isFinite(tierNum) && tierNum > 0) ? tierNum : 4;
+        var scoreNum = Number(r.overall_score);
+        var score = isFinite(scoreNum) ? scoreNum : 0;
         var nameTag = r.has_profile
           ? '<a class="gg-cal-name" href="' + safeHref(r.profile_url) + '">' + escHtml(r.name) + '</a>'
           : '<span class="gg-cal-name">' + escHtml(r.name) + '</span>';
         html += '<div class="gg-cal-race">' +
-          '<span class="gg-tier-badge gg-tier-' + r.tier + '">T' + r.tier + '</span>' +
+          '<span class="gg-tier-badge gg-tier-' + tier + '">T' + tier + '</span>' +
           '<div class="gg-cal-info">' + nameTag + '<div class="gg-cal-loc">' + escHtml(r.location || '') + '</div></div>' +
-          (r.overall_score ? '<span class="gg-cal-score">' + r.overall_score + '</span>' : '') +
+          (score ? '<span class="gg-cal-score">' + score + '</span>' : '') +
         '</div>';
       });
       html += '</div>';
@@ -752,7 +762,8 @@
   function radarPoints(scores, vars, cx, cy, r) {
     var n = vars.length;
     return vars.map(function(v, i) {
-      var val = (scores[v] || 1) / 5;
+      var rawVal = Number(scores[v]);
+      var val = (isFinite(rawVal) && rawVal > 0 ? rawVal : 1) / 5;
       var angle = (Math.PI * 2 * i / n) - Math.PI / 2;
       return [cx + r * val * Math.cos(angle), cy + r * val * Math.sin(angle)];
     });
@@ -811,11 +822,14 @@
     var breakdownId = 'gg-score-breakdown-' + escHtml(race.slug);
     var breakdown = renderScoreBreakdown(race.scores, breakdownId);
 
+    var scoreNum = Number(race.overall_score);
+    var score = isFinite(scoreNum) ? scoreNum : 0;
+
     // Score hero — prominent score number with bar below
     var scoreHero = '';
-    if (race.overall_score) {
+    if (score) {
       scoreHero = '<div class="gg-card-score-hero">' +
-        '<span class="gg-card-score-big" style="color:' + scoreColor(race.overall_score) + '">' + race.overall_score + '</span>' +
+        '<span class="gg-card-score-big" style="color:' + scoreColor(score) + '">' + score + '</span>' +
         '<span class="gg-card-score-label">GG</span>' +
       '</div>';
     }
@@ -824,11 +838,11 @@
     // (keyboard + screen reader reachable; handled by the delegated click
     // listener below), a plain bar otherwise.
     var scoreTrack = '<span class="gg-score-track">' +
-        '<span class="gg-score-fill" style="width:' + race.overall_score + '%;background:' + scoreColor(race.overall_score) + '"></span>' +
+        '<span class="gg-score-fill" style="width:' + score + '%;background:' + scoreColor(score) + '"></span>' +
       '</span>';
     var scoreBar = '';
     if (race.overall_score && breakdown) {
-      scoreBar = '<button type="button" class="gg-score-bar" aria-expanded="false" aria-controls="' + breakdownId + '" aria-label="Score breakdown, ' + race.overall_score + ' out of 100">' +
+      scoreBar = '<button type="button" class="gg-score-bar" aria-expanded="false" aria-controls="' + breakdownId + '" aria-label="Score breakdown, ' + score + ' out of 100">' +
           scoreTrack +
         '</button>' + breakdown;
     } else if (race.overall_score) {
@@ -838,22 +852,28 @@
     var radar = renderMiniRadar(race.scores);
 
     var racerBadge = '';
+    var racerCountNum = Number(race.racer_count);
+    var racerCount = isFinite(racerCountNum) ? racerCountNum : 0;
     if (race.racer_pct !== undefined && race.racer_pct !== null) {
-      racerBadge = '<div class="gg-racer-compact">' +
-        '<span class="gg-racer-compact-label">RACERS</span>' +
-        '<span class="gg-racer-compact-pct">' + race.racer_pct + '%</span>' +
-        '<span class="gg-racer-compact-count">' + race.racer_count + ' ratings</span>' +
-      '</div>';
-    } else if (race.racer_count > 0) {
+      var racerPct = Number(race.racer_pct);
+      if (isFinite(racerPct)) {
+        racerBadge = '<div class="gg-racer-compact">' +
+          '<span class="gg-racer-compact-label">RACERS</span>' +
+          '<span class="gg-racer-compact-pct">' + racerPct + '%</span>' +
+          '<span class="gg-racer-compact-count">' + racerCount + ' ratings</span>' +
+        '</div>';
+      }
+    } else if (racerCount > 0) {
       racerBadge = '<div class="gg-racer-compact gg-racer-compact--pending">' +
         '<span class="gg-racer-compact-label">RACERS</span>' +
         '<span class="gg-racer-compact-pct">&mdash;</span>' +
-        '<span class="gg-racer-compact-count">' + race.racer_count + '/3 needed</span>' +
+        '<span class="gg-racer-compact-count">' + racerCount + '/3 needed</span>' +
       '</div>';
     }
 
-    var matchBadge = (displayMode === 'match' && matchScores[race.slug] !== undefined)
-      ? '<span class="gg-match-badge">' + matchScores[race.slug] + '% match</span>'
+    var matchPctNum = Number(matchScores[race.slug]);
+    var matchBadge = (displayMode === 'match' && matchScores[race.slug] !== undefined && isFinite(matchPctNum))
+      ? '<span class="gg-match-badge">' + matchPctNum + '% match</span>'
       : '';
 
     var distBadge = '';
@@ -873,10 +893,10 @@
     '</button>';
 
     var discBadge = '';
-    var disc = race.discipline || 'gravel';
+    var disc = String(race.discipline || 'gravel');
     if (disc !== 'gravel') {
       var discLabel = disc === 'mtb' ? 'MTB' : disc.charAt(0).toUpperCase() + disc.slice(1);
-      discBadge = '<span class="gg-discipline-badge">' + discLabel + '</span>';
+      discBadge = '<span class="gg-discipline-badge">' + escHtml(discLabel) + '</span>';
     }
 
     // Not-running races stay findable but say so (index status from
@@ -888,24 +908,31 @@
 
     var seriesBadge = '';
     if (race.series_name) {
-      seriesBadge = '<a href="/race/series/' + escHtml(race.series_id) + '/" class="gg-series-badge">' + escHtml(race.series_name) + '</a>';
+      seriesBadge = '<a href="' + safeHref('/race/series/' + encodeURIComponent(race.series_id) + '/') + '" class="gg-series-badge">' + escHtml(race.series_name) + '</a>';
     }
 
+    var tierNum = Number(race.tier);
+    var tier = (isFinite(tierNum) && tierNum > 0) ? tierNum : 4;
+
     // Elite seal for Tier 1
-    var eliteSeal = race.tier === 1 ? ELITE_SEAL : '';
+    var eliteSeal = tier === 1 ? ELITE_SEAL : '';
 
     // Terrain tags
     var terrainTags = getTerrainTag(race);
 
     var thumbHtml = '';
-    if (race.thumb) {
-      thumbHtml = '<div class="gg-card-thumb"><img src="' + escHtml(race.thumb) + '" alt="" loading="lazy" width="300" height="160"></div>';
+    var thumbSrc = race.thumb ? safeHref(race.thumb) : '#';
+    if (thumbSrc !== '#') {
+      thumbHtml = '<div class="gg-card-thumb"><img src="' + thumbSrc + '" alt="" loading="lazy" width="300" height="160"></div>';
     }
+
+    var distNum = Number(race.distance_mi);
+    var dist = isFinite(distNum) ? distNum : 0;
 
     // Whole-card link: the title anchor is the card's one link and its ::after
     // stretches over the card (CSS); compare, favourite, series pill and score
     // bar sit above it. No wrapping <a>, so no nested interactive elements.
-    return '<div class="gg-card gg-card-tier-' + race.tier + (race.thumb ? ' gg-card-has-thumb' : '') + (race.has_profile ? ' gg-card-linked' : '') + '">' +
+    return '<div class="gg-card gg-card-tier-' + tier + (thumbHtml ? ' gg-card-has-thumb' : '') + (race.has_profile ? ' gg-card-linked' : '') + '">' +
       thumbHtml +
       '<div class="gg-card-header">' +
         compareCheck +
@@ -917,7 +944,7 @@
           seriesBadge +
           statusBadge +
           discBadge +
-          '<span class="gg-tier-badge gg-tier-' + race.tier + '">' + 'TIER ' + race.tier + '</span>' +
+          '<span class="gg-tier-badge gg-tier-' + tier + '">' + 'TIER ' + tier + '</span>' +
         '</div>' +
       '</div>' +
       '<div class="gg-card-score-row">' +
@@ -928,7 +955,7 @@
       scoreBar +
       '<div class="gg-card-meta">' + escHtml(race.location || 'Location TBD') + (race.month ? ' &middot; ' + escHtml(race.month) : '') + '</div>' +
       '<div class="gg-card-stats">' +
-        (race.distance_mi ? '<div class="gg-stat"><span class="gg-stat-val">' + race.distance_mi + '</span><span class="gg-stat-label">Miles</span></div>' : '') +
+        (dist ? '<div class="gg-stat"><span class="gg-stat-val">' + dist + '</span><span class="gg-stat-label">Miles</span></div>' : '') +
         (race.elevation_ft ? '<div class="gg-stat"><span class="gg-stat-val">' + Number(race.elevation_ft).toLocaleString() + '</span><span class="gg-stat-label">Ft Elev</span></div>' : '') +
         (terrainTags ? '<div class="gg-stat gg-stat-terrain">' + terrainTags + '</div>' : '') +
       '</div>' +
@@ -1241,16 +1268,18 @@
     // Tier row
     html += '<tr><td class="gg-compare-label-col">TIER</td>';
     races.forEach(function(r) {
-      html += '<td><span class="gg-tier-badge gg-tier-' + r.tier + '">TIER ' + r.tier + '</span> ' + TIER_NAMES[r.tier] + '</td>';
+      var tierNum = Number(r.tier);
+      var tier = (isFinite(tierNum) && tierNum > 0) ? tierNum : 4;
+      html += '<td><span class="gg-tier-badge gg-tier-' + tier + '">TIER ' + tier + '</span> ' + escHtml(TIER_NAMES[tier] || '') + '</td>';
     });
     html += '</tr>';
 
     // Score row with best highlight
-    var scores = races.map(function(r) { return r.overall_score || 0; });
+    var scores = races.map(function(r) { var n = Number(r.overall_score); return isFinite(n) ? n : 0; });
     var maxScore = Math.max.apply(null, scores);
     html += '<tr><td class="gg-compare-label-col">SCORE</td>';
-    races.forEach(function(r) {
-      var s = r.overall_score || 0;
+    races.forEach(function(r, idx) {
+      var s = scores[idx];
       var best = s === maxScore && maxScore > 0 ? ' gg-compare-best' : '';
       html += '<td class="' + best + '"><span class="gg-compare-score-num">' + s + '</span>' +
         '<div class="gg-score-track"><div class="gg-score-fill" style="width:' + s + '%;background:' + scoreColor(s) + '"></div></div></td>';
@@ -1271,24 +1300,24 @@
     html += '</tr>';
 
     // Distance (best = longest)
-    var dists = races.map(function(r) { return r.distance_mi || 0; });
+    var dists = races.map(function(r) { var n = Number(r.distance_mi); return isFinite(n) ? n : 0; });
     var maxDist = Math.max.apply(null, dists);
     html += '<tr><td class="gg-compare-label-col">DISTANCE</td>';
-    races.forEach(function(r) {
-      var d = r.distance_mi || 0;
+    races.forEach(function(r, idx) {
+      var d = dists[idx];
       var best = d === maxDist && maxDist > 0 ? ' gg-compare-best' : '';
       html += '<td class="' + best + '">' + (d ? d + ' mi' : '\u2014') + '</td>';
     });
     html += '</tr>';
 
     // Elevation (best = highest)
-    var elevs = races.map(function(r) { return r.elevation_ft || 0; });
+    var elevs = races.map(function(r) { var n = Number(r.elevation_ft); return isFinite(n) ? n : 0; });
     var maxElev = Math.max.apply(null, elevs);
     html += '<tr><td class="gg-compare-label-col">ELEVATION</td>';
-    races.forEach(function(r) {
-      var e = r.elevation_ft || 0;
+    races.forEach(function(r, idx) {
+      var e = elevs[idx];
       var best = e === maxElev && maxElev > 0 ? ' gg-compare-best' : '';
-      html += '<td class="' + best + '">' + (e ? Number(e).toLocaleString() + ' ft' : '\u2014') + '</td>';
+      html += '<td class="' + best + '">' + (e ? e.toLocaleString() + ' ft' : '\u2014') + '</td>';
     });
     html += '</tr>';
 
@@ -1348,11 +1377,11 @@
       return true;
     }).forEach(function(pair) {
       var key = pair[0], label = pair[1];
-      var vals = races.map(function(r) { return (r.scores && r.scores[key]) || 0; });
+      var vals = races.map(function(r) { var n = r.scores ? Number(r.scores[key]) : 0; return isFinite(n) ? n : 0; });
       var maxVal = Math.max.apply(null, vals);
       html += '<tr><td class="gg-compare-label-col">' + label.toUpperCase() + '</td>';
       races.forEach(function(r, idx) {
-        var v = (r.scores && r.scores[key]) || 0;
+        var v = vals[idx];
         var best = v === maxVal && maxVal > 0 ? ' gg-compare-best' : '';
         var dots = Array.from({length: 5}, function(_, i) {
           var cls = i < v ? (best ? 'gg-compare-dot-best' : 'gg-compare-dot-filled') : 'gg-compare-dot-empty';
@@ -1712,6 +1741,10 @@
       var searchInput = document.getElementById('gg-search');
       if (searchInput) searchInput.value = '';
       document.querySelectorAll('#gg-race-search select').forEach(function(s) { s.selectedIndex = 0; });
+      var discSel = document.getElementById('gg-discipline');
+      if (discSel && (!discSel.options || Array.prototype.some.call(discSel.options, function(o) { return o.value === 'gravel'; }))) {
+        discSel.value = 'gravel';
+      }
       document.querySelectorAll('#gg-race-search .gg-slider-input, #gg-slider-grid input[type="range"]').forEach(function(s) { s.value = 3; });
       window.dispatchEvent(new Event('gg-reset-filters'));
       return;

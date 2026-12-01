@@ -494,16 +494,18 @@ function makeClassList(el) {
 }
 
 function makeElement(tagName, id = '') {
+  const tag = tagName.toUpperCase();
   const el = {
-    tagName: tagName.toUpperCase(),
+    tagName: tag,
     id,
     children: [],
     parentNode: null,
     style: {},
     dataset: {},
     attributes: {},
-    value: '',
-    selectedIndex: 0,
+    _options: [],
+    _value: '',
+    _selectedIndex: 0,
     checked: false,
     disabled: false,
     title: '',
@@ -520,9 +522,50 @@ function makeElement(tagName, id = '') {
     get className() { return Array.from(this.classList._set).join(' '); },
     set textContent(val) { this.children = []; this._innerHTML = ''; this._text = String(val ?? ''); },
     get textContent() { return this._text; },
-    set innerHTML(val) { this.children = []; this._text = ''; this._innerHTML = String(val ?? ''); },
+    set innerHTML(val) {
+      this.children = [];
+      this._text = '';
+      this._innerHTML = String(val ?? '');
+      if (tag === 'SELECT') {
+        this._options = [];
+        const optMatches = this._innerHTML.matchAll(/<option\b[^>]*value="([^"]*)"[^>]*>/gi);
+        for (const m of optMatches) {
+          this._options.push({ tagName: 'OPTION', value: m[1] });
+        }
+        this._selectedIndex = 0;
+        this._value = this._options[0] ? this._options[0].value : '';
+      }
+    },
     get innerHTML() { return this._innerHTML; },
-    appendChild(child) { child.parentNode = this; this.children.push(child); return child; },
+    get options() { return this._options; },
+    get value() { return this._value; },
+    set value(v) {
+      const s = String(v ?? '');
+      if (tag === 'SELECT' && this._options.length > 0) {
+        const idx = this._options.findIndex(o => o.value === s);
+        if (idx !== -1) {
+          this._selectedIndex = idx;
+          this._value = s;
+        }
+        return;
+      }
+      this._value = s;
+    },
+    get selectedIndex() { return this._selectedIndex; },
+    set selectedIndex(idx) {
+      this._selectedIndex = Number(idx) || 0;
+      if (tag === 'SELECT' && this._options[this._selectedIndex]) {
+        this._value = this._options[this._selectedIndex].value;
+      }
+    },
+    appendChild(child) {
+      child.parentNode = this;
+      this.children.push(child);
+      if (tag === 'SELECT' && child.tagName === 'OPTION') {
+        this._options.push(child);
+      }
+      return child;
+    },
     setAttribute(k, v) { this.attributes[k] = String(v); },
     getAttribute(k) { return this.attributes[k] ?? null; },
     hasAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attributes, k); },
@@ -558,7 +601,9 @@ const tierSel = reg('select', 'gg-tier');
 const regionSel = reg('select', 'gg-region');
 const distSel = reg('select', 'gg-distance');
 const monthSel = reg('select', 'gg-month');
-const discSel = reg('select', 'gg-discipline', { value: 'gravel' });
+const discSel = reg('select', 'gg-discipline');
+discSel.innerHTML = '<option value="">All Types</option><option value="gravel" selected>Gravel</option>';
+discSel.value = 'gravel';
 const sliderGrid = reg('div', 'gg-slider-grid');
 const tierContainer = reg('div', 'gg-tier-container');
 const countEl = reg('div', 'gg-count');
@@ -602,9 +647,10 @@ const document = {
   addEventListener(type, fn) { (docListeners[type] ||= []).push(fn); },
 };
 
+let lastReplaceUrl = '';
 const window = {
   location: { search: '', pathname: '/gravel-races/', hash: '' },
-  history: { replaceState() {} },
+  history: { replaceState(_state, _title, url) { lastReplaceUrl = String(url || ''); } },
   addEventListener(type, fn) { (winListeners[type] ||= []).push(fn); },
   dispatchEvent(ev) { (winListeners[ev.type] || []).forEach(fn => fn(ev)); },
 };
@@ -648,6 +694,7 @@ const races = [
     lng: -105.0,
     has_profile: true,
     profile_url: 'javascript:alert(1)',
+    thumb: 'javascript:alert(10)',
   },
   {
     slug: 'xss-ctrl-scheme',
@@ -664,6 +711,45 @@ const races = [
     lng: -109.5,
     has_profile: true,
     profile_url: '  \tjava\nscript:alert(2)',
+    thumb: '//evil.example/thumb.png',
+  },
+  {
+    slug: 'xss-numeric-fields',
+    name: 'Numeric XSS',
+    tier: '2" onclick="alert(7)',
+    discipline: '<img src=x onerror=alert(8)>',
+    region: 'West',
+    distance_mi: '100"><img src=x onerror=alert(2)>',
+    elevation_ft: '5000"><img src=x onerror=alert(9)>',
+    month: 'May',
+    location: 'Bend, OR',
+    overall_score: '90"><img src=x onerror=alert(3)>',
+    racer_pct: '85"><img src=x onerror=alert(4)>',
+    racer_count: '5"><img src=x onerror=alert(5)>',
+    series_id: '" onclick="alert(12)',
+    series_name: '<img src=x onerror=alert(13)>',
+    lat: 44.0,
+    lng: -121.3,
+    has_profile: true,
+    profile_url: '/race/numeric-xss/',
+  },
+  {
+    slug: 'xss-numeric-pending',
+    name: 'Numeric Pending XSS',
+    tier: 3,
+    discipline: 'gravel',
+    region: 'West',
+    distance_mi: 75,
+    elevation_ft: 3000,
+    month: 'April',
+    location: 'Prescott, AZ',
+    overall_score: '82" style="width:1%" onclick="alert(11)',
+    racer_pct: null,
+    racer_count: '2"><img src=x onerror=alert(6)>',
+    lat: 34.5,
+    lng: -112.4,
+    has_profile: true,
+    profile_url: '/race/numeric-pending/',
   },
   {
     slug: 'valid-rel',
@@ -676,6 +762,9 @@ const races = [
     month: 'June',
     location: 'Emporia, KS',
     overall_score: 95,
+    racer_pct: 92,
+    racer_count: 14,
+    thumb: '/race-photos/unbound-200/unbound-200-video-1.jpg',
     lat: 38.4,
     lng: -96.1,
     has_profile: true,
@@ -723,17 +812,32 @@ await new Promise(r => setTimeout(r, 20));
 const clickHandler = (docListeners.click || [])[0];
 function clickEl(el) { clickHandler({ target: el }); }
 
+const initialDiscGravel = discSel.value === 'gravel' && !lastReplaceUrl.includes('discipline=');
+
+// Show all disciplines so hostile non-gravel discipline badge also renders in card/calendar/map
+discSel.value = '';
+discSel.dispatchEvent(new Event('change'));
+
+const hasRawInlineHandler = html => /<[a-z][^>]*\bon[a-z]+\s*=/i.test(html);
+
 // 1. Card rendering escapes XSS and neutralizes javascript:/protocol-relative URLs
 const cardHtml = tierContainer.innerHTML;
 const cardSafe =
   !cardHtml.includes('javascript:alert') &&
   !cardHtml.includes('//evil.example') &&
   !cardHtml.includes('<img src=x') &&
+  !hasRawInlineHandler(cardHtml) &&
   !cardHtml.includes('" onclick="') &&
+  !cardHtml.includes('" onmouseover="') &&
   cardHtml.includes('href="#"') &&
   cardHtml.includes('href="/race/unbound-200/"') &&
   cardHtml.includes('href="https://gravelgodcycling.com/race/steamboat-gravel/"') &&
+  cardHtml.includes('src="/race-photos/unbound-200/unbound-200-video-1.jpg"') &&
+  cardHtml.includes('92%') &&
+  cardHtml.includes('14 ratings') &&
   cardHtml.includes('&lt;img src=x onerror=alert(1)&gt;') &&
+  cardHtml.includes('&lt;img src=x onerror=alert(8)&gt;') &&
+  cardHtml.includes('&lt;img src=x onerror=alert(13)&gt;') &&
   cardHtml.includes('&quot; onclick=&quot;alert(1)');
 
 // 2. Calendar rendering escapes XSS and neutralizes javascript:/protocol-relative URLs
@@ -743,19 +847,24 @@ const calSafe =
   !calHtml.includes('javascript:alert') &&
   !calHtml.includes('//evil.example') &&
   !calHtml.includes('<img src=x') &&
+  !hasRawInlineHandler(calHtml) &&
   !calHtml.includes('" onclick="') &&
+  !calHtml.includes('" onmouseover="') &&
   calHtml.includes('href="#"') &&
   calHtml.includes('href="/race/unbound-200/"') &&
   calHtml.includes('&lt;img src=x onerror=alert(1)&gt;');
 
-// 3. Compare panel escapes XSS and neutralizes javascript: URLs
+// 3. Compare panel escapes XSS and neutralizes javascript: URLs (including hostile numeric/tier fields)
 window.toggleCompare('xss-js-scheme', true);
 window.toggleCompare('xss-ctrl-scheme', true);
+window.toggleCompare('xss-numeric-fields', true);
+window.toggleCompare('xss-numeric-pending', true);
 window.showCompare();
 const cmpHtml = tierContainer.innerHTML;
 const cmpSafe =
   !cmpHtml.includes('javascript:alert') &&
   !cmpHtml.includes('<img src=x') &&
+  !hasRawInlineHandler(cmpHtml) &&
   !cmpHtml.includes('" onclick="') &&
   !cmpHtml.includes('" onmouseover="') &&
   cmpHtml.includes('href="#"') &&
@@ -771,6 +880,7 @@ const mapSafe =
   !mapPopupJoined.includes('javascript:alert') &&
   !mapPopupJoined.includes('//evil.example') &&
   !mapPopupJoined.includes('<img src=x') &&
+  !hasRawInlineHandler(mapPopupJoined) &&
   !mapPopupJoined.includes('" onclick="') &&
   !mapPopupJoined.includes('" onmouseover="') &&
   mapPopupJoined.includes('href="#"') &&
@@ -789,7 +899,7 @@ const tierZeroHasNoResults =
   tierContainer.innerHTML.includes('gg-no-results-reset') &&
   countEl.textContent === '0 races found';
 
-// 6. .gg-no-results-reset clears #gg-search, resets Near Me UI, and restores all races
+// 6. .gg-no-results-reset clears #gg-search, resets Near Me UI, restores #gg-discipline to 'gravel', and restores gravel races
 window.activateNearMe();
 nearMeStatus.textContent = 'Within 500 mi';
 searchEl.value = 'definitely-no-match-xyz';
@@ -800,15 +910,19 @@ const noResBtn = makeElement('button');
 noResBtn.className = 'gg-no-results-reset';
 clickEl(noResBtn);
 
+const gravelCount = races.filter(r => (r.discipline || 'gravel') === 'gravel').length;
 const resetRestored =
   searchEl.value === '' &&
+  discSel.value === 'gravel' &&
+  !lastReplaceUrl.includes('discipline=') &&
   !nearMeBtn.classList.contains('active') &&
   nearMeBtn.textContent === 'NEAR ME' &&
   nearMeRadiusSel.style.display === 'none' &&
   nearMeStatus.textContent === '' &&
-  countEl.textContent === races.length + ' races found';
+  countEl.textContent === gravelCount + ' races found';
 
 console.log(JSON.stringify({
+  initialDiscGravel,
   cardSafe,
   calSafe,
   cmpSafe,
@@ -827,6 +941,7 @@ console.log(JSON.stringify({
         assert out.returncode == 0, out.stderr
         res = json.loads(out.stdout.strip().splitlines()[-1])
         assert res == {
+            "initialDiscGravel": True,
             "cardSafe": True,
             "calSafe": True,
             "cmpSafe": True,
@@ -847,23 +962,41 @@ console.log(JSON.stringify({
         assert len(wp_js_files) >= 7
         assert len(py_files) >= 160
 
-        pat_js_inline_on = re.compile(r"(?<![.\w$])\bon[a-z]{2,}\s*=", re.I)
+        pat_js_inline_on = re.compile(
+            r"(?<![.\w$])\bon[a-z]{2,}\s*=|\.setAttribute\s*\(\s*['\"`]on[a-z]{2,}['\"`]",
+            re.I,
+        )
         pat_py_inline_on = re.compile(
-            r"<[^>\n]*\bon[a-z]{2,}\s*=|(?<![.\w$])\bon[a-z]{2,}\s*=\s*(?:['\"`]|f['\"]|[A-Za-z_$][\w$.]*\()",
+            r"<[^>]*\bon[a-z]{2,}\s*=|(?<![.\w$])\bon[a-z]{2,}\s*=\s*(?:['\"`]|f['\"]|[A-Za-z_$][\w$.]*\()|\.setAttribute\s*\(\s*['\"`]on[a-z]{2,}['\"`]",
             re.I,
         )
         pat_dom_sink = re.compile(
-            r"(?:\.(?:inner|outer)HTML|\[['\"`](?:inner|outer)HTML['\"`]\]|\.srcdoc|\[['\"`]srcdoc['\"`]\])\s*[+]?=|\b(?:insertAdjacentHTML|document\.write(?:ln)?|createContextualFragment)\s*\(",
+            r"(?:\.(?:inner|outer)HTML|\[['\"`](?:inner|outer)HTML['\"`]\]|\.srcdoc|\[['\"`]srcdoc['\"`]\])\s*[+]?=|\.setAttribute\s*\(\s*['\"`]srcdoc['\"`]|\b(?:insertAdjacentHTML|document\.write(?:ln)?|createContextualFragment)\s*\(|(?:document\s*\[['\"`]write(?:ln)?['\"`]\]|\[['\"`](?:insertAdjacentHTML|createContextualFragment)['\"`]\])\s*\(|\bDOMParser\s*\(\s*\)\s*\.parseFromString\s*\(|\bparseFromString\s*\([^;]*['\"`]text/html['\"`]",
             re.S,
         )
         pat_forbidden_sink = re.compile(
-            r"(?:\.outerHTML|\[['\"`]outerHTML['\"`]\]|\.srcdoc|\[['\"`]srcdoc['\"`]\])\s*[+]?=|\b(?:document\.write(?:ln)?|createContextualFragment)\s*\(",
+            r"(?:\.outerHTML|\[['\"`]outerHTML['\"`]\]|\.srcdoc|\[['\"`]srcdoc['\"`]\])\s*[+]?=|\.setAttribute\s*\(\s*['\"`]srcdoc['\"`]|\b(?:document\.write(?:ln)?|createContextualFragment)\s*\(|(?:document\s*\[['\"`]write(?:ln)?['\"`]\]|\[['\"`]createContextualFragment['\"`]\])\s*\(|\bDOMParser\s*\(\s*\)\s*\.parseFromString\s*\(|\bparseFromString\s*\([^;]*['\"`]text/html['\"`]",
             re.S,
         )
         pat_unsafe_js_sink_rhs = re.compile(
-            r"(?:\.innerHTML|\[['\"`]innerHTML['\"`]\]|\binsertAdjacentHTML)\s*(?:[+]?=|\()\s*[^;\n]*(?:\$\{|location\.search|URLSearchParams)",
+            r"(?:\.innerHTML|\[['\"`]innerHTML['\"`]\]|\binsertAdjacentHTML|\[['\"`]insertAdjacentHTML['\"`]\])\s*(?:[+]?=|\()\s*(?:[^'\"`;&\n]|'[^'\n]*'|\"[^\"\n]*\"|`[^`$\n]*`|&[a-zA-Z0-9#]+;|&|(?<=[+=,(])[ \t]*\n|\n(?=[ \t]*[+=,)]))*?(?:`[^`]*\$\{|\$\{|location\.(?:search|hash)|document\.URL|window\.name|URLSearchParams)",
             re.S,
         )
+        pat_tainted_js_var = re.compile(
+            r"(?:^|[;\n])[ \t]*(?:(?:const|let|var)[ \t]+)?([A-Za-z_$][\w$]*)[ \t]*[+]?=[ \t]*(?:[^'\"`;\n]|'[^'\n]*'|\"[^\"\n]*\")*?(?:`[^`]*\$\{|location\.(?:search|hash)|document\.URL|window\.name|URLSearchParams)",
+        )
+
+        def find_tainted_sink_writes(text: str) -> list[str]:
+            hits: list[str] = []
+            for m in pat_tainted_js_var.finditer(text):
+                var = m.group(1)
+                sink = re.search(
+                    rf"(?:\.innerHTML|\[['\"`]innerHTML['\"`]\]|\binsertAdjacentHTML|\[['\"`]insertAdjacentHTML['\"`]\])\s*(?:[+]?=|\([^,]*,)\s*\b{re.escape(var)}\b",
+                    text,
+                )
+                if sink:
+                    hits.append(f"{var} -> {sink.group(0).strip()}")
+            return hits
 
         # Self-test guard regexes against known adversarial bypass vectors.
         assert pat_js_inline_on.search('<div ondblclick="alert(1)">')
@@ -871,14 +1004,36 @@ console.log(JSON.stringify({
         assert pat_js_inline_on.search(
             'img.onload = function() { d.innerHTML = "<img src=x onclick=alert(1)>"; };'
         )
+        assert pat_js_inline_on.search("btn.setAttribute('onclick', 'alert(1)');")
+        assert pat_js_inline_on.search('btn.setAttribute("onmouseover", handler);')
+        assert pat_py_inline_on.search('html = f"""<div\n  onclick={handler}>"""')
+        assert pat_py_inline_on.search("btn.setAttribute('onclick', 'alert(1)');")
         assert pat_dom_sink.search('el[`innerHTML`] = x;')
         assert pat_dom_sink.search("el['innerHTML'] = x;")
         assert pat_dom_sink.search("range.createContextualFragment(x);")
         assert pat_dom_sink.search("iframe.srcdoc = x;")
+        assert pat_dom_sink.search("iframe.setAttribute('srcdoc', userInput);")
+        assert pat_dom_sink.search('iframe.setAttribute("srcdoc", userInput);')
         assert pat_dom_sink.search("el.innerHTML\n  = x;")
+        assert pat_dom_sink.search("el['insertAdjacentHTML']('beforeend', userInput);")
+        assert pat_dom_sink.search('el["insertAdjacentHTML"]("beforeend", userInput);')
+        assert pat_dom_sink.search("document['write'](userInput);")
+        assert pat_dom_sink.search("new DOMParser().parseFromString(userInput, 'text/html');")
         assert pat_forbidden_sink.search("range.createContextualFragment(x);")
         assert pat_forbidden_sink.search("iframe.srcdoc = x;")
+        assert pat_forbidden_sink.search("iframe.setAttribute('srcdoc', userInput);")
+        assert pat_forbidden_sink.search("document['write'](userInput);")
+        assert pat_forbidden_sink.search('document["writeln"](userInput);')
+        assert pat_forbidden_sink.search("new DOMParser().parseFromString(userInput, 'text/html');")
+        assert pat_forbidden_sink.search("parser.parseFromString(userInput, 'text/html');")
         assert pat_unsafe_js_sink_rhs.search("el.innerHTML = `${location.search}`;")
+        assert pat_unsafe_js_sink_rhs.search('el.innerHTML = "&nbsp;" + `${location.search}`;')
+        assert pat_unsafe_js_sink_rhs.search("el.innerHTML = `&nbsp;${location.search}`;")
+        assert pat_unsafe_js_sink_rhs.search("el.innerHTML = '<div>' + location.hash + '</div>';")
+        assert pat_unsafe_js_sink_rhs.search("el.innerHTML = document.URL;")
+        assert pat_unsafe_js_sink_rhs.search("el['insertAdjacentHTML']('beforeend', window.name);")
+        assert pat_unsafe_js_sink_rhs.search('el.innerHTML = `\n  <div>${location.search}</div>\n`;')
+        assert find_tainted_sink_writes("const html = `<div>${location.search}</div>`;\nel.innerHTML = html;")
 
         # Pre-existing verified-safe static inline handlers in wordpress/**/*.py only.
         # Zero inline handlers are allowed in web/**/*.js or wordpress/**/*.js.
@@ -921,6 +1076,8 @@ console.log(JSON.stringify({
                 forbidden_hits.append((rel, line_no, m.group(0).strip()))
             for m in pat_unsafe_js_sink_rhs.finditer(text):
                 unsafe_js_sink_hits.append((rel, m.group(0).strip()))
+            for taint_hit in find_tainted_sink_writes(text):
+                unsafe_js_sink_hits.append((rel, taint_hit))
             if inline_count:
                 observed_js_inline[rel] = inline_count
             if sink_count:
@@ -934,16 +1091,20 @@ console.log(JSON.stringify({
             for m in pat_forbidden_sink.finditer(text):
                 line_no = text.count("\n", 0, m.start()) + 1
                 forbidden_hits.append((rel, line_no, m.group(0).strip()))
+            for m in pat_unsafe_js_sink_rhs.finditer(text):
+                unsafe_js_sink_hits.append((rel, m.group(0).strip()))
+            for taint_hit in find_tainted_sink_writes(text):
+                unsafe_js_sink_hits.append((rel, taint_hit))
             if inline_count:
                 observed_py_inline[rel] = inline_count
             if sink_count:
                 observed_sinks[rel] = sink_count
 
         assert forbidden_hits == [], (
-            f"Forbidden outerHTML/srcdoc/document.write/createContextualFragment sinks: {forbidden_hits}"
+            f"Forbidden outerHTML/srcdoc/document.write/createContextualFragment/DOMParser sinks: {forbidden_hits}"
         )
         assert unsafe_js_sink_hits == [], (
-            f"Unsafe template-literal/location.search DOM sink writes in JS: {unsafe_js_sink_hits}"
+            f"Unsafe template-literal/location/URLSearchParams DOM sink writes: {unsafe_js_sink_hits}"
         )
         assert observed_js_inline == {}, (
             f"Inline on*= handlers found in web/**/*.js or wordpress/**/*.js: {observed_js_inline}"

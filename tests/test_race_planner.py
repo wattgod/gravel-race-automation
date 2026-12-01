@@ -61,21 +61,23 @@ def test_pilot_statuses_are_imported():
     assert SHOWN, "no eligible or flagged race imported"
 
 
-def test_every_tier1_race_is_in_the_rollout_and_nothing_else():
+def test_every_rollout_tier_race_is_in_status_and_nothing_else():
     """Independent of the importer: read the race profiles themselves."""
-    tier1 = set()
+    tiers = set(json.loads((ROOT / "data/planner/rollout.json").read_text())["tiers"])
+    expected = set()
     for path in (ROOT / "race-data").glob("*.json"):
         rating = json.loads(path.read_text()).get("race", {}).get("gravel_god_rating", {})
         try:
-            if float(rating.get("tier")) == 1:
-                tier1.add(path.stem)
+            if int(float(rating.get("tier"))) in tiers:
+                expected.add(path.stem)
         except (TypeError, ValueError):
             pass
-    assert len(tier1) >= 20, "Tier 1 list looks wrong"
-    assert set(STATUS["races"]) == tier1, "every Tier 1 race has an imported status, and only those"
-    # A race outside Tier 1 keeps its calculator.
-    other = sorted(p.stem for p in (ROOT / "race-data").glob("*.json") if p.stem not in tier1)[0]
-    assert 'id="finish-time"' not in page(other)
+    assert len(expected) >= 20, "rollout race list looks wrong"
+    assert set(STATUS["races"]) == expected, "every race in rollout tiers has an imported status, and only those"
+    # A race with no bundle keeps its calculator.
+    no_bundle = sorted(s for s, v in STATUS["races"].items() if v["status"] == "no bundle")
+    assert no_bundle, "expected at least one no-bundle race"
+    assert 'id="finish-time"' not in page(no_bundle[0])
 
 
 @pytest.mark.parametrize("slug", SHOWN)

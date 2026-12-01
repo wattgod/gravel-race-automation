@@ -49,12 +49,13 @@ for (const [slug, s] of Object.entries(status.races)) {
   const fail = core.runOnce(E, D, { np: -5, m: 85, cda: 0.332, cap: course.engine.cap, share: 0, heatKeep: 0 });
   res.solver_fail = { ok: fail.ok, why: fail.why || null, has_time: fail.total != null };
   const noTime = (c) => { const x = core.estimate(E, c, rider, opts); return { ok: x.ok, why: x.why || null, has_time: !!(x.mid && x.mid.total) }; };
-  // Weather that stops at the first hour after the start: even a short ride
-  // (under three hours) runs past the model's 90-minute reach, so it is not covered.
+  // Weather that stops before the start hour (at least 1 h before a whole-hour
+  // start, or on the preceding hour for a mid-hour start): even a short 1.5–2 h
+  // race runs past the model's 90-minute reach, so it is not covered.
   const short = JSON.parse(JSON.stringify(course));
   for (const w of short.weather.editions[0].openmeteo) {
     const h = w.hourly, i = h.time.findIndex(t => Date.parse(t + 'Z') / 1000 - w.utc_offset_seconds >= Date.parse(short.weather.editions[0].start_iso) / 1000);
-    for (const k of Object.keys(h)) h[k] = h[k].slice(0, i + 1);
+    for (const k of Object.keys(h)) h[k] = h[k].slice(0, Math.max(1, i));
   }
   res.uncovered = noTime(short);
   // Weather with no hours at all.

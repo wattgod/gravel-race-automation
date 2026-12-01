@@ -11,11 +11,11 @@
   "aid_stations": null,
   "cutoff_time": null,
   "distances_offered": [
-    "70 km",
-    "105 km",
-    "90 km"
+    "70 km (Stage 1)",
+    "105 km (Stage 2)",
+    "90 km (Stage 3)"
   ],
   "source_url_title": "Ardenne Gravel Stages",
   "extraction_model": "thinkingmachines/inkling-2-mini",
-  "extraction_cost_usd": 0.0014751
+  "extraction_cost_usd": 0.00117024
 }

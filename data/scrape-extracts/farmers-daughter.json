@@ -2,7 +2,7 @@
   "next_edition_date": null,
   "distance_mi": 65,
   "elevation_ft": 6400,
-  "registration_status": null,
+  "registration_status": "coming_soon",
   "registration_cost": null,
   "field_size": null,
   "start_time": "09:00 AM",
@@ -11,9 +11,9 @@
   "aid_stations": 3,
   "cutoff_time": null,
   "distances_offered": [
-    "65 miles"
+    "65 mi"
   ],
   "source_url_title": "THE FARMER’S DAUGHTER GRAVEL GRINDER",
   "extraction_model": "thinkingmachines/inkling-2-mini",
-  "extraction_cost_usd": 0.0009078
+  "extraction_cost_usd": 0.0003972
 }

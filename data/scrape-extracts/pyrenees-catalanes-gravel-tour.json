@@ -2,21 +2,21 @@
   "next_edition_date": null,
   "distance_mi": null,
   "elevation_ft": null,
-  "registration_status": "closed",
-  "registration_cost": "50 €",
-  "field_size": "600 participants limit across the event",
+  "registration_status": "open",
+  "registration_cost": "€50",
+  "field_size": "600-rider event cap across event formats",
   "start_time": null,
   "official_site_confirmed": true,
-  "location": "Font-Romeu, Pyrénées-Orientales, France",
+  "location": "Font-Romeu, France",
   "aid_stations": null,
-  "cutoff_time": null,
+  "cutoff_time": "Online registration closes 2026-09-25 11:00; on-site gravel/rando Friday 2026-09-25 14:00-19:00 and Saturday 2026-09-26 08:30-11:30",
   "distances_offered": [
-    "Gravel - La Gran",
-    "Gravel - La Medio",
-    "Gravel - La Pyrénées Catalanes",
-    "Gravel - La Rando"
+    "Gran Fondo",
+    "Medio Fondo",
+    "Pyrénées Catalanes",
+    "Randonnée"
   ],
   "source_url_title": null,
   "extraction_model": "thinkingmachines/inkling-2-mini",
-  "extraction_cost_usd": 0.0068475
+  "extraction_cost_usd": 0.00288576
 }

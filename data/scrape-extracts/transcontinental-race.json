@@ -2,16 +2,18 @@
   "next_edition_date": null,
   "distance_mi": 2485,
   "elevation_ft": null,
-  "registration_status": null,
+  "registration_status": "coming_soon",
   "registration_cost": null,
   "field_size": null,
   "start_time": null,
   "official_site_confirmed": true,
-  "location": "Trondheim, Norway",
+  "location": "Across Europe",
   "aid_stations": null,
   "cutoff_time": null,
-  "distances_offered": null,
+  "distances_offered": [
+    "~4000 km"
+  ],
   "source_url_title": "The Transcontinental Race",
   "extraction_model": "thinkingmachines/inkling-2-mini",
-  "extraction_cost_usd": 0.0020511
+  "extraction_cost_usd": 0.00145746
 }

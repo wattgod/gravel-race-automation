@@ -2,7 +2,7 @@
   "next_edition_date": null,
   "distance_mi": null,
   "elevation_ft": null,
-  "registration_status": null,
+  "registration_status": "closed",
   "registration_cost": null,
   "field_size": null,
   "start_time": null,
@@ -13,5 +13,5 @@
   "distances_offered": null,
   "source_url_title": null,
   "extraction_model": "thinkingmachines/inkling-2-mini",
-  "extraction_cost_usd": 0.0066747
+  "extraction_cost_usd": 0.0027168
 }

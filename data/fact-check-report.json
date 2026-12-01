@@ -101,8 +101,15 @@
   },
   {
     "slug": "d2r2",
-    "fields": {},
-    "summary": "NO_DATA"
+    "fields": {
+      "distance_mi": {
+        "classification": "CONFIRM",
+        "detail": "profile=115.0, scraped=112.0, diff=3.0mi",
+        "profile": 115,
+        "scraped": 112
+      }
+    },
+    "summary": "CONFIRM"
   },
   {
     "slug": "dirty-reiver",
@@ -118,13 +125,13 @@
     "slug": "falling-leaves-lahti",
     "fields": {
       "date_specific": {
-        "classification": "STALE_DATE",
-        "detail": "profile=2026: September 12 (Saturday); no 2027 Falling Leaves date published, scraped=2027-09-11",
-        "profile": "2026: September 12 (Saturday); no 2027 Falling Leaves date published",
+        "classification": "CONFIRM",
+        "detail": "profile=2027: September 11, scraped=2027-09-11",
+        "profile": "2027: September 11",
         "scraped": "2027-09-11"
       }
     },
-    "summary": "STALE_DATE"
+    "summary": "CONFIRM"
   },
   {
     "slug": "farmers-daughter",
@@ -228,15 +235,8 @@
   },
   {
     "slug": "grinduro",
-    "fields": {
-      "registration": {
-        "classification": "ENRICHABLE",
-        "detail": "scraped=coming_soon",
-        "profile": null,
-        "scraped": "coming_soon"
-      }
-    },
-    "summary": "ENRICHABLE"
+    "fields": {},
+    "summary": "NO_DATA"
   },
   {
     "slug": "grinduro-california",
@@ -299,15 +299,8 @@
   },
   {
     "slug": "hysk-gravel-classic-yakurai",
-    "fields": {
-      "start_time": {
-        "classification": "ENRICHABLE",
-        "detail": "scraped=06:30 AM",
-        "profile": null,
-        "scraped": "06:30 AM"
-      }
-    },
-    "summary": "ENRICHABLE"
+    "fields": {},
+    "summary": "NO_DATA"
   },
   {
     "slug": "jeroboam",
@@ -317,15 +310,9 @@
         "detail": "profile=186.0, scraped=186.0, diff=0.0mi",
         "profile": 186,
         "scraped": 186
-      },
-      "registration": {
-        "classification": "ENRICHABLE",
-        "detail": "scraped=open",
-        "profile": null,
-        "scraped": "open"
       }
     },
-    "summary": "ENRICHABLE"
+    "summary": "CONFIRM"
   },
   {
     "slug": "just-gravel",
@@ -336,6 +323,24 @@
     "slug": "la-dromoise-gravel",
     "fields": {},
     "summary": "NO_DATA"
+  },
+  {
+    "slug": "lowell-classic",
+    "fields": {
+      "distance_mi": {
+        "classification": "CONFIRM",
+        "detail": "profile=100.0, scraped=100.0, diff=0.0mi",
+        "profile": 100,
+        "scraped": 100
+      },
+      "date_specific": {
+        "classification": "STALE_DATE",
+        "detail": "profile=2026: October 24, scraped=2027-10-30",
+        "profile": "2026: October 24",
+        "scraped": "2027-10-30"
+      }
+    },
+    "summary": "STALE_DATE"
   },
   {
     "slug": "mammoth-tuff",
@@ -392,9 +397,15 @@
         "detail": "profile=104.2, scraped=104.0, diff=0.2mi",
         "profile": 104.2,
         "scraped": 104
+      },
+      "date_specific": {
+        "classification": "STALE_DATE",
+        "detail": "profile=2026: May 30 (completed; next edition not announced), scraped=2027-05-15",
+        "profile": "2026: May 30 (completed; next edition not announced)",
+        "scraped": "2027-05-15"
       }
     },
-    "summary": "CONFIRM"
+    "summary": "STALE_DATE"
   },
   {
     "slug": "rebeccas-private-idaho",
@@ -412,6 +423,29 @@
       }
     },
     "summary": "CONFIRM"
+  },
+  {
+    "slug": "ruby-roubaix",
+    "fields": {
+      "distance_mi": {
+        "classification": "CONFIRM",
+        "detail": "profile=62.0, scraped=62.0, diff=0.0mi",
+        "profile": 62,
+        "scraped": 62
+      },
+      "elevation_ft": {
+        "classification": "CONFIRM",
+        "detail": "profile=4365.0, scraped=4365.0, diff=0ft",
+        "profile": 4365,
+        "scraped": 4365
+      }
+    },
+    "summary": "CONFIRM"
+  },
+  {
+    "slug": "salida-76",
+    "fields": {},
+    "summary": "NO_DATA"
   },
   {
     "slug": "sea-otter-gravel",
@@ -461,19 +495,13 @@
         "scraped": 98400
       },
       "date_specific": {
-        "classification": "STALE_DATE",
-        "detail": "profile=TBD — official event window is 28 May through 6 June 2027; exact race start date is not yet separated from accreditation, scraped=2027-05-28",
-        "profile": "TBD — official event window is 28 May through 6 June 2027; exact race start date is not yet separated from accreditation",
+        "classification": "CONFIRM",
+        "detail": "profile=2027: May 28, scraped=2027-05-28",
+        "profile": "2027: May 28",
         "scraped": "2027-05-28"
-      },
-      "registration": {
-        "classification": "ENRICHABLE",
-        "detail": "scraped=open",
-        "profile": null,
-        "scraped": "open"
       }
     },
-    "summary": "STALE_DATE"
+    "summary": "CONFIRM"
   },
   {
     "slug": "transcontinental-race",
@@ -491,13 +519,13 @@
     "slug": "unbound-100",
     "fields": {
       "date_specific": {
-        "classification": "STALE_DATE",
-        "detail": "profile=2026: May 30 (SATURDAY, CONFIRMED, ~103mi/4,373ft per that year's route — unboundgravel.com/results); 2027 dates within the June 3-6, 2027 event weekend not yet announced, per unboundgravel.com ('2027 routes are in the works'), scraped=2027-06-05",
-        "profile": "2026: May 30 (SATURDAY, CONFIRMED, ~103mi/4,373ft per that year's route — unboundgravel.com/results); 2027 dates within the June 3-6, 2027 event weekend not yet announced, per unboundgravel.com ('2027 routes are in the works')",
+        "classification": "CONFIRM",
+        "detail": "profile=2027: June 5, scraped=2027-06-05",
+        "profile": "2027: June 5",
         "scraped": "2027-06-05"
       }
     },
-    "summary": "STALE_DATE"
+    "summary": "CONFIRM"
   },
   {
     "slug": "unbound-200",

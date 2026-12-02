@@ -219,6 +219,72 @@ def _safe(fn):
 
 # ── Collectors ──────────────────────────────────────────────────────────
 
+SOCIAL_SOURCE_ALIASES = {
+    "x": {"x", "t.co", "twitter", "twitter.com", "x.com", "mobile.twitter.com"},
+    "instagram": {"instagram", "ig", "l.instagram.com", "m.instagram.com", "instagram.com"},
+    "substack_notes": {"substack_notes", "substack", "substack.com"},
+    "other_social": {"facebook", "l.facebook.com", "m.facebook.com", "reddit", "reddit.com", "linkedin", "linkedin.com", "youtube", "youtube.com", "threads", "bluesky", "bsky.app"},
+}
+SOCIAL_KILL_GATE_PCT = 10.0
+
+
+def summarize_social_sessions(sources_28d: dict[str, int], total_sessions_28d: int) -> dict:
+    """Summarize 28-day social-driven sessions by canonical source & 10% kill gate."""
+    by_source = {"x": 0, "instagram": 0, "substack_notes": 0, "other_social": 0}
+    for raw_src, count in (sources_28d or {}).items():
+        s = str(raw_src or "").strip().lower()
+        n = int(count or 0)
+        if n <= 0:
+            continue
+        for bucket, aliases in SOCIAL_SOURCE_ALIASES.items():
+            if s in aliases or any(s.endswith("." + a) for a in aliases if "." in a):
+                by_source[bucket] += n
+                break
+    social_total = sum(by_source.values())
+    share_pct = round((social_total / total_sessions_28d) * 100, 2) if total_sessions_28d > 0 else 0.0
+    return {
+        "sessions_28d": social_total,
+        "total_sessions_28d": int(total_sessions_28d),
+        "share_pct": share_pct,
+        "by_source": by_source,
+        "kill_gate_pct": SOCIAL_KILL_GATE_PCT,
+        "kill_gate_met": share_pct >= SOCIAL_KILL_GATE_PCT,
+    }
+
+
+def collect_endure_social_ga4() -> dict:
+    """Collect 28-day GA4 social sessions for endurelabs.app when ENDURE_GA4_PROPERTY_ID is set."""
+    prop = os.environ.get("ENDURE_GA4_PROPERTY_ID", "").strip()
+    if not prop:
+        return {"ok": False, "error": "ENDURE_GA4_PROPERTY_ID not set"}
+    creds = os.environ.get("GA4_CREDENTIALS", str(PROJECT_ROOT / "ga4-credentials.json"))
+    if not Path(creds).exists():
+        return {"ok": False, "error": f"GA4 credentials not found at {creds}"}
+    from google.analytics.data_v1beta import BetaAnalyticsDataClient
+    from google.analytics.data_v1beta.types import DateRange, Dimension, Metric, RunReportRequest
+
+    client = BetaAnalyticsDataClient.from_service_account_json(creds)
+    y = (date.today() - timedelta(days=1)).isoformat()
+    m_ago = (date.today() - timedelta(days=28)).isoformat()
+    tot_resp = client.run_report(RunReportRequest(
+        property=f"properties/{prop}",
+        date_ranges=[DateRange(start_date=m_ago, end_date=y)],
+        metrics=[Metric(name="sessions")],
+    ))
+    total_28d = int(tot_resp.rows[0].metric_values[0].value) if tot_resp.rows else 0
+    src_resp = client.run_report(RunReportRequest(
+        property=f"properties/{prop}",
+        date_ranges=[DateRange(start_date=m_ago, end_date=y)],
+        metrics=[Metric(name="sessions")],
+        dimensions=[Dimension(name="sessionSource")],
+        limit=100,
+    ))
+    sources = {r.dimension_values[0].value: int(r.metric_values[0].value) for r in src_resp.rows}
+    out = summarize_social_sessions(sources, total_28d)
+    out["ok"] = True
+    return out
+
+
 def collect_ga4(brand: str) -> dict:
     from google.analytics.data_v1beta import BetaAnalyticsDataClient
     from google.analytics.data_v1beta.types import (
@@ -364,6 +430,14 @@ def collect_ga4(brand: str) -> dict:
     channel_mix = {r.dimension_values[0].value: int(r.metric_values[0].value)
                    for r in channels.rows}
 
+    try:
+        src_28d_resp = run(["sessions"], ["sessionSource"], date_from=m_ago, date_to=y, limit=100)
+        sources_28d = {r.dimension_values[0].value: int(r.metric_values[0].value)
+                       for r in src_28d_resp.rows}
+        social_28d = summarize_social_sessions(sources_28d, sessions_28d)
+    except Exception:
+        social_28d = summarize_social_sessions({}, sessions_28d)
+
     landing = run(["sessions"], ["landingPagePlusQueryString"], limit=6)
     top_landing = [{"path": r.dimension_values[0].value.split("?")[0],
                     "sessions": int(r.metric_values[0].value)} for r in landing.rows]
@@ -446,6 +520,7 @@ def collect_ga4(brand: str) -> dict:
         "top_landing": top_landing,
         "sessions_28d": sessions_28d,
         "funnel_28d": funnel_28d,
+        "social_28d": social_28d,
         "plan_funnel": plan,
     }
 
@@ -1345,6 +1420,37 @@ def render_report(collected: dict) -> str:
             f"- **{meta['label']} top landing:** {landing}.",
         ])
 
+    endure_social = collected.get("endure_social_ga4") or {}
+    has_social_data = bool(endure_social) or any(
+        isinstance(((collected.get("ga4") or {}).get(b) or {}).get("social_28d"), dict)
+        for b in BRANDS
+    )
+    if has_social_data:
+        lines.extend(["", "## SOCIAL (28D — 4 COMPANIES, 10% KILL GATE)"])
+        if endure_social.get("ok"):
+            src = endure_social.get("by_source") or {}
+            gate = "PASS" if endure_social.get("kill_gate_met") else "BELOW 10% GATE"
+            lines.append(
+                f"- **Endure Labs (`endurelabs.app`):** {endure_social.get('sessions_28d', 0)} social sessions / "
+                f"{endure_social.get('total_sessions_28d', 0)} total ({endure_social.get('share_pct', 0)}%, {gate}) — "
+                f"X {src.get('x', 0)}, IG {src.get('instagram', 0)}, Substack {src.get('substack_notes', 0)}."
+            )
+        else:
+            lines.append("- **Endure Labs (`endurelabs.app`):** set `ENDURE_GA4_PROPERTY_ID` secret to enable GA4 social session tracking.")
+        for brand, meta in BRANDS.items():
+            g = (collected.get("ga4") or {}).get(brand) or {}
+            s = g.get("social_28d")
+            if not g.get("ok") or not isinstance(s, dict):
+                lines.append(f"- **{meta['label']}:** social GA4 unavailable.")
+                continue
+            src = s.get("by_source") or {}
+            gate = "PASS" if s.get("kill_gate_met") else "BELOW 10% GATE"
+            lines.append(
+                f"- **{meta['label']}:** {s.get('sessions_28d', 0)} social sessions / "
+                f"{s.get('total_sessions_28d', 0)} total ({s.get('share_pct', 0)}%, {gate}) — "
+                f"X {src.get('x', 0)}, IG {src.get('instagram', 0)}, Substack {src.get('substack_notes', 0)}."
+            )
+
     lines.extend(["", "## ORDER PROCESSING (LOCAL RECORDS)"])
     ledger = collected.get("commerce_ledger") or {}
     if not ledger.get("ok"):
@@ -2212,6 +2318,7 @@ def main() -> int:
         "date": today,
         "measurement_epochs": measurement_epochs_for_report(today),
         "ga4": {b: _safe(lambda b=b: collect_ga4(b)) for b in BRANDS},
+        "endure_social_ga4": _safe(collect_endure_social_ga4),
         "checkout": {b: _safe(lambda b=b: collect_checkout(b)) for b in BRANDS},
         "mission_control": _safe(collect_mission_control),
         "commerce_ledger": _safe(collect_commerce_ledger),

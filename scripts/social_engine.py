@@ -666,15 +666,40 @@ def render_endure_card(variant: str = "stack", out_dir: Path | None = None) -> P
 
     variant='stack': Five separate tools (~$899+/yr) vs Endure Labs ($199/yr = $16.58/mo)
     variant='audit': "Know when to go." free /second-opinion readiness & audit card
+    variant='coaches': "$0 coach platform fee · Coach 40 athletes in the time of 10"
     """
     b = BRANDS["endure"]
     img = Image.new("RGB", (W, H), b["bg"])
     d = ImageDraw.Draw(img)
     ink = b["ink"]
     cobalt = b["accent"]
-    margin = _draw_frame(d, b, label_override="ENDURE LABS", tag_right="KNOW WHEN TO GO.")
+    tag = "FOR COACHES" if variant == "coaches" else "KNOW WHEN TO GO."
+    margin = _draw_frame(d, b, label_override="ENDURE LABS", tag_right=tag)
 
-    if variant == "audit":
+    if variant == "coaches":
+        y = margin + 148
+        hf = _font(False, 86, bold=True)
+        for line in _wrap(d, "SEE THE ROSTER. KEEP THE JUDGMENT.", hf, W - 2 * margin - 80):
+            d.text((margin + 40, y), line, font=hf, fill=ink)
+            y += 96
+
+        y += 24
+        pillars = [
+            ("$0 PLATFORM FEE", "Coach accounts are free. Zero per-athlete software fee."),
+            ("40 IN THE TIME OF 10", "One review surface for plans, readiness, and completed work."),
+            ("YOUR METHODOLOGY", "Endure surfaces what changed. You keep the final say."),
+        ]
+        for head, body in pillars:
+            d.rectangle([margin + 40, y, W - margin - 40, y + 126], fill=b["surface"], outline=ink, width=3)
+            d.text((margin + 64, y + 20), head, font=_font(True, 28, bold=True), fill=cobalt)
+            d.text((margin + 64, y + 66), body, font=_font(False, 27, bold=False), fill=ink)
+            y += 146
+
+        band_y = H - margin - 205
+        d.line([margin + 40, band_y, W - margin - 40, band_y], fill=ink, width=3)
+        d.text((margin + 40, band_y + 26), "CREATE A FREE COACH ACCOUNT", font=_font(True, 44, bold=True), fill=cobalt)
+        d.text((margin + 40, band_y + 96), "endurelabs.app/coaches  ·  wholesale roster seats optional", font=_font(True, 24, bold=True), fill=ink)
+    elif variant == "audit":
         y = margin + 150
         hf = _font(False, 86, bold=True)
         for line in _wrap(d, "DATA WITHOUT A DECISION IS JUST HOMEWORK.", hf, W - 2 * margin - 80):
@@ -919,7 +944,22 @@ def post_text(race: dict, brand: str, kind: str) -> dict[str, str]:
 
 def endure_post_text(variant: str) -> dict[str, str]:
     """Charter-compliant Endure Labs social copy (zero competitor names)."""
-    if variant == "audit":
+    if variant == "coaches":
+        url_x = utm_url("https://endurelabs.app/coaches", "x", "endure_coaches")
+        url_sub = utm_url("https://endurelabs.app/coaches", "substack_notes", "endure_coaches")
+        x = (
+            f"Coaches shouldn't pay software taxes to scale their roster. Endure Labs has "
+            f"$0 coach platform fees, zero per-athlete software fees, and is built to coach "
+            f"40 athletes in the time of 10: {url_x}"
+        )
+        ig = (
+            "See the roster. Keep the judgment.\n\n"
+            "$0 coach platform fee. Zero per-athlete software fee. Endure Labs pulls each "
+            "athlete's plan, completed work, and daily readiness into one review surface — "
+            "built to coach 40 athletes in the time of 10.\n\nLink in bio."
+        )
+        sub = x.replace(url_x, url_sub)
+    elif variant == "audit":
         url_x = utm_url("https://endurelabs.app/second-opinion", "x", "endure_audit")
         url_sub = utm_url("https://endurelabs.app/second-opinion", "substack_notes", "endure_audit")
         x = (
@@ -1020,12 +1060,47 @@ def countdown_candidates(
     return out
 
 
+def _pick_daily_score_reveal(brand: str, ref_day: date) -> dict | None:
+    """Deterministically pick a scored race for a brand when it has no countdown hit today."""
+    race_dir = BRANDS[brand]["root"] / "race-data"
+    if not race_dir.is_dir():
+        return None
+    slugs = sorted(p.stem for p in race_dir.glob("*.json") if not p.stem.startswith("_"))
+    if not slugs:
+        return None
+    start = ref_day.toordinal() % len(slugs)
+    for offset in range(len(slugs)):
+        r = load_race(slugs[(start + offset) % len(slugs)], brand, today=ref_day)
+        if r and isinstance(r.get("score"), (int, float)):
+            return r
+    return None
+
+
 def build_daily_pack(today: date | None = None, out_dir: Path | None = None) -> list[dict]:
-    """Build a balanced daily cross-brand publishing pack (data-driven, auto_publish=True)."""
+    """Build a balanced daily 4-company publishing pack (Endure, Gravel God, Roadie Labs, XC Ski Labs).
+
+    Guarantees at least one ready-to-post item for every one of the 4 companies whenever
+    that brand's data directory is present.
+    """
     ref_day = today or date.today()
     queue: list[dict] = []
 
-    # 1. Countdown candidates across all 3 race brands (capped to 2 per brand)
+    # 1. Endure Labs (endurelabs.app) — daily rotation across stack / audit / coaches
+    endure_variants = ("stack", "audit", "coaches")
+    e_var = endure_variants[ref_day.toordinal() % len(endure_variants)]
+    e_card = render_endure_card(e_var, out_dir=out_dir)
+    queue.append({
+        "kind": f"endure_{e_var}",
+        "brand": "endure",
+        "company": "endurelabs.app",
+        "slug": e_var,
+        "card": _rel_card_path(e_card),
+        "text": endure_post_text(e_var),
+        "funnel_links": funnel_links("endure", campaign=f"endure_{e_var}"),
+        "auto_publish": True,
+    })
+
+    # 2. Countdown candidates across all 3 race brands (capped to 2 per brand)
     by_brand_counts: dict[str, int] = {}
     for race in countdown_candidates(today=ref_day):
         br = race["brand"]
@@ -1035,6 +1110,7 @@ def build_daily_pack(today: date | None = None, out_dir: Path | None = None) -> 
         queue.append({
             "kind": "countdown",
             "brand": br,
+            "company": BRANDS[br]["site"].replace("https://", ""),
             "slug": race["slug"],
             "race": race["name"],
             "card": _rel_card_path(card),
@@ -1044,7 +1120,27 @@ def build_daily_pack(today: date | None = None, out_dir: Path | None = None) -> 
         })
         by_brand_counts[br] = by_brand_counts.get(br, 0) + 1
 
-    # 2. One RIDERS SAY receipt card (Unbound 200 or first gravel race with curated quote)
+    # 2b. Guarantee every available race brand (gravel, road, xcski) gets a daily post
+    for br in RACE_BRANDS:
+        if by_brand_counts.get(br, 0) > 0:
+            continue
+        fallback = _pick_daily_score_reveal(br, ref_day)
+        if fallback:
+            card = render_card(fallback, br, "score", out_dir=out_dir)
+            queue.append({
+                "kind": "score",
+                "brand": br,
+                "company": BRANDS[br]["site"].replace("https://", ""),
+                "slug": fallback["slug"],
+                "race": fallback["name"],
+                "card": _rel_card_path(card),
+                "text": post_text(fallback, br, "score"),
+                "funnel_links": funnel_links(br, fallback["slug"], "db_score"),
+                "auto_publish": not bool(fallback.get("quip")),
+            })
+            by_brand_counts[br] = 1
+
+    # 3. One Gravel God RIDERS SAY receipt card (curated YouTube intel)
     rs_race = load_race("unbound-200", "gravel", today=ref_day)
     if rs_race and rs_race.get("rider_quotes"):
         rs_card = render_riders_say_card(rs_race, "gravel", out_dir=out_dir)
@@ -1052,6 +1148,7 @@ def build_daily_pack(today: date | None = None, out_dir: Path | None = None) -> 
             queue.append({
                 "kind": "riders_say",
                 "brand": "gravel",
+                "company": "gravelgodcycling.com",
                 "slug": rs_race["slug"],
                 "race": rs_race["name"],
                 "card": _rel_card_path(rs_card),
@@ -1060,30 +1157,24 @@ def build_daily_pack(today: date | None = None, out_dir: Path | None = None) -> 
                 "auto_publish": True,
             })
 
-    # 3. One Tier Rankings 2-slide carousel (XC Ski Labs top 5 during winter, else gravel)
-    rank_brand = "xcski" if (BRANDS["xcski"]["root"] / "race-data").is_dir() else "gravel"
-    slides, picks = render_rankings_carousel(rank_brand, mode="top", limit=5, out_dir=out_dir)
-    if slides:
-        queue.append({
-            "kind": "rankings_carousel",
-            "brand": rank_brand,
-            "mode": "top",
-            "cards": [_rel_card_path(p) for p in slides],
-            "text": rankings_post_text(rank_brand, "top", picks),
-            "funnel_links": funnel_links(rank_brand, campaign="db_rankings_top"),
-            "auto_publish": True,
-        })
-
-    # 4. One Endure Labs conversion card (5-app stack vs $199/yr)
-    e_card = render_endure_card("stack", out_dir=out_dir)
-    queue.append({
-        "kind": "endure_stack",
-        "brand": "endure",
-        "card": _rel_card_path(e_card),
-        "text": endure_post_text("stack"),
-        "funnel_links": funnel_links("endure", campaign="endure_stack"),
-        "auto_publish": True,
-    })
+    # 4. One 2-slide Tier Rankings IG carousel (rotates across available race brands)
+    avail_race_brands = [b for b in RACE_BRANDS if (BRANDS[b]["root"] / "race-data").is_dir()]
+    if avail_race_brands:
+        rank_brand = avail_race_brands[ref_day.toordinal() % len(avail_race_brands)]
+        rank_mode = "top" if ref_day.toordinal() % 2 == 0 else "bottom"
+        slides, picks = render_rankings_carousel(rank_brand, mode=rank_mode, limit=5, out_dir=out_dir)
+        if slides:
+            queue.append({
+                "kind": "rankings_carousel",
+                "brand": rank_brand,
+                "company": BRANDS[rank_brand]["site"].replace("https://", ""),
+                "slug": f"rankings-{rank_mode}",
+                "mode": rank_mode,
+                "cards": [_rel_card_path(p) for p in slides],
+                "text": rankings_post_text(rank_brand, rank_mode, picks),
+                "funnel_links": funnel_links(rank_brand, campaign=f"db_rankings_{rank_mode}"),
+                "auto_publish": True,
+            })
 
     return queue
 
@@ -1097,7 +1188,7 @@ def main() -> int:
     ap.add_argument("--riders-say", metavar="SLUG", help="Render one RIDERS SAY receipt card")
     ap.add_argument("--rankings", action="store_true", help="Render a 2-slide Tier Rankings carousel")
     ap.add_argument("--mode", choices=["top", "bottom"], default="top")
-    ap.add_argument("--endure", choices=["stack", "audit"], help="Render an Endure Labs conversion card")
+    ap.add_argument("--endure", choices=["stack", "audit", "coaches"], help="Render an Endure Labs conversion card")
     ap.add_argument("--receipt", metavar="ID", help="Render consented coaching receipt (requires GG_RECEIPTS_PATH)")
     ap.add_argument("--brand", choices=list(RACE_BRANDS), default="gravel")
     ap.add_argument("--preview", type=int, metavar="N", help="Render N sample cards per brand to ~/Downloads")

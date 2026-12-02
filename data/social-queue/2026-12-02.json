@@ -1,7 +1,27 @@
 [
   {
+    "kind": "endure_coaches",
+    "brand": "endure",
+    "company": "endurelabs.app",
+    "slug": "coaches",
+    "card": "data/social-cards/2026-12-02-endure-coaches.png",
+    "text": {
+      "x": "Coaches shouldn't pay software taxes to scale their roster. Endure Labs has $0 coach platform fees, zero per-athlete software fees, and is built to coach 40 athletes in the time of 10: https://endurelabs.app/coaches?utm_source=x&utm_medium=organic&utm_campaign=endure_coaches",
+      "instagram_caption": "See the roster. Keep the judgment.\n\n$0 coach platform fee. Zero per-athlete software fee. Endure Labs pulls each athlete's plan, completed work, and daily readiness into one review surface \u2014 built to coach 40 athletes in the time of 10.\n\nLink in bio.",
+      "substack_note": "Coaches shouldn't pay software taxes to scale their roster. Endure Labs has $0 coach platform fees, zero per-athlete software fees, and is built to coach 40 athletes in the time of 10: https://endurelabs.app/coaches?utm_source=substack_notes&utm_medium=organic&utm_campaign=endure_coaches"
+    },
+    "funnel_links": {
+      "endure_annual": "https://endurelabs.app/sign-up?utm_source=x&utm_medium=organic&utm_campaign=endure_coaches&interval=year&ref=endure",
+      "second_opinion": "https://endurelabs.app/second-opinion?utm_source=x&utm_medium=organic&utm_campaign=endure_coaches&ref=endure",
+      "pricing": "https://endurelabs.app/pricing?utm_source=x&utm_medium=organic&utm_campaign=endure_coaches",
+      "coaches": "https://endurelabs.app/coaches?utm_source=x&utm_medium=organic&utm_campaign=endure_coaches"
+    },
+    "auto_publish": true
+  },
+  {
     "kind": "countdown",
     "brand": "gravel",
+    "company": "gravelgodcycling.com",
     "slug": "dirty-30",
     "race": "Dirty 30",
     "card": "data/social-cards/2026-12-02-gravel-dirty-30-countdown.png",
@@ -23,6 +43,7 @@
   {
     "kind": "countdown",
     "brand": "gravel",
+    "company": "gravelgodcycling.com",
     "slug": "la-epica-gravel-grinder",
     "race": "La \u00c9pica Gravel Grinder",
     "card": "data/social-cards/2026-12-02-gravel-la-epica-gravel-grinder-countdown.png",
@@ -44,6 +65,7 @@
   {
     "kind": "countdown",
     "brand": "road",
+    "company": "roadielabs.com",
     "slug": "gran-fondo-florida",
     "race": "Gran Fondo Florida",
     "card": "data/social-cards/2026-12-02-road-gran-fondo-florida-countdown.png",
@@ -65,6 +87,7 @@
   {
     "kind": "countdown",
     "brand": "xcski",
+    "company": "xcskilabs.com",
     "slug": "kananaskis-ski-marathon",
     "race": "Kananaskis Ski Marathon",
     "card": "data/social-cards/2026-12-02-xcski-kananaskis-ski-marathon-countdown.png",
@@ -86,6 +109,7 @@
   {
     "kind": "riders_say",
     "brand": "gravel",
+    "company": "gravelgodcycling.com",
     "slug": "unbound-200",
     "race": "Unbound Gravel 200",
     "card": "data/social-cards/2026-12-02-gravel-unbound-200-riders-say.png",
@@ -107,6 +131,8 @@
   {
     "kind": "rankings_carousel",
     "brand": "xcski",
+    "company": "xcskilabs.com",
+    "slug": "rankings-top",
     "mode": "top",
     "cards": [
       "data/social-cards/2026-12-02-xcski-rankings-top-slide1.png",
@@ -122,23 +148,6 @@
       "second_opinion": "https://endurelabs.app/second-opinion?utm_source=x&utm_medium=organic&utm_campaign=db_rankings_top&ref=xcski",
       "coaching": "https://xcskilabs.com/coaching/?utm_source=x&utm_medium=organic&utm_campaign=db_rankings_top",
       "consulting": "https://xcskilabs.com/consulting/?utm_source=x&utm_medium=organic&utm_campaign=db_rankings_top"
-    },
-    "auto_publish": true
-  },
-  {
-    "kind": "endure_stack",
-    "brand": "endure",
-    "card": "data/social-cards/2026-12-02-endure-stack.png",
-    "text": {
-      "x": "Five separate training tools run ~$899/yr \u2014 and none of them share the same plan. Endure Labs puts planning, fueling, strength, analytics, and daily readiness in one place for $199/yr ($16.58/mo), 14-day free trial: https://endurelabs.app/pricing?utm_source=x&utm_medium=organic&utm_campaign=endure_stack&interval=year",
-      "instagram_caption": "Five separate tools run ~$899/yr. Endure Labs is $199/yr ($16.58/mo).\n\nAdaptive plan, race fueling, endurance strength, power analytics, and daily readiness sharing the same calendar \u2014 instead of five disconnected subscriptions.\n\n14-day free trial at the link in bio.",
-      "substack_note": "Five separate training tools run ~$899/yr \u2014 and none of them share the same plan. Endure Labs puts planning, fueling, strength, analytics, and daily readiness in one place for $199/yr ($16.58/mo), 14-day free trial: https://endurelabs.app/pricing?utm_source=substack_notes&utm_medium=organic&utm_campaign=endure_stack&interval=year"
-    },
-    "funnel_links": {
-      "endure_annual": "https://endurelabs.app/sign-up?utm_source=x&utm_medium=organic&utm_campaign=endure_stack&interval=year&ref=endure",
-      "second_opinion": "https://endurelabs.app/second-opinion?utm_source=x&utm_medium=organic&utm_campaign=endure_stack&ref=endure",
-      "pricing": "https://endurelabs.app/pricing?utm_source=x&utm_medium=organic&utm_campaign=endure_stack",
-      "coaches": "https://endurelabs.app/coaches?utm_source=x&utm_medium=organic&utm_campaign=endure_stack"
     },
     "auto_publish": true
   }

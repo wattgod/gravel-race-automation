@@ -99,7 +99,7 @@ def test_rankings_carousel_generates_two_slides(tmp_path: Path):
 
 
 def test_endure_cards_charter_compliant_no_competitors(tmp_path: Path):
-    for variant in ("stack", "audit"):
+    for variant in ("stack", "audit", "coaches"):
         card = se.render_endure_card(variant, out_dir=tmp_path)
         assert card.exists()
         with Image.open(card) as im:
@@ -115,6 +115,9 @@ def test_endure_cards_charter_compliant_no_competitors(tmp_path: Path):
     assert "$16.58/mo" in stack_copy
     assert "interval=year" in se.endure_post_text("stack")["x"]
     assert "second-opinion" in se.endure_post_text("audit")["x"]
+    coaches_copy = " ".join(se.endure_post_text("coaches").values())
+    assert "$0 coach platform fee" in coaches_copy
+    assert "40 athletes in the time of 10" in coaches_copy
 
 
 def test_receipt_card_refuses_without_explicit_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
@@ -170,13 +173,106 @@ def test_receipt_card_renders_from_explicit_ledger(monkeypatch: pytest.MonkeyPat
         assert im.size == (se.W, se.H)
 
 
-def test_daily_pack_uses_repo_relative_paths(tmp_path: Path):
+def test_daily_pack_covers_all_available_companies(tmp_path: Path):
     queue = se.build_daily_pack(today=date(2026, 12, 2), out_dir=tmp_path)
     assert len(queue) >= 3
-    kinds = {item["kind"] for item in queue}
-    assert "endure_stack" in kinds
-    assert "riders_say" in kinds
-    assert "rankings_carousel" in kinds
+    brands_present = {item["brand"] for item in queue}
+    assert "endure" in brands_present
+    assert "gravel" in brands_present
     for item in queue:
+        assert "company" in item
         assert "funnel_links" in item
         assert "x" in item["text"] and "instagram_caption" in item["text"]
+
+
+def test_social_publish_isolation_approval_and_idempotency(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    import social_publish as sp
+
+    # Clear all 4 company credentials
+    for brand in ("endure", "gravel", "road", "xcski"):
+        for plat in ("x", "instagram"):
+            for var in sp.required_env_vars(brand, plat):
+                monkeypatch.delenv(var, raising=False)
+
+    matrix = sp.credentials_matrix()
+    assert set(matrix.keys()) == {"endure", "gravel", "road", "xcski"}
+    assert matrix["endure"]["company"] == "endurelabs.app"
+    assert not matrix["endure"]["x"]["ready"]
+    assert "ENDURE_X_API_KEY" in matrix["endure"]["x"]["missing"]
+
+    qpath = tmp_path / "2026-12-02.json"
+    qpath.write_text(json.dumps([
+        {
+            "kind": "endure_stack",
+            "brand": "endure",
+            "slug": "stack",
+            "card": "data/social-cards/2026-12-02-endure-stack.png",
+            "text": {"x": "Test X", "instagram_caption": "Test IG"},
+            "auto_publish": True,
+        },
+        {
+            "kind": "score",
+            "brand": "gravel",
+            "slug": "unbound-200",
+            "card": "data/social-cards/2026-12-02-gravel-unbound-200-riders-say.png",
+            "text": {"x": "Opinion take", "instagram_caption": "Opinion IG"},
+            "auto_publish": False,
+        },
+    ]))
+    log_path = tmp_path / "published-log.jsonl"
+
+    # Dry-run: item 0 missing creds, item 1 held for approval
+    res = sp.process_queue(qpath, platforms=("x",), live=False, log_path=log_path)
+    assert res[0]["status"] == "dry_run_missing_credentials"
+    assert res[1]["status"] == "held_for_approval"
+
+    # Approve item 1 -> now eligible
+    sp.approve_item(qpath, 1)
+    res2 = sp.process_queue(qpath, platforms=("x",), live=False, log_path=log_path)
+    assert res2[1]["status"] == "dry_run_missing_credentials"
+
+    # Simulate already published -> idempotency skips it
+    sp.append_publish_log({"post_key": res[0]["post_key"], "status": "published"}, log_path=log_path)
+    res3 = sp.process_queue(qpath, platforms=("x",), live=False, log_path=log_path)
+    assert res3[0]["status"] == "already_published"
+
+    # OAuth1 header builds cleanly without network
+    hdr = sp._oauth1_header("POST", "https://api.x.com/2/tweets", "k", "s", "t", "ts")
+    assert hdr.startswith("OAuth ")
+    assert "oauth_signature=" in hdr
+
+
+def test_social_digest_renders_all_four_companies(tmp_path: Path):
+    import social_digest as sd
+
+    items = [
+        {"brand": "endure", "kind": "endure_stack", "slug": "stack", "card": "data/social-cards/a.png", "text": {"x": "Endure X", "instagram_caption": "Endure IG", "substack_note": "Endure Sub"}, "funnel_links": {"pricing": "https://endurelabs.app/pricing"}, "auto_publish": True},
+        {"brand": "gravel", "kind": "countdown", "slug": "unbound-200", "race": "Unbound 200", "card": "data/social-cards/b.png", "text": {"x": "GG X", "instagram_caption": "GG IG", "substack_note": "GG Sub"}, "funnel_links": {"profile": "https://gravelgodcycling.com/race/unbound-200/"}, "auto_publish": True},
+        {"brand": "road", "kind": "score", "slug": "gran-fondo-florida", "race": "Gran Fondo Florida", "card": "data/social-cards/c.png", "text": {"x": "RL X", "instagram_caption": "RL IG", "substack_note": "RL Sub"}, "funnel_links": {}, "auto_publish": True},
+        {"brand": "xcski", "kind": "rankings_carousel", "slug": "rankings-top", "cards": ["data/social-cards/d1.png", "data/social-cards/d2.png"], "text": {"x": "XC X", "instagram_caption": "XC IG", "substack_note": "XC Sub"}, "funnel_links": {}, "auto_publish": False},
+    ]
+    subject, body = sd.render_digest_html("2026-12-02", items)
+    assert "4/4 companies" in subject
+    for label in ("ENDURE LABS", "GRAVEL GOD CYCLING", "ROADIE LABS", "XC SKI LABS"):
+        assert label in body
+    assert "NEEDS APPROVAL" in body
+    assert "Card Slide 2" in body
+
+
+def test_daily_intel_social_summary_and_kill_gate():
+    import daily_intel as di
+
+    s = di.summarize_social_sessions(
+        {"x": 45, "t.co": 15, "l.instagram.com": 30, "substack_notes": 20, "google": 800},
+        total_sessions_28d=1000,
+    )
+    assert s["sessions_28d"] == 110
+    assert s["by_source"]["x"] == 60
+    assert s["by_source"]["instagram"] == 30
+    assert s["by_source"]["substack_notes"] == 20
+    assert s["share_pct"] == 11.0
+    assert s["kill_gate_met"] is True
+
+    low = di.summarize_social_sessions({"x": 5}, total_sessions_28d=1000)
+    assert low["share_pct"] == 0.5
+    assert low["kill_gate_met"] is False

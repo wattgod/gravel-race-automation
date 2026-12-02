@@ -1,0 +1,154 @@
+name: Social Daily Pack (4 Companies)
+
+# Generates the daily cross-brand social pack across all 4 companies:
+#   - endurelabs.app
+#   - gravelgodcycling.com
+#   - roadielabs.com
+#   - xcskilabs.com
+# Commits today's queue & 1080x1350 PNG cards, runs social_publish.py (safe
+# dry-run by default; live only when live_publish=true and per-company API
+# secrets are set), and emails Matti the 4-company Morning Social Digest via
+# RESEND_API_KEY.
+
+on:
+  schedule:
+    # 12:30 UTC daily (6:30 AM MT, right alongside Morning Intel)
+    - cron: "30 12 * * *"
+  workflow_dispatch:
+    inputs:
+      live_publish:
+        description: "Publish eligible auto_publish items live to configured X/IG accounts"
+        type: boolean
+        required: false
+        default: false
+      send_email:
+        description: "Send the 4-company Morning Social Digest email via Resend"
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: social-daily-pack
+  cancel-in-progress: false
+
+jobs:
+  daily-pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out gravel-race-automation
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Check out road-race-automation (race-data + dates)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: wattgod/road-race-automation
+          ref: main
+          token: ${{ secrets.GH_PAT }}
+          path: _repos/road-race-automation
+          sparse-checkout: |
+            race-data
+            web/race-dates.json
+
+      - name: Check out xc-ski-labs (race-data)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: wattgod/xc-ski-labs
+          ref: main
+          token: ${{ secrets.GH_PAT }}
+          path: _repos/xc-ski-labs
+          sparse-checkout: |
+            race-data
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Pillow
+        run: pip install --quiet pillow
+
+      - name: Generate 4-company daily social pack
+        env:
+          ROAD_RACE_REPO: ${{ github.workspace }}/_repos/road-race-automation
+          XCSKI_REPO: ${{ github.workspace }}/_repos/xc-ski-labs
+        run: python3 scripts/social_engine.py --daily-pack
+
+      - name: Commit daily queue & cards
+        run: |
+          set -euo pipefail
+          TODAY=$(date -u +%Y-%m-%d)
+          git add data/social-queue/"$TODAY".json data/social-cards/"$TODAY"-*.png
+          if git diff --cached --quiet; then
+            echo "No new social pack changes to commit."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" \
+            commit -m "chore(social): daily 4-company social pack $TODAY"
+          git push
+
+      - name: Publish eligible items (dry-run unless live_publish=true)
+        env:
+          LIVE_FLAG: ${{ inputs.live_publish == true && '--live' || '' }}
+          ENDURE_X_API_KEY: ${{ secrets.ENDURE_X_API_KEY }}
+          ENDURE_X_API_SECRET: ${{ secrets.ENDURE_X_API_SECRET }}
+          ENDURE_X_ACCESS_TOKEN: ${{ secrets.ENDURE_X_ACCESS_TOKEN }}
+          ENDURE_X_ACCESS_SECRET: ${{ secrets.ENDURE_X_ACCESS_SECRET }}
+          ENDURE_IG_USER_ID: ${{ secrets.ENDURE_IG_USER_ID }}
+          ENDURE_IG_ACCESS_TOKEN: ${{ secrets.ENDURE_IG_ACCESS_TOKEN }}
+          GRAVEL_X_API_KEY: ${{ secrets.GRAVEL_X_API_KEY }}
+          GRAVEL_X_API_SECRET: ${{ secrets.GRAVEL_X_API_SECRET }}
+          GRAVEL_X_ACCESS_TOKEN: ${{ secrets.GRAVEL_X_ACCESS_TOKEN }}
+          GRAVEL_X_ACCESS_SECRET: ${{ secrets.GRAVEL_X_ACCESS_SECRET }}
+          GRAVEL_IG_USER_ID: ${{ secrets.GRAVEL_IG_USER_ID }}
+          GRAVEL_IG_ACCESS_TOKEN: ${{ secrets.GRAVEL_IG_ACCESS_TOKEN }}
+          ROAD_X_API_KEY: ${{ secrets.ROAD_X_API_KEY }}
+          ROAD_X_API_SECRET: ${{ secrets.ROAD_X_API_SECRET }}
+          ROAD_X_ACCESS_TOKEN: ${{ secrets.ROAD_X_ACCESS_TOKEN }}
+          ROAD_X_ACCESS_SECRET: ${{ secrets.ROAD_X_ACCESS_SECRET }}
+          ROAD_IG_USER_ID: ${{ secrets.ROAD_IG_USER_ID }}
+          ROAD_IG_ACCESS_TOKEN: ${{ secrets.ROAD_IG_ACCESS_TOKEN }}
+          XCSKI_X_API_KEY: ${{ secrets.XCSKI_X_API_KEY }}
+          XCSKI_X_API_SECRET: ${{ secrets.XCSKI_X_API_SECRET }}
+          XCSKI_X_ACCESS_TOKEN: ${{ secrets.XCSKI_X_ACCESS_TOKEN }}
+          XCSKI_X_ACCESS_SECRET: ${{ secrets.XCSKI_X_ACCESS_SECRET }}
+          XCSKI_IG_USER_ID: ${{ secrets.XCSKI_IG_USER_ID }}
+          XCSKI_IG_ACCESS_TOKEN: ${{ secrets.XCSKI_IG_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          TODAY=$(date -u +%Y-%m-%d)
+          python3 scripts/social_publish.py \
+            --queue "data/social-queue/$TODAY.json" \
+            --results-out /tmp/social-publish-results.json \
+            $LIVE_FLAG
+          if [ -f data/social-queue/published-log.jsonl ] && ! git diff --quiet data/social-queue/published-log.jsonl; then
+            git add data/social-queue/published-log.jsonl
+            git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" \
+              commit -m "chore(social): record published log $TODAY"
+            git push
+          fi
+
+      - name: Send 4-company Morning Social Digest email
+        if: inputs.send_email != false
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          SOCIAL_TO: ${{ secrets.INTEL_TO }}
+        run: |
+          set -euo pipefail
+          TODAY=$(date -u +%Y-%m-%d)
+          python3 scripts/social_digest.py \
+            --queue "data/social-queue/$TODAY.json" \
+            --results /tmp/social-publish-results.json \
+            --out /tmp/social-digest-preview.html
+
+      - name: Upload social cards & digest artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: social-daily-pack
+          path: |
+            data/social-queue/*.json
+            data/social-cards/*.png
+            /tmp/social-digest-preview.html
+          retention-days: 14

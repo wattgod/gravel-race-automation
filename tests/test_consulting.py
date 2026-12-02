@@ -426,9 +426,11 @@ class TestClose:
         assert 'href="https://gravelgodcycling.com/coaching/"' in cta
 
     def test_quiet_clause_no_credit_claim(self):
-        """No coaching-credit claim — that decision was explicitly deferred."""
+        """Approved Sprint 1/3 decision: $150 consult credits toward Mid/Max coaching within 14 days."""
         cta = build_close()
-        assert "credit" not in cta.lower()
+        assert "$99 setup fee" in cta
+        assert "$51" in cta
+        assert "14 days" in cta
 
 
 # ── Footer ───────────────────────────────────────────────────

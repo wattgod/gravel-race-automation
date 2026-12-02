@@ -1101,7 +1101,7 @@ PAGES = {
 
 # Pages built from the receipts ledger. Only these may carry data-receipt-id,
 # and every receipt element on them must match its ledger record.
-LEDGER_DRIVEN_PAGES = frozenset({"/athletes/", "/athletes/ (no approved athletes)"})
+LEDGER_DRIVEN_PAGES = frozenset({"/athletes/", "/athletes/ (no approved athletes)", "/coaching/"})
 
 
 @functools.lru_cache(maxsize=None)

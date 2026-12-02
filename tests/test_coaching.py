@@ -800,3 +800,52 @@ class TestRequiredContent:
     def test_all_section_ids_present(self, coaching_html):
         for sid in SECTION_IDS:
             assert f'id="{sid}"' in coaching_html
+
+
+class TestLedgerReceipts:
+    def test_receipts_absent_without_private_ledger(self, monkeypatch):
+        monkeypatch.delenv("GG_RECEIPTS_PATH", raising=False)
+        from generate_coaching import build_receipts
+        assert build_receipts() == ""
+
+    def test_receipts_render_from_non_synthetic_ledger(self, tmp_path, monkeypatch):
+        import json
+        ledger_path = tmp_path / "receipts.json"
+        ledger_path.write_text(json.dumps({
+            "schema": "gg-receipts-v2",
+            "coached_count": 34,
+            "coached_count_as_of": "2026-12-02",
+            "coached_since": "2023-10",
+            "receipts": [{
+                "id": "r-001",
+                "identity_tier": "first_last_initial",
+                "display_name": "Alex R.",
+                "age_group": "40-44",
+                "ability": "competitive_amateur",
+                "tags": ["masters"],
+                "hours_per_week": 8,
+                "product": "coaching",
+                "coached_since": "2024-02",
+                "results": [],
+                "quote": "Finished strong with zero walking on the climbs.",
+                "quote_approved_at": "2026-12-02",
+                "render_approved_at": "2026-12-02",
+                "health_wording_reviewed_at": None,
+                "material_connection": {"kind": "none", "display": ""},
+                "channels": ["gravelgod"],
+                "consent_id": "consent-test-1",
+                "consent_expires": "2029-12-02",
+                "withdrawn_at": None,
+                "source_ref": "test:1",
+                "story": None,
+                "exchanges": [],
+            }],
+        }), encoding="utf-8")
+        monkeypatch.setenv("GG_RECEIPTS_PATH", str(ledger_path))
+        from generate_coaching import build_receipts
+        html = build_receipts()
+        assert 'data-receipt-id="r-001"' in html
+        assert "Alex R." in html
+        assert "Finished strong with zero walking on the climbs." in html
+        assert "data-receipts-count" in html
+        assert "<blockquote" not in html

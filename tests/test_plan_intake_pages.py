@@ -117,9 +117,22 @@ def test_start_page_is_retired():
     bought through a two-step checkout (the server refuses intake_flow)."""
     import generate_pricing_js
 
-    assert list(gen.PAGES) == ["details"]
+    assert "start" not in gen.PAGES
+    assert sorted(gen.PAGES) == ["details", "questionnaire"]
     assert not (ROOT / "web" / "training-plans-start.js").exists()
     assert generate_pricing_js.JS_PATHS == (FORM_JS,)
+
+
+def test_static_questionnaire_sells_the_4weekly_plan():
+    """/questionnaire/ ships as a static page (2026-12-02) so the link works
+    even when the Elementor page is edited away from the form."""
+    page = gen.generate_page("questionnaire")
+    assert '<link rel="canonical" href="https://gravelgodcycling.com/questionnaire/">' in page
+    assert '<meta name="robots" content="index, follow">' in page
+    assert "$49.99 every 4 weeks" in page
+    assert "race_plan_4weekly" in page  # the form JS is inlined
+    assert 'id="tp-questionnaire-form"' in page or "tp-questionnaire" in page
+    assert gen.PAGES["questionnaire"]["output_path"] == "plan-questionnaire.html"
 
 
 def test_details_js_never_sends_a_slug_or_identity():

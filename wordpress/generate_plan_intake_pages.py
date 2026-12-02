@@ -49,6 +49,15 @@ from pricing import RACE_PLAN_DELIVERY_HOURS
 OUTPUT_DIR = Path(__file__).parent / "output"
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 DETAILS_JS_PATH = WEB_DIR / "training-plans-details.js"
+# The one-page questionnaire that sells the plan billed every 4 weeks. The
+# Elementor page (ID 5017) can be edited by hand in WP admin, and on
+# 2026-12-01 it was turned into an Endure Labs page with no form, so buyers
+# with the /questionnaire/ link had nowhere to sign up. A static copy at
+# public_html/questionnaire/index.html is served by Apache before WordPress
+# (a real directory skips the WP rewrite), so the link works from the repo.
+QUESTIONNAIRE_FRAGMENT_PATH = WEB_DIR / "training-plans-questionnaire.html"
+QUESTIONNAIRE_JS_PATH = WEB_DIR / "training-plans-form.js"
+QUESTIONNAIRE_PATH = "/questionnaire/"
 
 # Retired step 1; kept so the parity checker can name the old redirect target.
 START_PATH = "/training-plans/start/"
@@ -643,6 +652,14 @@ def build_details_content() -> str:
 <noscript><p class="gg-pi-inner">This page needs JavaScript. Reply to your receipt email and I&rsquo;ll take your answers there.</p></noscript>'''
 
 
+def build_questionnaire_content() -> str:
+    """The repo questionnaire fragment, minus its HTML comments."""
+    import re
+    fragment = QUESTIONNAIRE_FRAGMENT_PATH.read_text(encoding="utf-8")
+    fragment = re.sub(r"<!--.*?-->", "", fragment, flags=re.S).strip()
+    return f'<main id="gg-questionnaire-static">\n{fragment}\n</main>'
+
+
 # ── Page assembly ────────────────────────────────────────────
 
 # Runs before the GA4 snippet on the step-2 page: the link token is a
@@ -669,6 +686,17 @@ PAGES = {
         "output_path": "plan-details.html",
         "pre_ga4_head": TOKEN_SCRUB_HEAD_JS,
     },
+    "questionnaire": {
+        "title": "Training Plan Questionnaire | Gravel God",
+        "description": "Tell me about your race and your week, and I'll build "
+                       "your custom gravel plan, billed every 4 weeks until "
+                       "race week.",
+        "canonical": QUESTIONNAIRE_PATH,
+        "builder": build_questionnaire_content,
+        "js_path": QUESTIONNAIRE_JS_PATH,
+        "output_path": "plan-questionnaire.html",
+        "robots": "index, follow",
+    },
 }
 
 
@@ -692,7 +720,7 @@ def generate_page(page_key: str, external_assets: dict | None = None) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{esc(page['title'])}</title>
   <meta name="description" content="{esc(page['description'])}">
-  <meta name="robots" content="noindex, follow">
+  <meta name="robots" content="{esc(page.get('robots', 'noindex, follow'))}">
   <link rel="canonical" href="{esc(canonical_url)}">
   <meta property="og:title" content="{esc(page['title'])}">
   <meta property="og:description" content="{esc(page['description'])}">

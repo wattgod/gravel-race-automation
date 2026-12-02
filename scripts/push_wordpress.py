@@ -1479,6 +1479,10 @@ def sync_plan_intake():
     output_dir = Path("wordpress/output")
     pages = [
         (output_dir / "plan-details.html", "training-plans/details"),
+        # Static copy of the 4-weekly questionnaire: a real directory is
+        # served before WordPress, so /questionnaire/ shows the form even when
+        # the Elementor page 5017 is edited away from it (2026-12-01).
+        (output_dir / "plan-questionnaire.html", "questionnaire"),
     ]
     missing = [str(p) for p, _ in pages if not p.exists()]
     if missing:
@@ -1883,6 +1887,8 @@ ROOT_CANONICAL_SLUGS = frozenset({
     # Two-step questionnaire (2026-10-23): /training-plans/start/ and
     # /training-plans/details/, deployed by --sync-plan-intake.
     "plan-start", "plan-details",
+    # Static /questionnaire/ (2026-12-02), deployed by --sync-plan-intake.
+    "plan-questionnaire",
 })
 
 RACE_DATA_DIR = Path(__file__).resolve().parent.parent / "race-data"

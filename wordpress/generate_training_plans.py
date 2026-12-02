@@ -37,6 +37,7 @@ from pricing import (
     WEEK_PRICE,
 )
 from endure_offer import (
+    ENDURE_ANNUAL_PER_MONTH,
     ENDURE_ANNUAL_PRICE,
     ENDURE_PRICE_LINE,
     ENDURE_PRICE_SHORT,
@@ -333,11 +334,11 @@ def build_honest_check() -> str:
 def build_pricing() -> str:
     return f'''<section class="gg-tp-section" id="pricing">
   <div class="gg-tp-section-label">Pricing</div>
-  <h2>{ENDURE_PRICE_SHORT}. 14 Days Free.</h2>
+  <h2>{ENDURE_ANNUAL_PRICE} ({ENDURE_ANNUAL_PER_MONTH}) or {ENDURE_PRICE_SHORT}. 14 Days Free.</h2>
   <div class="gg-tp-pricing-wrap">
     <div class="gg-tp-pricing-card">
       <div class="gg-tp-pricing-header">Endure Labs Training Plan</div>
-      <div class="gg-tp-price">{ENDURE_PRICE_SHORT}<span> after 14-day free trial (or {ENDURE_ANNUAL_PRICE})</span></div>
+      <div class="gg-tp-price">{ENDURE_ANNUAL_PRICE}<span> ({ENDURE_ANNUAL_PER_MONTH} billed annually) or {ENDURE_PRICE_SHORT} after 14-day free trial</span></div>
       <ul class="gg-tp-pricing-list">
         <li>14-day free trial. Card required; cancel before the trial ends to avoid a charge</li>
         <li>Adaptive training plan built for your gravel race, weekly hours, and current fitness</li>
@@ -350,6 +351,13 @@ def build_pricing() -> str:
       <p class="gg-tp-support-terms">Want weekly 1:1 review and direct feedback from me? See <a href="{COACHING_URL}">1:1 Coaching</a>.</p>
       <div class="gg-tp-pricing-cta">
         <a href="{esc(ENDURE_PRODUCT_URL)}" class="gg-tp-btn" data-cta="pricing_build" data-ga="endure_plan_click" data-ga-surface="training-plans" data-ga-label="pricing_build">Start Free 14-Day Trial</a>
+      </div>
+    </div>
+    <div class="gg-tp-hybrid-card" id="hybrid-plan">
+      <div class="gg-tp-hybrid-header">Coach-Reviewed Hybrid &middot; {BLOCK_PRICE} Every {BLOCK_WEEKS} Weeks</div>
+      <p class="gg-tp-hybrid-copy">Want a human coach to review every {BLOCK_WEEKS}-week block before it hits your calendar, without paying for weekly 1:1 coaching? One payment per {BLOCK_WEEKS}-week block ({BLOCK_PRICE} every {BLOCK_WEEKS} weeks until race week; shorter final block pro-rated at {WEEK_PRICE} a week). Ends after race week. Cancel any time.</p>
+      <div class="gg-tp-hybrid-cta">
+        <a href="{QUESTIONNAIRE_URL}" class="gg-tp-btn gg-tp-btn-outline" data-cta="pricing_hybrid">Build a Coach-Reviewed Plan</a>
       </div>
     </div>
   </div>
@@ -976,6 +984,43 @@ def build_training_css() -> str:
   text-transform: uppercase;
   letter-spacing: var(--gg-letter-spacing-wider);
   margin: 0;
+}}
+.gg-tp-hybrid-card {{
+  margin-top: var(--gg-spacing-lg);
+  border: var(--gg-border-subtle);
+  background: var(--gg-color-warm-paper);
+}}
+.gg-tp-hybrid-header {{
+  background: var(--gg-color-sand);
+  color: var(--gg-color-near-black);
+  border-bottom: var(--gg-border-subtle);
+  padding: var(--gg-spacing-sm) var(--gg-spacing-lg);
+  font-family: var(--gg-font-data);
+  font-size: var(--gg-font-size-xs);
+  font-weight: var(--gg-font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: var(--gg-letter-spacing-wider);
+}}
+.gg-tp-hybrid-copy {{
+  font-family: var(--gg-font-editorial);
+  font-size: var(--gg-font-size-sm);
+  line-height: var(--gg-line-height-prose);
+  color: var(--gg-color-near-black);
+  padding: var(--gg-spacing-md) var(--gg-spacing-lg) 0;
+  margin: 0;
+}}
+.gg-tp-hybrid-cta {{
+  padding: var(--gg-spacing-md) var(--gg-spacing-lg);
+}}
+.gg-tp-hybrid-cta .gg-tp-btn-outline {{
+  display: inline-block;
+  background: transparent;
+  color: var(--gg-color-near-black);
+  border: var(--gg-border-standard);
+}}
+.gg-tp-hybrid-cta .gg-tp-btn-outline:hover {{
+  background: var(--gg-color-near-black);
+  color: var(--gg-color-sand);
 }}
 
 /* ── Fine print (refund terms) ── */

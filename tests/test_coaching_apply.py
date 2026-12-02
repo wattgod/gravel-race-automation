@@ -301,7 +301,7 @@ class TestButtons:
         assert '>Min<' in selector
         assert '>Mid<' in selector
         assert '>Max<' in selector
-        assert 'TrainingPeaks Premium is included' in selector
+        assert 'Endure Labs is included' in selector
         assert '>Premium<' not in selector
 
 

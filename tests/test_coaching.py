@@ -299,7 +299,7 @@ class TestHowItWorks:
     def test_real_flow(self):
         how = build_how_it_works()
         for bit in ("About 10 min", "2 business days", "a link for your first 4 weeks plus the $99 setup fee",
-                    "I set you up on TrainingPeaks"):
+                    "I set you up in Endure Labs"):
             assert bit in how
 
 
@@ -769,8 +769,18 @@ class TestRequiredContent:
 
     def test_setup_fee(self, coaching_html):
         assert "$99 setup fee" in coaching_html
-        assert "includes TrainingPeaks Premium" in coaching_html
+        assert "includes Endure Labs" in coaching_html
+        assert "Endure Labs included" in coaching_html
+        assert "TrainingPeaks Premium" not in coaching_html
         assert "NOSETUP" not in coaching_html
+
+    def test_mid_visual_anchor_and_consult_bridge(self, coaching_html):
+        assert "Most athletes" in coaching_html
+        assert "gg-coach-is-anchor" in coaching_html
+        assert "/consulting/" in coaching_html
+        assert "$150" in coaching_html
+        assert "$51" in coaching_html
+        assert "within 14 days" in coaching_html
 
     def test_hero_h1(self, coaching_html):
         assert coaching_html.count("<h1>") == 1

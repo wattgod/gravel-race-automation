@@ -27,6 +27,7 @@ Usage:
 
 import argparse
 import html
+import os
 import shutil
 from pathlib import Path
 
@@ -42,6 +43,8 @@ from shared_footer import get_mega_footer_html
 from shared_header import get_site_header_html, get_site_header_js
 from cookie_consent import get_consent_banner_html
 from scroll_animations import get_scroll_animation_css, get_scroll_animation_js
+import receipts_data
+from receipts_components import month_year, render_count_line
 
 OUTPUT_DIR = Path(__file__).parent / "output"
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -360,6 +363,36 @@ def _ledger_cell(key: str, value) -> str:
     else:
         inner = value
     return f'<td class="gg-coach-t-{key}">{inner}</td>'
+
+
+def build_receipts() -> str:
+    """Render consented athlete receipts from the private ledger when GG_RECEIPTS_PATH is set."""
+    if not os.environ.get(receipts_data.ENV_PATH):
+        return ""
+    ledger = receipts_data.load_ledger("gravelgod")
+    quoted = [r for r in ledger.receipts if r.quote]
+    if not quoted:
+        return ""
+    cards = "\n        ".join(
+        f'<article class="gg-coach-receipt" data-receipt-id="{esc(r.id)}">'
+        f'<p class="gg-coach-receipt-quote">&ldquo;{esc(r.quote)}&rdquo;</p>'
+        f'<p class="gg-coach-receipt-byline"><span>{esc(r.public_name)}</span><span>Coached since {esc(month_year(r.coached_since))}</span></p>'
+        + (f'<p class="gg-coach-receipt-disclosure">{esc(r.material_connection.display)}</p>' if r.material_connection.kind != "none" else "")
+        + '</article>'
+        for r in quoted
+    )
+    count_line = render_count_line(
+        ledger.coached_count, ledger.coached_since, ledger.coached_count_as_of,
+    )
+    return f'''<section class="gg-coach-band gg-coach-band--sand" aria-label="Coached athlete notes">
+    <div class="gg-coach-inner">
+      {_sec_head("04B", "From coached athletes", "In their own words.", "Every note below is verbatim from an athlete I have coached, published with their written permission.")}
+      <div class="gg-coach-receipts-grid">
+        {cards}
+      </div>
+      <div class="gg-coach-receipts-count">{count_line}</div>
+    </div>
+  </section>'''
 
 
 def build_tiers() -> str:
@@ -752,6 +785,57 @@ def build_coaching_css() -> str:
   }
 }
 
+/* ── Receipts (consented athlete notes from private ledger) ── */
+.gg-coach-receipts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--gg-spacing-lg);
+}
+.gg-coach-receipt {
+  border: var(--gg-border-standard);
+  background: var(--gg-color-warm-paper);
+  padding: var(--gg-spacing-lg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--gg-spacing-md);
+}
+.gg-coach-receipt-quote {
+  font-family: var(--gg-font-editorial);
+  font-size: var(--gg-font-size-base);
+  line-height: var(--gg-line-height-prose);
+  color: var(--gg-color-near-black);
+  margin: 0;
+}
+.gg-coach-receipt-byline {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--gg-spacing-xs);
+  font-family: var(--gg-font-data);
+  font-size: var(--gg-font-size-xs);
+  font-weight: var(--gg-font-weight-bold);
+  letter-spacing: var(--gg-letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--gg-color-secondary-brown);
+  margin: 0;
+  padding-top: var(--gg-spacing-sm);
+  border-top: var(--gg-border-width-subtle) solid var(--gg-color-tan);
+}
+.gg-coach-receipt-disclosure {
+  font-family: var(--gg-font-data);
+  font-size: var(--gg-font-size-2xs);
+  color: var(--gg-color-secondary-brown);
+  margin: 0;
+}
+.gg-coach-receipts-count {
+  margin-top: var(--gg-spacing-lg);
+  font-family: var(--gg-font-data);
+  font-size: var(--gg-font-size-xs);
+  color: var(--gg-color-secondary-brown);
+}
+.gg-coach-receipts-count p { margin: 0; }
+
 /* ── Reduced motion: the photo stays, no swap ────── */
 @media (prefers-reduced-motion: reduce) {
   .gg-coach-id-toon { animation: none; opacity: 0; }
@@ -778,6 +862,7 @@ def build_coaching_css() -> str:
   .gg-coach-sec-head { grid-template-columns: 1fr; gap: var(--gg-spacing-sm); margin-bottom: var(--gg-spacing-xl); }
   .gg-coach-sec-num { justify-self: start; }
   .gg-coach-fit-grid { grid-template-columns: 1fr; gap: var(--gg-spacing-xl); }
+  .gg-coach-receipts-grid { grid-template-columns: 1fr; }
   .gg-coach-fit li { font-size: var(--gg-font-size-md); }
   .gg-coach-get { grid-template-columns: 1fr; }
   .gg-coach-get li:first-child h3 { font-size: var(--gg-font-size-2xl); }
@@ -959,19 +1044,20 @@ def build_jsonld() -> str:
 def generate_coaching_page(external_assets: dict = None) -> str:
     canonical_url = f"{SITE_BASE_URL}/coaching/"
 
-    sections = "\n\n  ".join((
+    sections = "\n\n  ".join(s for s in (
         build_nav(),
         build_hero(),
         build_honest_check(),
         build_terms(),
         build_week(),
         build_how_it_works(),
+        build_receipts(),
         build_tiers(),
         build_faq(),
         build_application_close(),
         build_footer(),
         build_mobile_sticky_cta(),
-    ))
+    ) if s)
     coaching_css = build_coaching_css()
     coaching_js = build_coaching_js()
     jsonld = build_jsonld()

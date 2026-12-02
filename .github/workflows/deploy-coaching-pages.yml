@@ -57,7 +57,18 @@ jobs:
           chmod 600 ~/.ssh/siteground_key
           ssh-keyscan -p "$SSH_PORT" "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
           test -s ~/.ssh/known_hosts
+      - name: Check out private receipts ledger
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: wattgod/gravel-god-training-plans
+          ref: main
+          token: ${{ secrets.GH_PAT }}
+          path: _private_ggtp
+          sparse-checkout: db/receipts.json
       - name: Build coaching page
+        env:
+          GG_BUILD: production
+          GG_RECEIPTS_PATH: _private_ggtp/db/receipts.json
         run: python3 wordpress/generate_coaching.py
       # Required before every Gravel God deploy (CLAUDE.md testing rules).
       - name: Run pre-deploy quality gate

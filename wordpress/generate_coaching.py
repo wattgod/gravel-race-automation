@@ -64,6 +64,7 @@ IMG_OUTPUT_SUBDIR = "coaching-img"
 # ── Constants ─────────────────────────────────────────────────
 
 QUESTIONNAIRE_URL = f"{SITE_BASE_URL}/coaching/apply/"
+CONSULTING_URL = f"{SITE_BASE_URL}/consulting/"
 CONTACT_EMAIL = "gravelgodcoaching@gmail.com"
 
 # Tier identity: the single source for name and price. The ledger head and
@@ -76,7 +77,7 @@ TIERS = (
 TIER_INTERVAL = "every 4 weeks"
 TIER_BLURBS = {
     "min": "You train on your own and want me checking the work once a week.",
-    "mid": "I read your files between sessions and change the plan the same week your life changes.",
+    "mid": "Most athletes choose Mid. Life blows up on Wednesday. At Min, we fix it Sunday. At Mid, we fix it Wednesday.",
     "max": "I read every file the day it lands. For a season built around the one race you care about most.",
 }
 
@@ -127,7 +128,7 @@ LEDGER_GROUPS = (
         ("Structured workouts for your trainer or head unit", True, True, True),
         ("Race-day nutrition plan", True, True, True),
         ("Custom training guide", True, True, True),
-        ("TrainingPeaks Premium", True, True, True),
+        ("Endure Labs included", True, True, True),
         ("Strategy calls", "Quarterly", "Every 4 weeks", "Every 4 weeks + on demand"),
     )),
     ("Mid and Max", (
@@ -207,6 +208,7 @@ def build_hero() -> str:
           <a href="{QUESTIONNAIRE_URL}" class="gg-coach-btn gg-coach-hero-cta" data-cta="hero_apply">APPLY FOR COACHING &rarr;</a>
           <span class="gg-coach-fine">About 10 minutes. I reply within two business days.</span>
         </div>
+        <p class="gg-coach-consult-bridge">Not sure yet? Start with a 60-minute <a href="{CONSULTING_URL}" data-cta="hero_consulting">Training Audit &amp; Written Action Plan ($150)</a>. Join Mid or Max coaching within 14 days and we waive the $99 setup fee and credit the remaining $51 toward your first 4 weeks.</p>
       </div>
       {build_id_card()}
     </div>
@@ -253,7 +255,7 @@ def build_terms() -> str:
         ("I read your rides.",
          "When you bail on an interval, or your heart rate creeps up at hour four, or a long ride gets cut short, I ask about it. At Min I look once a week. At Max I look the day the file lands."),
         ("A plan for your gravel race.",
-         "Structured workouts built around your race&#39;s distance, climbing and surface, on TrainingPeaks for your trainer or head unit."),
+         "Structured workouts built around your race&#39;s distance, climbing and surface, in Endure Labs for your trainer or head unit."),
         ("Fueling for the long day.",
          "A race-day nutrition plan for the hours you&#39;ll be out there."),
         ("The week moves when your life does.",
@@ -315,7 +317,7 @@ def build_how_it_works() -> str:
         ("About 10 min", "You apply.", "Questions about your riding, your race and your week."),
         ("2 business days", "You hear back from me.", "Including when coaching isn&#39;t the right fit."),
         ("If it&#39;s a fit", "Agreement, then checkout.", "A short agreement and consent, then a link for your first 4 weeks plus the $99 setup fee."),
-        ("Setup", "Your first plan.", "I set you up on TrainingPeaks and build your first plan from your intake."),
+        ("Setup", "Your first plan.", "I set you up in Endure Labs and build your first plan from your intake."),
         ("Every week after", "The rhythm of your level.", "Everything in the chart above, at the pace you picked."),
     )
     rows = "\n        ".join(
@@ -361,8 +363,10 @@ def _ledger_cell(key: str, value) -> str:
 
 
 def build_tiers() -> str:
+    anchor_badge = '<span class="gg-coach-tanchor">Most athletes</span>'
     heads = "\n            ".join(
-        f'<th class="gg-coach-t-{key}" data-tier="{key}" scope="col">'
+        f'<th class="gg-coach-t-{key}{" gg-coach-is-anchor" if key == "mid" else ""}" data-tier="{key}" scope="col">'
+        f'{anchor_badge if key == "mid" else ""}'
         f'<span class="gg-coach-tname">{name} <span class="gg-coach-tpick">My pick</span></span>'
         f'<span class="gg-coach-tprice">{price}</span>'
         f'<span class="gg-coach-tper">{TIER_INTERVAL}</span>'
@@ -386,7 +390,7 @@ def build_tiers() -> str:
     )
     return f'''<section class="gg-coach-band gg-coach-band--brown" id="tiers">
     <div class="gg-coach-inner">
-      {_sec_head("05", "Levels &amp; prices", "Pick how closely I watch.", "Every level is billed every 4 weeks and includes TrainingPeaks Premium. " + PICKER_INTRO)}
+      {_sec_head("05", "Levels &amp; prices", "Pick how closely I watch.", "Every level is billed every 4 weeks and includes Endure Labs ($199/yr value). " + PICKER_INTRO)}
       {build_fit_check()}
       <div class="gg-coach-tabs" role="tablist" aria-label="Levels" hidden>
         {tabs}
@@ -411,6 +415,7 @@ def build_tiers() -> str:
       <div class="gg-coach-tier-setup-fee gg-coach-fine">
         <p><strong>$99 one-time setup fee</strong> on every level. It covers intake analysis, a review of your training history and your first plan build. Any waiver is offered privately, case by case.</p>
         <p>Coaching renews every 4 weeks. Cancel before the next renewal and you keep coaching through the weeks you&#39;ve paid for. No cancellation fee.</p>
+        <p class="gg-coach-consult-note"><strong>$150 Consulting credit:</strong> Book a <a href="{CONSULTING_URL}" data-cta="tiers_consulting">60-minute Training Audit ($150)</a> first. Join Mid or Max coaching within 14 days and we waive the $99 setup fee and credit the remaining $51 toward your first 4 weeks.</p>
       </div>
     </div>
   </section>'''
@@ -577,6 +582,8 @@ def build_coaching_css() -> str:
 .gg-coach-tagline { font-family: var(--gg-font-editorial); font-size: var(--gg-font-size-lg); margin: 0 0 var(--gg-spacing-xl); max-width: 34em; }
 .gg-coach-tagline strong { font-family: var(--gg-font-data); font-size: 0.9em; background: var(--gg-color-dark-brown); color: var(--gg-color-light-gold); padding: 1px 6px; white-space: nowrap; }
 .gg-coach-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gg-spacing-md) var(--gg-spacing-lg); }
+.gg-coach-consult-bridge { margin: var(--gg-spacing-lg) 0 0; padding: var(--gg-spacing-md); border: var(--gg-border-width-subtle) solid var(--gg-color-dark-brown); background: var(--gg-color-sand); font-family: var(--gg-font-editorial); font-size: var(--gg-font-size-sm); line-height: var(--gg-line-height-relaxed); max-width: 44em; }
+.gg-coach-consult-bridge a { color: var(--gg-color-teal); font-weight: var(--gg-font-weight-bold); text-decoration: underline; }
 
 /* ── ID card: real photo crossfades to the v6.7 me ── */
 .gg-coach-id { background: var(--gg-color-white); border: var(--gg-border-width-standard) solid var(--gg-color-dark-brown); transform: rotate(1.5deg); }
@@ -656,10 +663,15 @@ def build_coaching_css() -> str:
 .gg-coach-ledger thead th { background: var(--gg-color-near-black); color: var(--gg-color-warm-paper); padding: var(--gg-spacing-lg) var(--gg-spacing-md); border-bottom: 0; border-left: 1px solid var(--gg-color-primary-brown); transition: background var(--gg-transition-hover); }
 .gg-coach-ledger thead th:first-child { border-left: 0; vertical-align: bottom; font-family: var(--gg-font-data); font-size: var(--gg-font-size-xs); letter-spacing: var(--gg-letter-spacing-wider); text-transform: uppercase; color: var(--gg-color-warm-brown); }
 .gg-coach-tname { display: flex; justify-content: space-between; align-items: center; font-family: var(--gg-font-data); font-size: var(--gg-font-size-sm); letter-spacing: var(--gg-letter-spacing-ultra-wide); text-transform: uppercase; font-weight: var(--gg-font-weight-bold); color: var(--gg-color-light-gold); }
+.gg-coach-tanchor { display: inline-block; margin-bottom: var(--gg-spacing-xs); font-family: var(--gg-font-data); font-size: var(--gg-font-size-2xs); letter-spacing: var(--gg-letter-spacing-wide); text-transform: uppercase; font-weight: var(--gg-font-weight-bold); background: var(--gg-color-light-gold); color: var(--gg-color-near-black); padding: 2px 6px; }
 .gg-coach-tpick { visibility: hidden; font-size: var(--gg-font-size-2xs); letter-spacing: var(--gg-letter-spacing-wide); background: var(--gg-color-light-teal); color: var(--gg-color-near-black); padding: 2px 6px; }
 .gg-coach-tprice { display: block; font-family: var(--gg-font-data); font-weight: var(--gg-font-weight-bold); font-size: clamp(40px, 4.6vw, 60px); line-height: 1; letter-spacing: -1px; margin: var(--gg-spacing-sm) 0 var(--gg-spacing-2xs); color: var(--gg-color-warm-paper); }
 .gg-coach-tper { font-family: var(--gg-font-data); font-size: var(--gg-font-size-2xs); letter-spacing: var(--gg-letter-spacing-wider); text-transform: uppercase; color: var(--gg-color-warm-brown); font-weight: var(--gg-font-weight-regular); }
 .gg-coach-tblurb { display: block; font-family: var(--gg-font-editorial); font-style: italic; font-weight: var(--gg-font-weight-regular); font-size: var(--gg-font-size-base); color: var(--gg-color-tan); margin-top: var(--gg-spacing-md); line-height: var(--gg-line-height-normal); }
+.gg-coach-ledger thead th.gg-coach-is-anchor { border-top: var(--gg-border-width-heavy) solid var(--gg-color-light-gold); background: var(--gg-color-dark-brown); }
+.gg-coach-ledger tbody td.gg-coach-t-mid { background: var(--gg-color-sand); }
+.gg-coach-ledger tfoot td.gg-coach-t-mid .gg-coach-btn { background: var(--gg-color-near-black); border-color: var(--gg-color-near-black); color: var(--gg-color-light-gold); }
+.gg-coach-ledger tfoot td.gg-coach-t-mid .gg-coach-btn:hover, .gg-coach-ledger tfoot td.gg-coach-t-mid .gg-coach-btn:focus-visible { background: var(--gg-color-teal); border-color: var(--gg-color-teal); color: var(--gg-color-white); }
 .gg-coach-ledger thead th.gg-coach-is-pick { background: var(--gg-color-teal); }
 .gg-coach-ledger thead th.gg-coach-is-pick .gg-coach-tpick { visibility: visible; }
 .gg-coach-ledger thead th.gg-coach-is-pick .gg-coach-tname,
@@ -677,6 +689,8 @@ def build_coaching_css() -> str:
 .gg-coach-tier-setup-fee { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gg-spacing-xl); margin-top: var(--gg-spacing-lg); color: var(--gg-color-tan); }
 .gg-coach-tier-setup-fee p { margin: 0; }
 .gg-coach-tier-setup-fee strong { color: var(--gg-color-warm-paper); }
+.gg-coach-consult-note { grid-column: 1 / -1; padding-top: var(--gg-spacing-md); border-top: 1px solid var(--gg-color-secondary-brown); }
+.gg-coach-consult-note a { color: var(--gg-color-light-gold); text-decoration: underline; }
 
 /* ── FAQ ─────────────────────────────────────────── */
 .gg-coach-faq { background: var(--gg-color-warm-paper); border-top: var(--gg-border-width-standard) solid var(--gg-color-dark-brown); }

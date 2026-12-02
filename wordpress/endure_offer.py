@@ -4,7 +4,7 @@ from datetime import date, timedelta
 from urllib.parse import urlencode
 
 SIGNUP_URL = "https://endurelabs.app/sign-up?" + urlencode({
-    "source": "ggc", "intent": "training",
+    "source": "ggc", "intent": "training", "interval": "year",
     "utm_source": "gravel-god", "utm_medium": "referral",
     "utm_campaign": "endure_trial", "utm_content": "site_footer",
 })
@@ -57,6 +57,7 @@ ENDURE_PRICE_SHORT = "$24/mo"
 ENDURE_PRICE_LINE = "$24/month"
 
 ENDURE_ANNUAL_PRICE = "$199/yr"
+ENDURE_ANNUAL_PER_MONTH = "$16.58/mo"
 
 ENDURE_CTA_PRICE = "$24/MO"
 
@@ -86,11 +87,13 @@ def endure_signup_url(
     campaign: str = "endure_plan",
     content: "str | None" = None,
     race: "str | None" = None,
+    interval: str = "year",
 ) -> str:
     """Generic Endure sign-up link for non-race surfaces and fallbacks."""
     params = {
         "source": "ggc",
         "intent": "training",
+        "interval": interval,
         "utm_source": "gravel-god",
         "utm_medium": medium,
         "utm_campaign": campaign,

@@ -344,13 +344,18 @@ class TestNoTestimonials:
 
 
 class TestPricing:
-    """Endure Labs ($24/mo, 14-day free trial) is the primary training-plan CTA."""
+    """Endure Labs ($199/yr or $24/mo, 14-day free trial) is primary above Coach-Reviewed Hybrid."""
 
     def test_block_price(self):
         section = build_pricing()
-        assert "$24/mo" in section
         assert "$199/yr" in section
-        assert "$49.99" not in section
+        assert "$16.58/mo" in section
+        assert "$24/mo" in section
+        assert "Coach-Reviewed Hybrid" in section
+        assert "$49.99" in section
+        assert section.index("$199/yr") < section.index("$49.99")
+        assert "interval=year" in section
+        assert QUESTIONNAIRE_URL in section
 
     def test_no_price_cap(self):
         section = build_pricing()

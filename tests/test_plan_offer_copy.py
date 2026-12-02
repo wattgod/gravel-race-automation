@@ -168,7 +168,12 @@ def test_generated_page_has_no_retired_offer_copy(name):
 def test_main_offer_pages_state_the_price(name):
     html_upper = PAGES[name]().upper()
     assert "$24/MO" in html_upper or "$24/MONTH" in html_upper
-    assert "$49.99" not in html_upper
+    if name == "product page":
+        assert "$199/YR" in html_upper
+        assert "$49.99" in html_upper
+        assert html_upper.index("$199/YR") < html_upper.index("$49.99")
+    else:
+        assert "$49.99" not in html_upper
 
 
 def test_questionnaire_reference_has_no_retired_offer_copy():

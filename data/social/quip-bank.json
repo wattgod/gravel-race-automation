@@ -14,16 +14,16 @@
       "brand": "gravel",
       "quip": "Nobody rides Unbound on a whim. You obsess over heat protocols for six months, and then 200 miles of Flint Hills tells you the truth.",
       "format": "reality-test",
-      "fact_basis": "93/100 T1, 200 mi / 11,000 ft; profile: riders don't 'do' Unbound casually — they plan and obsess",
-      "status": "pending_qc"
+      "fact_basis": "96/100 T1, 200 mi / 11,000 ft; profile: riders don't 'do' Unbound casually — they plan and obsess",
+      "status": "approved"
     },
     {
       "slug": "transcontinental-race",
       "brand": "gravel",
       "quip": "3,100 miles across Europe, alone. No drafting, no support, no hiding. The most honest feedback loop in cycling — and the highest score we've ever given.",
       "format": "reality-test",
-      "fact_basis": "97/100 — top score of 757 races; 3,100 mi / 210,000 ft, self-supported solo",
-      "status": "pending_qc"
+      "fact_basis": "97/100 — top score in the database; 3,100 mi / 210,000 ft, self-supported solo",
+      "status": "approved"
     },
     {
       "slug": "tour-divide",
@@ -31,7 +31,7 @@
       "quip": "2,745 miles down the spine of a continent. Your tracker dot matters to maybe four people. They love you. 94/100.",
       "format": "sincerity",
       "fact_basis": "94/100 T1, 2,745 mi / 200,000 ft bikepacking race with dot-watching culture",
-      "status": "pending_qc"
+      "status": "approved"
     },
     {
       "slug": "big-sugar",
@@ -39,7 +39,7 @@
       "quip": "The Ozarks don't do mountains. They do 9,500 feet of paper cuts.",
       "format": "suffering-identity",
       "fact_basis": "86/100 T1, 100 mi / 9,500 ft — profile calls it 'endless punchy terrain', no single big climb",
-      "status": "pending_qc"
+      "status": "approved"
     },
     {
       "slug": "taiwan-kom-challenge",
@@ -47,7 +47,7 @@
       "quip": "One road, one direction: the beach to 10,745 feet. Bring gears you're embarrassed by. Everyone fast already does.",
       "format": "permission",
       "fact_basis": "83/100 T1, 93 mi from Qixingtan Beach (sea level) to 10,745 ft summit, ~$150 entry",
-      "status": "pending_qc"
+      "status": "approved"
     },
     {
       "slug": "uci-gravel-worlds",
@@ -55,7 +55,7 @@
       "quip": "Gravel spent a decade escaping the UCI. The UCI drove out and brought it home anyway. 90/100 — rainbow stripes do that.",
       "format": "hype-gap",
       "fact_basis": "90/100 T1; founded 2022 after gravel's whole identity was anti-UCI; punches at institutions not riders",
-      "status": "pending_qc"
+      "status": "approved"
     },
     {
       "slug": "la-ruta-de-los-conquistadores",
@@ -63,7 +63,7 @@
       "quip": "Coast to coast across Costa Rica: 162 miles, 32,300 feet. Whatever gearing you're planning, it's wrong.",
       "format": "deadpan-verdict",
       "fact_basis": "79/100 T2, 162 mi / 32,300 ft — that's 199 ft/mi, roughly double Unbound's ratio",
-      "status": "pending_qc"
+      "status": "approved"
     },
     {
       "slug": "cycling-shimanami",
@@ -71,7 +71,7 @@
       "quip": "43 miles, 1,300 feet, islands, bridges, zero suffering. We checked the rulebook. It's allowed.",
       "format": "permission",
       "fact_basis": "74/100 T2, 43.5 mi / 1,300 ft — profile: 'gold standard for mass-participation events in Asia'",
-      "status": "pending_qc"
+      "status": "approved"
     },
     {
       "slug": "gran-fondo-hincapie",
@@ -79,7 +79,7 @@
       "quip": "$175 to ride George's mountains. He spent 17 years pulling other people up climbs — now it's your turn to know how that felt.",
       "format": "suffering-identity",
       "fact_basis": "67/100 T2, $175-275, 83 mi / 8,100 ft; Hincapie = 17-year Tour domestique per profile",
-      "status": "pending_qc"
+      "status": "approved"
     },
     {
       "slug": "wild-gravel",
@@ -87,7 +87,7 @@
       "quip": "Remote Western Australia, 50 riders. If you crack out there, the emus will not help you. The loneliness is the feature.",
       "format": "deadpan-verdict",
       "fact_basis": "40/100 T4, 50-100 rider field, profile cites 'very remote location' as the tier-4 reason",
-      "status": "pending_qc"
+      "status": "approved"
     },
     {
       "slug": "lowell-classic",
@@ -95,7 +95,7 @@
       "quip": "A perfectly nice Michigan gravel race. That's it. That's the review. 44/100.",
       "format": "deadpan-verdict",
       "fact_basis": "44/100 T4, 62 mi grassroots race near Grand Rapids — profile has nothing dramatic to say and neither do we",
-      "status": "pending_qc"
+      "status": "approved"
     },
     {
       "slug": "marys-mayhem",
@@ -103,7 +103,7 @@
       "quip": "4,500 feet of NSW mountains shared between 50 of you. Mayhem is a strong word. Hills is accurate.",
       "format": "hype-gap",
       "fact_basis": "44/100 T4, 65 mi / 4,500 ft, 50-100 riders — joke targets the race NAME (marketing), not the riders",
-      "status": "pending_qc"
+      "status": "approved"
     },
     {
       "slug": "chino-grinder",
@@ -111,7 +111,7 @@
       "quip": "High desert, low stakes. Go for the fitness, not the Instagram. 47/100.",
       "format": "keep-your-money",
       "fact_basis": "47/100 T3, Arizona high desert, 50-150 riders, 'basic amenities' per profile",
-      "status": "pending_qc"
+      "status": "approved"
     },
     {
       "slug": "grassroots-gravel",
@@ -119,7 +119,7 @@
       "quip": "It's called Grassroots Gravel and it scored 43. The name understood the assignment. No flights.",
       "format": "deadpan-verdict",
       "fact_basis": "43/100 T4 Colorado local event — the name literally self-describes the tier",
-      "status": "pending_qc"
+      "status": "approved"
     },
     {
       "slug": "alentejo-gravel",
@@ -127,7 +127,7 @@
       "quip": "Rolling Portuguese farmland, solid organization, zero prestige. Sometimes that's the whole point. 47/100.",
       "format": "permission",
       "fact_basis": "47/100 T3, profile credits 'solid organization' + scenic Alentejo, dings regional field",
-      "status": "pending_qc"
+      "status": "approved"
     },
     {
       "slug": "gravel-roll-pecan-shaker",
@@ -135,15 +135,15 @@
       "quip": "75 miles through central Georgia. The pecans are real. The prestige is not. 46/100.",
       "format": "deadpan-verdict",
       "fact_basis": "46/100 T3, 75 mi, Hawkinsville GA, 'small town location, limited amenities' per profile",
-      "status": "pending_qc"
+      "status": "approved"
     },
     {
       "slug": "vatternrundan",
-      "brand": "gravel",
+      "brand": "road",
       "quip": "196 miles around a Swedish lake with 4,593 feet of climbing. Flatter than your training compliance. Bring friends or bring regrets.",
       "format": "price-math",
       "fact_basis": "64/100 T2, 196 mi / 4,593 ft (23 ft/mi — pancake), ~$180-210 entry, famous group-ride culture",
-      "status": "pending_qc"
+      "status": "approved"
     },
     {
       "slug": "taiwan-kom-challenge",
@@ -151,7 +151,7 @@
       "quip": "Sea level to 10,745 feet in 93 miles. There is no descent. Read that sentence again. 80/100.",
       "format": "deadpan-verdict",
       "fact_basis": "80/100 T2, 93 mi, ocean start to 10,745 ft finish — one sustained climb, ~$150",
-      "status": "pending_qc"
+      "status": "approved"
     },
     {
       "slug": "gran-fondo-hincapie",
@@ -159,7 +159,7 @@
       "quip": "83 miles, 8,100 feet, hosted by the man who pulled the Tour peloton for 17 years. The climbs are unimpressed by his résumé. Or yours. 67/100.",
       "format": "deadpan-verdict",
       "fact_basis": "67/100 T2, $175-275, 83 mi / 8,100 ft, Hincapie's 17-year domestique career per profile",
-      "status": "pending_qc"
+      "status": "approved"
     },
     {
       "slug": "cycling-shimanami",
@@ -167,7 +167,7 @@
       "quip": "The most organized 43 miles in cycling. Japan does not do chaos. 70/100.",
       "format": "deadpan-verdict",
       "fact_basis": "70/100 T2, profile: 'gold standard for mass-participation cycling events in Asia', 'world-class organization'",
-      "status": "pending_qc"
+      "status": "approved"
     },
     {
       "slug": "bowral-classic",
@@ -175,7 +175,7 @@
       "quip": "A cycling magazine built its dream fondo: 94 miles, 7,851 feet, up to AUD $315. The Southern Highlands are lovely. The invoice is also climbing. 56/100.",
       "format": "price-math",
       "fact_basis": "56/100 T3, AUD $165-315, 94 mi / 7,851 ft, built by Yaffa Media (Bicycling Australia) per profile",
-      "status": "pending_qc"
+      "status": "approved"
     },
     {
       "slug": "around-the-bay-in-a-day",
@@ -183,7 +183,7 @@
       "quip": "Not the hardest, hilliest, or most remote ride in Australia. Just the biggest. 137 miles, a ferry in the middle, and everyone you know. 63/100.",
       "format": "sincerity",
       "fact_basis": "63/100 T2, 137 mi / 2,812 ft, ~$210 AUD incl. ferry+jersey; profile verdict: 'The People's Ride'",
-      "status": "pending_qc"
+      "status": "approved"
     },
     {
       "slug": "cyclotour-du-leman",
@@ -191,7 +191,47 @@
       "quip": "109 miles around Lake Geneva, 2,920 feet of climbing. The lake is doing most of the scenery work. You just have to keep pedaling. 69/100.",
       "format": "deadpan-verdict",
       "fact_basis": "69/100 T2, 109 mi / 2,920 ft loop of Lake Geneva — flat-for-Switzerland is the honest surprise",
-      "status": "pending_qc"
+      "status": "approved"
+    },
+    {
+      "slug": "birkebeinerrennet",
+      "brand": "xcski",
+      "quip": "54 km across Norwegian mountains carrying a 3.5 kg pack because two warriors skied a baby prince out of danger in 1206. Still the highest-scored ski marathon in our database.",
+      "format": "reality-test",
+      "fact_basis": "90/100 T1, 54 km / 1,050 m gain, Classic, 10,000 skiers, founded 1932",
+      "status": "approved"
+    },
+    {
+      "slug": "marcialonga",
+      "brand": "xcski",
+      "quip": "67 km of smooth Italian valley followed by 3 km straight up Cascata when your arms are already filing a complaint.",
+      "format": "suffering-identity",
+      "fact_basis": "89/100 T1, 70 km / 1,050 m gain, Classic, Trentino Italy, 7,000 skiers",
+      "status": "approved"
+    },
+    {
+      "slug": "vasaloppet",
+      "brand": "xcski",
+      "quip": "90 km, 16,000 skiers, and a first-hill traffic jam that tests your patience before kilometer four tests your triceps.",
+      "format": "deadpan-verdict",
+      "fact_basis": "87/100 T1, 90 km / 850 m gain, Classic, Dalarna Sweden, 16,000 skiers, founded 1922",
+      "status": "approved"
+    },
+    {
+      "slug": "engadin-skimarathon",
+      "brand": "xcski",
+      "quip": "42 km across frozen Swiss lakes with 380 m of climbing. Fast enough to trick you into redlining by kilometer ten.",
+      "format": "reality-test",
+      "fact_basis": "86/100 T1, 42 km / 380 m gain, Skate/Classic, Engadin Switzerland, 13,500 skiers",
+      "status": "approved"
+    },
+    {
+      "slug": "american-birkebeiner",
+      "brand": "xcski",
+      "quip": "50 km and 1,398 m of relentless Wisconsin rollers — more climbing than Vasaloppet in just over half the distance. Respect the hills.",
+      "format": "math-as-weapon",
+      "fact_basis": "71/100 T2, 50 km / 1,398 m gain vs Vasaloppet 90 km / 850 m gain, 10,000 skiers",
+      "status": "approved"
     }
   ]
 }

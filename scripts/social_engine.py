@@ -53,6 +53,7 @@ QUEUE_DIR = GRAVEL_ROOT / "data" / "social-queue"
 CARD_DIR = GRAVEL_ROOT / "data" / "social-cards"
 FONT_DIR = GRAVEL_ROOT / "guide" / "fonts"
 QUIP_BANK = GRAVEL_ROOT / "data" / "social" / "quip-bank.json"
+PAIN_POINT_BANK = GRAVEL_ROOT / "data" / "social" / "pain-points.json"
 
 sys.path.insert(0, str(GRAVEL_ROOT / "scripts"))
 from generate_race_dates import parse_date_specific  # noqa: E402
@@ -767,6 +768,105 @@ def render_endure_card(variant: str = "stack", out_dir: Path | None = None) -> P
     return out
 
 
+def load_pain_points(brand: str | None = None) -> list[dict]:
+    """Load evergreen Big->Medium->Small pain-point contrast entries (zero competitor names)."""
+    if not PAIN_POINT_BANK.exists():
+        return []
+    items = json.loads(PAIN_POINT_BANK.read_text(encoding="utf-8")).get("pain_points", [])
+    if brand:
+        return [i for i in items if i.get("brand") == brand]
+    return items
+
+
+def get_pain_point(pp_id: str) -> dict | None:
+    return next((i for i in load_pain_points() if i.get("id") == pp_id), None)
+
+
+def render_pain_point_card(item: dict, out_dir: Path | None = None) -> Path:
+    """Render a 1080x1350 Big/Med/Small contrast card: Typical Tools vs. What We Ship."""
+    brand = item["brand"]
+    b = BRANDS[brand]
+    img = Image.new("RGB", (W, H), b["bg"])
+    d = ImageDraw.Draw(img)
+    ink = b["ink"]
+    accent_text = b.get("accent_on_light") or b["accent"]
+    tier_labels = {
+        "big": "BIG · MACRO PAIN POINT",
+        "med": "MED · WORKFLOW PAIN POINT",
+        "small": "SMALL · DAILY FRICTION",
+    }
+    margin = _draw_frame(d, b, tag_right=tier_labels.get(item.get("tier", "big"), "PAIN POINT"))
+
+    # Headline
+    y = margin + 136
+    hf = _font(False, 64, bold=True)
+    for line in _wrap(d, item["title"].upper(), hf, W - 2 * margin - 80)[:3]:
+        d.text((margin + 40, y), line, font=hf, fill=ink)
+        y += 74
+
+    # Box 1: What typical tools/sites do
+    y += 22
+    box1_h = 265
+    d.rectangle([margin + 40, y, W - margin - 40, y + box1_h], fill=b["surface"], outline=ink, width=2)
+    d.text((margin + 66, y + 22), "WHAT TYPICAL TOOLS DO", font=_font(True, 23, bold=True), fill=ink)
+    tf = _font(False, 32, bold=False)
+    ty = y + 66
+    for line in _wrap(d, item["others"], tf, W - 2 * margin - 132)[:5]:
+        d.text((margin + 66, ty), line, font=tf, fill=ink)
+        ty += 40
+
+    # Box 2: What we ship (accent stripe + bold outline)
+    y += box1_h + 26
+    box2_h = 315
+    d.rectangle([margin + 40, y, W - margin - 40, y + box2_h], fill=b["bg"], outline=ink, width=4)
+    d.rectangle([margin + 40, y, margin + 56, y + box2_h], fill=b["accent"])
+    d.text((margin + 80, y + 24), f"WHAT {b['label']} SHIPS", font=_font(True, 24, bold=True), fill=accent_text)
+    sf = _font(False, 33, bold=True)
+    sy = y + 68
+    for line in _wrap(d, item["ours"], sf, W - 2 * margin - 150)[:5]:
+        d.text((margin + 80, sy), line, font=sf, fill=ink)
+        sy += 44
+
+    # Footer
+    band_y = H - margin - 140
+    d.line([margin + 40, band_y, W - margin - 40, band_y], fill=ink, width=3)
+    route = item.get("route", "/")
+    full_path = f"{b['site'].replace('https://', '')}{route}"
+    d.text((margin + 40, band_y + 24), full_path[:54], font=_font(True, 28, bold=True), fill=accent_text)
+    d.text(
+        (margin + 40, band_y + 76),
+        "Built for endurance athletes & coaches · Zero dark patterns",
+        font=_font(True, 22, bold=False),
+        fill=ink,
+    )
+
+    dest_dir = out_dir or CARD_DIR
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    out = dest_dir / f"{date.today().isoformat()}-pain-point-{item['id']}.png"
+    img.save(out)
+    return out
+
+
+def pain_point_post_text(item: dict) -> dict[str, str]:
+    """Platform-specific copy for a Big/Med/Small pain-point contrast post."""
+    brand = item["brand"]
+    b = BRANDS[brand]
+    base_url = f"{b['site']}{item.get('route', '/')}"
+    campaign = f"pain_point_{item.get('tier', 'big')}"
+    url_x = utm_url(base_url, "x", campaign)
+    url_sub = utm_url(base_url, "substack_notes", campaign)
+    hook = item["hook"]
+    x = f"{hook} {url_x}"
+    ig = (
+        f"{item['title']}\n\n"
+        f"Typical tools: {item['others']}\n\n"
+        f"{b['label'].title()}: {item['ours']}\n\n"
+        f"Link in bio ({b['site'].replace('https://', '')})."
+    )
+    sub = f"{hook} {url_sub}"
+    return {"x": x, "instagram_caption": ig, "substack_note": sub}
+
+
 def render_receipt_card(receipt_id: str, out_dir: Path | None = None) -> tuple[Path, dict] | tuple[None, None]:
     """Render a Gravel God consented coaching receipt card ONLY when GG_RECEIPTS_PATH is set.
 
@@ -1176,6 +1276,26 @@ def build_daily_pack(today: date | None = None, out_dir: Path | None = None) -> 
                 "auto_publish": True,
             })
 
+    # 5. One rotating Big->Medium->Small evergreen pain-point contrast card (all 4 companies)
+    all_pp = load_pain_points()
+    if all_pp:
+        pp = all_pp[ref_day.toordinal() % len(all_pp)]
+        pp_card = render_pain_point_card(pp, out_dir=out_dir)
+        pp_entry = {
+            "kind": "pain_point",
+            "brand": pp["brand"],
+            "company": pp["company"],
+            "slug": pp["id"],
+            "tier": pp["tier"],
+            "card": _rel_card_path(pp_card),
+            "text": pain_point_post_text(pp),
+            "funnel_links": funnel_links(pp["brand"], campaign=f"pain_point_{pp['tier']}"),
+            "auto_publish": True,
+        }
+        if pp.get("clip_slug"):
+            pp_entry["clip_slug"] = pp["clip_slug"]
+        queue.append(pp_entry)
+
     return queue
 
 
@@ -1189,6 +1309,7 @@ def main() -> int:
     ap.add_argument("--rankings", action="store_true", help="Render a 2-slide Tier Rankings carousel")
     ap.add_argument("--mode", choices=["top", "bottom"], default="top")
     ap.add_argument("--endure", choices=["stack", "audit", "coaches"], help="Render an Endure Labs conversion card")
+    ap.add_argument("--pain-point", metavar="ID", help="Render one Big/Med/Small pain-point contrast card")
     ap.add_argument("--receipt", metavar="ID", help="Render consented coaching receipt (requires GG_RECEIPTS_PATH)")
     ap.add_argument("--brand", choices=list(RACE_BRANDS), default="gravel")
     ap.add_argument("--preview", type=int, metavar="N", help="Render N sample cards per brand to ~/Downloads")
@@ -1197,6 +1318,17 @@ def main() -> int:
     if args.endure:
         card = render_endure_card(args.endure)
         texts = endure_post_text(args.endure)
+        print(f"card:  {card}")
+        print(f"x:     {texts['x']}")
+        return 0
+
+    if args.pain_point:
+        pp = get_pain_point(args.pain_point)
+        if not pp:
+            print(f"unknown pain-point id {args.pain_point!r}")
+            return 1
+        card = render_pain_point_card(pp)
+        texts = pain_point_post_text(pp)
         print(f"card:  {card}")
         print(f"x:     {texts['x']}")
         return 0

@@ -276,3 +276,34 @@ def test_daily_intel_social_summary_and_kill_gate():
     low = di.summarize_social_sessions({"x": 5}, total_sessions_28d=1000)
     assert low["share_pct"] == 0.5
     assert low["kill_gate_met"] is False
+
+
+def test_pain_point_bank_all_four_companies_zero_competitors(tmp_path: Path):
+    items = se.load_pain_points()
+    assert len(items) == 34
+    brands = {i["brand"] for i in items}
+    assert brands == {"endure", "gravel", "road", "xcski"}
+    tiers = {i["tier"] for i in items}
+    assert tiers == {"big", "med", "small"}
+
+    # Zero competitor names across all 34 entries and their rendered copy
+    for item in items:
+        texts = se.pain_point_post_text(item)
+        blob = " ".join([item["title"], item["others"], item["ours"], item["hook"], *texts.values()])
+        for comp in BANNED_COMPETITORS:
+            assert comp.lower() not in blob.lower(), f"Found banned competitor {comp} in {item['id']}"
+
+    # Render one card per company and verify 1080x1350 dimensions
+    for brand in ("endure", "gravel", "road", "xcski"):
+        sample = se.load_pain_points(brand=brand)[0]
+        card = se.render_pain_point_card(sample, out_dir=tmp_path)
+        assert card.exists()
+        with Image.open(card) as im:
+            assert im.size == (se.W, se.H)
+
+
+def test_quip_bank_approved_across_all_three_race_brands():
+    assert se.approved_quip("unbound-200", "gravel") is not None
+    assert se.approved_quip("taiwan-kom-challenge", "road") is not None
+    assert se.approved_quip("birkebeinerrennet", "xcski") is not None
+    assert se.approved_quip("american-birkebeiner", "xcski") is not None

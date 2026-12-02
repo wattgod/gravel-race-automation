@@ -351,7 +351,8 @@ class TestCoachingSuccess:
     def test_has_next_steps(self):
         html = build_coaching_success()
         assert "Check Your Email" in html
-        assert "Connect TrainingPeaks" in html
+        assert "Activate Endure Labs" in html
+        assert "Endure Labs is included" in html
         assert "Run the First Block" in html
         assert "do not stack it onto the next day" in html
         assert "Within 24 Hours" not in html

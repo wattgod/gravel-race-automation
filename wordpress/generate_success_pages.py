@@ -451,17 +451,17 @@ def build_coaching_success() -> str:
     <div class="gg-success-step">
       <div class="gg-success-step-num">2</div>
       <div class="gg-success-step-text">
-        <h3>Connect TrainingPeaks</h3>
-        <p>If you are not already attached, <a href="{TRAININGPEAKS_ATTACH_URL}" target="_blank" rel="noopener">connect your account &rarr;</a>
-        TrainingPeaks Premium is included; do not purchase it separately.</p>
+        <h3>Activate Endure Labs</h3>
+        <p>Your onboarding email includes your private Endure Labs invite.
+        Endure Labs is included ($199/yr value); do not purchase it separately.</p>
       </div>
     </div>
     <div class="gg-success-step">
       <div class="gg-success-step-num">3</div>
       <div class="gg-success-step-text">
         <h3>Run the First Block</h3>
-        <p>Your TrainingPeaks calendar is the source of truth. Comment after
-        each workout; if you miss one, do not stack it onto the next day.
+        <p>Your Endure Labs calendar is the source of truth. Log how each
+        session felt; if you miss one, do not stack it onto the next day.
         Tell me what happened and I will adjust it.</p>
       </div>
     </div>
@@ -539,7 +539,9 @@ def build_consulting_success() -> str:
 
   <div class="gg-success-crosssell">
     <p>If the consult turns into &ldquo;I want this every week&rdquo;
-    &mdash; that's <a href="{SITE_BASE_URL}/coaching/">coaching</a>.</p>
+    &mdash; that's <a href="{SITE_BASE_URL}/coaching/">coaching</a>.
+    Join Mid or Max coaching within 14 days of your call and I waive the
+    $99 setup fee and credit the remaining $51 toward your first 4 weeks.</p>
   </div>"""
 
     support = f"""

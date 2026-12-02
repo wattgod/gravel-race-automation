@@ -2244,6 +2244,7 @@ def build_landing_page(course: dict, all_courses: list = None) -> str:
   <h2>Ready to start?</h2>
   <p>{course["total_lessons"]} interactive lessons. {total_time_str.capitalize()}. Lifetime access.</p>
   <a href="{stripe_link}" class="gg-course-hero-cta">ENROLL FOR ${price}</a>
+  <p class="gg-course-gate-fine" style="margin-top:18px">Need an adaptive training plan to match? Start a <a href="https://endurelabs.app/sign-up?source=ggc&amp;intent=training&amp;interval=year&amp;utm_source=gravel-god&amp;utm_medium=course&amp;utm_campaign=endure_trial">14-day free trial of Endure Labs</a> ($199/yr or $24/mo) or book a <a href="/consulting/">60-minute consulting review ($150)</a>.</p>
 </div>
 
 {mega_footer}

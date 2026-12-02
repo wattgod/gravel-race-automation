@@ -171,7 +171,7 @@ def _oauth1_header(
 
 
 def _http_json(url: str, method: str = "POST", payload: dict | None = None, form: dict | None = None, headers: dict | None = None) -> tuple[int, dict]:
-    hdrs = dict(headers or {})
+    hdrs = {"User-Agent": "social-publish/1.0 (gravel-race-automation)", **(headers or {})}
     data: bytes | None = None
     if payload is not None:
         data = json.dumps(payload).encode("utf-8")

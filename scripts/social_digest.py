@@ -24,7 +24,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 QUEUE_DIR = REPO_ROOT / "data" / "social-queue"
-DEFAULT_TO = os.environ.get("SOCIAL_TO") or os.environ.get("INTEL_TO", "gravelgodcoaching@gmail.com")
+DEFAULT_TO = (os.environ.get("SOCIAL_TO") or "").strip() or (os.environ.get("INTEL_TO") or "").strip() or "gravelgodcoaching@gmail.com"
 RAW_BASE = os.environ.get(
     "SOCIAL_PUBLIC_ASSET_BASE",
     "https://raw.githubusercontent.com/wattgod/gravel-race-automation/main",
@@ -175,6 +175,7 @@ def send_resend_email(subject: str, html_body: str, to_email: str = DEFAULT_TO) 
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
+            "User-Agent": "social-digest/1.0 (gravel-race-automation)",
         },
         method="POST",
     )

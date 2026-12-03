@@ -48,6 +48,14 @@ EXTRA_URLS = [
 UA = "GravelGod-LinkCheck/1.0 (+https://gravelgodcycling.com; weekly self-audit)"
 SKIP_SCHEMES = ("#", "mailto:", "tel:", "data:", "javascript:")
 
+# Cloudflare rewrites a `mailto:` href server-side into
+# `/cdn-cgi/l/email-protection#<hash>` before the page reaches this crawler,
+# so SKIP_SCHEMES (which only matches the pre-rewrite `mailto:` form) never
+# catches it. The rewritten path only resolves through Cloudflare's own edge
+# JS in a real browser, so a bare crawler GET always 404s — not a real dead
+# link.
+SKIP_PATH_SUBSTRINGS = ("/cdn-cgi/l/email-protection",)
+
 # SiteGround's bot protection answers with HTTP 202 + an `sg-captcha` header
 # instead of the page (Roadie Labs, 2026-07-22: 18 false "dead" findings, all
 # 202). A 202 is never a real response from this site, so exactly 202 is
@@ -71,6 +79,8 @@ _challenge_budget = CHALLENGE_RETRY_BUDGET
 def normalize_url(url: str, base: str = SITE + "/", *, same_site_only: bool = True) -> str | None:
     """Resolve a URL and strip fragment/query to match the reference checker."""
     if not url or url.startswith(SKIP_SCHEMES):
+        return None
+    if any(sub in url for sub in SKIP_PATH_SUBSTRINGS):
         return None
     parsed = urllib.parse.urlparse(urllib.parse.urljoin(base, url))
     if parsed.scheme not in {"http", "https"}:

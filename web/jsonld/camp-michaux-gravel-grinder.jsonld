@@ -14,12 +14,6 @@
       "addressRegion": "Pennsylvania"
     }
   },
-  "offers": {
-    "@type": "Offer",
-    "price": "50",
-    "priceCurrency": "USD",
-    "availability": "https://schema.org/LimitedAvailability"
-  },
   "organizer": {
     "@type": "Organization",
     "name": "Franklin County Cyclists"

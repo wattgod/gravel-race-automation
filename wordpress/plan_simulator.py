@@ -190,6 +190,11 @@ def render_plan_simulator(*, brand: str, race: Mapping[str, Any],
         f'''<p>{_esc(module["description"])}</p></article>'''
         for module in config["plan_modules"]
     )
+    ga_attrs = (
+        f' data-ga="endure_plan_click" data-ga-surface="training-plan-simulator"'
+        f' data-ga-race="{_esc(slug)}" data-ga-discipline="{_esc(str(discipline).strip().lower() or "gravel")}"'
+        if str(questionnaire_url).startswith("https://endurelabs.app/sign-up") else ""
+    )
     return f'''<section class="tp-sim" id="custom-plan-preview" data-training-preview data-config-id="{_esc(config_id)}">
   <p class="tp-sim-kicker">YOUR WEEK, INSIDE TRAININGPEAKS</p>
   <h2>{_esc(heading)}</h2>
@@ -241,7 +246,7 @@ def render_plan_simulator(*, brand: str, race: Mapping[str, Any],
     </div>
   </div>
   <section class="tp-sim-modules"><button type="button" data-role="modules-toggle" aria-expanded="false">SHOW PLAN MODULES +</button><div data-role="modules-panel" hidden>{module_cards}</div></section>
-  <div class="tp-sim-conversion"><p><strong>This week changes when your inputs change.</strong> The purchased plan carries that logic through every build, recovery, taper, and race week.</p><a class="tp-sim-cta" data-role="cta" data-cta="tpp_preview_build" href="{_esc(questionnaire_url)}">BUILD MY FULL PLAN →</a></div>
+  <div class="tp-sim-conversion"><p><strong>This week changes when your inputs change.</strong> The purchased plan carries that logic through every build, recovery, taper, and race week.</p><a class="tp-sim-cta" data-role="cta" data-cta="tpp_preview_build" href="{_esc(questionnaire_url)}"{ga_attrs}>BUILD MY FULL PLAN →</a></div>
   <script type="application/json" id="{_esc(config_id)}">{_safe_json(config)}</script>
 </section>'''
 

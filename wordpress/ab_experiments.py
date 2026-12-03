@@ -33,34 +33,42 @@ EXPERIMENTS = [
     # training_price_frame retired 2026-11-13: every variant priced the retired
     # one-off plan (per-day and per-week framings) and would have overwritten the plan
     # billed every 4 weeks on the homepage and /about/ at runtime.
+    # cta_button_text retired 2026-12-01 (Phase 2A): replaced by Endure-primary
+    # experiment targeting /race/* and organic hubs.
     {
-        "id": "cta_button_text",
-        "description": "Test CTA button text on training plans",
-        "selector": "[data-ab='training_cta_btn']",
-        "pages": ["/", "/index.html", "/about/"],
+        "id": "endure_cta_copy",
+        "description": "Test Endure CTA button copy on race pages and organic hubs",
+        "selector": "[data-ab='endure_cta_btn']",
+        "pages": [
+            "/race/*",
+            "/race/tier-*",
+            "/race/best-gravel-races-*",
+            "/race/calendar/*",
+            "/race/power-rankings-*",
+        ],
         "traffic": 1.0,
-        "start": "2026-02-16",
+        "start": "2026-11-30",
         "end": None,
         "variants": [
             {
                 "id": "control",
-                "name": "BUILD MY PLAN",
-                "content": "BUILD MY PLAN",
+                "name": "Start Free 14-Day Trial",
+                "content": "Start Free 14-Day Trial",
             },
             {
                 "id": "variant_a",
-                "name": "GET MY PLAN",
-                "content": "GET MY PLAN",
+                "name": "Build My Endure Plan",
+                "content": "Build My Endure Plan",
             },
             {
                 "id": "variant_b",
-                "name": "START TRAINING",
-                "content": "START TRAINING",
+                "name": "Train With Endure",
+                "content": "Train With Endure",
             },
         ],
         "conversion": {
             "type": "click",
-            "selector": "[data-ab='training_cta_btn']",
+            "selector": "[data-ab='endure_cta_btn']",
         },
     },
     # coaching_scarcity retired 2026-09-28 (docs/specs/receipts-social-proof-2026.md

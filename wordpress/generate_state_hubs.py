@@ -32,7 +32,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.append(str(Path(__file__).parent.parent / "scripts"))
 from race_facts import is_ranked  # noqa: E402
-from brand_tokens import COLORS, get_favicon_head_snippet, get_font_face_css, get_ga4_head_snippet, get_tokens_css, RACER_RATING_THRESHOLD, SITE_BASE_URL
+from brand_tokens import COLORS, get_ab_head_snippet, get_favicon_head_snippet, get_font_face_css, get_ga4_head_snippet, get_tokens_css, RACER_RATING_THRESHOLD, SITE_BASE_URL
 from endure_offer import ENDURE_TRIAL_NOTE, endure_signup_url
 from season import season_year
 from shared_header import get_site_header_css, get_site_header_html, get_site_header_js
@@ -1036,6 +1036,7 @@ body {{ margin: 0; background: var(--gg-color-warm-paper); }}
 }}
   </style>
   {get_ga4_head_snippet()}
+  {get_ab_head_snippet()}
 </head>
 <body>
 
@@ -1056,7 +1057,7 @@ body {{ margin: 0; background: var(--gg-color-warm-paper); }}
 
   <div class="gg-state-endure-strip">
     <span class="gg-state-endure-strip-text">Training for a {esc(state)} race? Build an adaptive gravel plan in Endure &mdash; 14 days free.</span>
-    <a href="{esc(endure_top_url)}" class="gg-state-endure-strip-btn" data-ga="endure_plan_click" data-ga-surface="state-hub">Start Free Trial &rarr;</a>
+    <a href="{esc(endure_top_url)}" class="gg-state-endure-strip-btn" data-ga="endure_plan_click" data-ga-surface="state-hub" data-ga-discipline="gravel" data-ab="endure_cta_btn">Start Free Trial &rarr;</a>
   </div>
 
   {map_section}
@@ -1078,7 +1079,7 @@ body {{ margin: 0; background: var(--gg-color-warm-paper); }}
   <section class="gg-state-cta">
     <h2>Racing in {esc(state)}?</h2>
     <p>Build an adaptive training plan in Endure for any {esc(state)} gravel race &mdash; calibrated to your race date, schedule, and fitness.</p>
-    <a href="{esc(endure_bottom_url)}" class="gg-state-cta-btn" data-ga="endure_plan_click" data-ga-surface="state-hub" data-cta="endure_plan">Start Free 14-Day Trial</a>
+    <a href="{esc(endure_bottom_url)}" class="gg-state-cta-btn" data-ga="endure_plan_click" data-ga-surface="state-hub" data-ga-discipline="gravel" data-cta="endure_plan" data-ab="endure_cta_btn">Start Free 14-Day Trial</a>
     <p style="font-size:11px;color:var(--gg-color-secondary-brown);margin-top:8px">{esc(ENDURE_TRIAL_NOTE)}. Cancel anytime.</p>
   </section>
 

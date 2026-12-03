@@ -453,6 +453,7 @@ def build_homepage_js() -> str:
 document.querySelectorAll('[data-ga]').forEach(function(el) {
   el.addEventListener('click', function() {
     var event_name = el.getAttribute('data-ga');
+    if (event_name === 'endure_plan_click' || el.hasAttribute('data-ga-surface')) return;
     var label = el.getAttribute('data-ga-label') || '';
     if (typeof gtag === 'function') {
       var params = event_name === 'cta_click'

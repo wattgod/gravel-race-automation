@@ -379,8 +379,26 @@ class TestSectionBuilders:
         html = build_pk_footer_cta(self.full_rd)
         assert "TRAIN IN ENDURE" in html
         assert "$24/MO" in html
+        assert "https://endurelabs.app/sign-up?" in html
+        assert "utm_medium=prep-kit" in html
+        assert "utm_campaign=endure_plan" in html
+        assert 'data-ga="endure_plan_click"' in html
+        assert 'data-ga-surface="prep-kit"' in html
+        assert 'data-ga-discipline="gravel"' in html
+        assert 'data-ab="endure_cta_btn"' in html
         assert "1:1 COACHING" in html
         assert self.full_rd["slug"] in html
+
+    def test_footer_cta_suppressed_fallback(self):
+        suppressed = {**self.full_rd, "taking_a_break": {"label": "Paused", "line": "Paused."}}
+        html = build_pk_footer_cta(suppressed)
+        assert "https://endurelabs.app/sign-up?" in html
+        assert "utm_medium=prep-kit" in html
+        assert "utm_campaign=endure_plan" in html
+        assert f'race={self.full_rd["slug"]}' not in html
+        assert 'data-ab="endure_cta_btn"' not in html
+        assert "Build a custom adaptive plan in Endure" in html
+        assert "1:1 COACHING" in html
 
 
 # ── CSS & JS ─────────────────────────────────────────────────

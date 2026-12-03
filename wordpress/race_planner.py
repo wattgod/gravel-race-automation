@@ -193,10 +193,11 @@ def build_finish_outlook(config: dict | None, *, embedded: bool = False) -> str:
             "race_name": config["race"],
             "utm_source": "gravel-god",
             "utm_medium": "race-page",
-            "utm_campaign": "finish-outlook",
+            "utm_campaign": "endure_plan",
         })
         href = config.get("outlook_signup") or "https://endurelabs.app/sign-up?" + params
-        signup = f'<a class="gg-sim-signup" href="{_esc(href)}">{ENDURE_RACE_CTA}</a>'
+        disc = _esc(config.get("discipline") or "gravel")
+        signup = f'<a class="gg-sim-signup" href="{_esc(href)}" data-ga="endure_plan_click" data-ga-surface="race-page" data-ga-race="{_esc(config["slug"])}" data-ga-discipline="{disc}">{ENDURE_RACE_CTA}</a>'
     return OUTLOOK_TEMPLATE.read_text().format(
         config=json.dumps(runtime, separators=(",", ":")).replace("<", r"\u003c"),
         edition=_esc(config["edition_short"]), race=_esc(config["race"]),
@@ -362,12 +363,14 @@ def planner_config(rd: dict, show_offer: bool) -> dict | None:
     names = asset_names()
     gear = _gear()
     endure_href = (
-        (endure_plan_url(rd, campaign="race_planner")
-         or endure_signup_url(medium="race-planner", campaign="race_planner", race=slug))
+        (endure_plan_url(rd, campaign="endure_plan")
+         or endure_signup_url(medium="race-page", campaign="endure_plan", race=slug))
         if show_offer else None
     )
+    discipline = str(rd.get("discipline") or "gravel").strip().lower() or "gravel"
     return {
         "slug": slug,
+        "discipline": discipline,
         "race": str(rd.get("name") or slug),
         "route_url": _route_link(rd, summary["route_url"]),
         "status": entry["status"],
@@ -390,9 +393,7 @@ def planner_config(rd: dict, show_offer: bool) -> dict | None:
         "bottle_default": next(i for i, b in enumerate(gear["bottles"]) if b["ml"] == 750),
         "packs": [{"label": q["model"], "litres": q["litres"], "kg": round(q["g"] / 1000 + q["litres"], 3)} for q in gear["packs"]],
         "gels": [{"id": x["id"], "label": x["model"], "g": x["g"], "url": x["url"]} for x in gear["gels"]],
-        "outlook_signup": endure_plan_url(rd, campaign="finish-outlook") or (
-            endure_signup_url(medium="finish-outlook", campaign="finish-outlook", race=slug) if endure_href else None
-        ),
+        "outlook_signup": endure_href,
         "offer": ({"href": endure_href, "endure": True, "label": ENDURE_RACE_CTA} if endure_href else None),
         "events": {"result": EVENT_RESULT, "cta": EVENT_CTA},
         "map": PLANNER_MAP,

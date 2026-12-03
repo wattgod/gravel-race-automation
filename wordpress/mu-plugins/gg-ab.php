@@ -28,7 +28,7 @@ function gg_ab_bootstrap() {
     // Bootstrap JS — must match brand_tokens.py get_ab_bootstrap_js()
     echo '<!-- Gravel God A/B Tests -->' . "\n";
     echo '<script>' . "\n";
-    echo '(function(){var s=localStorage.getItem("gg_ab_assign");if(!s)return;try{var a=JSON.parse(s);var c=localStorage.getItem("gg_ab_cache");if(!c)return;var cache=JSON.parse(c);function apply(){for(var eid in a){if(!cache[eid])continue;var el=document.querySelector(cache[eid].sel);if(el)el.textContent=cache[eid].txt;}}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",apply);}else{apply();}}catch(e){}})();' . "\n";
+    echo '(function(){var s=localStorage.getItem("gg_ab_assign");if(!s)return;try{var a=JSON.parse(s);var c=localStorage.getItem("gg_ab_cache");if(!c)return;var cache=JSON.parse(c);function apply(){for(var eid in a){if(!cache[eid])continue;var els=document.querySelectorAll(cache[eid].sel);for(var i=0;i<els.length;i++)els[i].textContent=cache[eid].txt;}}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",apply);}else{apply();}}catch(e){}})();' . "\n";
     echo '</script>' . "\n";
     // JS filename — mu-plugin uses unhashed path; SiteGround cache purge handles freshness.
     // Static pages use content-hashed filename via get_ab_js_filename().

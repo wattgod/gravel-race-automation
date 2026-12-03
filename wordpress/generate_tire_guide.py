@@ -40,7 +40,7 @@ from brand_tokens import (
     get_ga4_head_snippet,
 )
 from season import season_year
-from endure_offer import ENDURE_TRIAL_NOTE, endure_plan_url, endure_signup_url
+from endure_offer import ENDURE_TRIAL_NOTE, _is_suppressed, endure_plan_url, endure_signup_url
 from cookie_consent import get_consent_banner_html
 
 # ── Constants ──────────────────────────────────────────────────
@@ -1614,22 +1614,44 @@ def build_alternatives_section(alts: dict) -> str:
 </section>'''
 
 
-def build_endure_cta_section(rd: dict, raw_race: dict) -> str:
+def build_endure_cta_section(rd: dict, raw_race: Optional[dict] = None) -> str:
     """Build contextual Endure training plan CTA for the race tire guide."""
+    raw = raw_race or {}
     slug = rd["slug"]
     name = rd["name"]
-    endure_url = (
-        endure_plan_url(raw_race, medium="tire-guide", campaign="endure_plan")
-        or endure_plan_url(rd, medium="tire-guide", campaign="endure_plan")
-        or endure_signup_url(medium="tire-guide", campaign="endure_plan", content=slug)
+    discipline = esc(
+        str(
+            rd.get("discipline")
+            or raw.get("discipline")
+            or (raw.get("gravel_god_rating") or {}).get("discipline")
+            or "gravel"
+        ).strip().lower()
+        or "gravel"
     )
+    suppressed = _is_suppressed(rd) or (bool(raw) and _is_suppressed(raw))
+    if suppressed:
+        endure_url = endure_signup_url(medium="tire-guide", campaign="endure_plan")
+        heading = "Training for another gravel race?"
+        copy = "Dialed tires are only half the equation. Build an adaptive training plan in Endure."
+        cta_label = "Build a custom adaptive plan in Endure"
+        ab_attr = ""
+    else:
+        endure_url = (
+            (endure_plan_url(raw, medium="tire-guide", campaign="endure_plan") if raw else None)
+            or endure_plan_url(rd, medium="tire-guide", campaign="endure_plan")
+            or endure_signup_url(medium="tire-guide", campaign="endure_plan", content=slug)
+        )
+        heading = f"Training for {esc(name)}?"
+        copy = f"Dialed tires get you to the finish; structured training gets you there fast. Build an adaptive plan for {esc(name)} in Endure."
+        cta_label = "Start Free 14-Day Trial"
+        ab_attr = ' data-ab="endure_cta_btn"'
     return f'''<section class="tg-section">
   <div class="tg-container">
     <div class="tg-endure-cta">
       <div class="tg-endure-cta-badge">ENDURE TRAINING PLAN</div>
-      <h3>Training for {esc(name)}?</h3>
-      <p>Dialed tires get you to the finish; structured training gets you there fast. Build an adaptive plan for {esc(name)} in Endure.</p>
-      <a href="{esc(endure_url)}" class="tg-btn tg-btn--primary" data-ga="endure_plan_click" data-ga-surface="tire-guide" data-ga-race="{esc(slug)}">Start Free 14-Day Trial</a>
+      <h3>{heading}</h3>
+      <p>{copy}</p>
+      <a href="{esc(endure_url)}" class="tg-btn tg-btn--primary" data-ga="endure_plan_click" data-ga-surface="tire-guide" data-ga-race="{esc(slug)}" data-ga-discipline="{discipline}"{ab_attr}>{cta_label}</a>
       <p class="tg-endure-cta-fine">{esc(ENDURE_TRIAL_NOTE)}. Cancel anytime.</p>
     </div>
   </div>
@@ -1931,6 +1953,7 @@ def generate_tire_guide_page(rd: dict, raw_race: dict, weather: dict,
 
   <!-- GA4 -->
   {get_ga4_head_snippet()}
+  {get_ab_head_snippet()}
 </head>
 <body>
 {header}

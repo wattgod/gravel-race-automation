@@ -14,12 +14,20 @@ def test_signup_has_source_campaign_and_no_entitlement_bypass():
     assert url.scheme == "https" and url.netloc == "endurelabs.app"
     assert url.path == "/sign-up"
     query = parse_qs(url.query)
-    assert query["utm_campaign"] == ["endure_trial"]
-    assert query["utm_medium"] == ["referral"]
+    assert query["utm_campaign"] == ["endure_plan"]
+    assert query["utm_medium"] == ["site-footer"]
     assert query["source"] == ["ggc"]
     assert query["intent"] == ["training"]
     assert query["interval"] == ["year"]
     assert set(query) == {"source", "intent", "interval", "utm_source", "utm_medium", "utm_campaign", "utm_content"}
+
+
+def test_footer_signup_anchor_emits_r1_ga4_attributes():
+    text = offer.get_endure_offer_html()
+    assert 'data-ga="endure_plan_click"' in text
+    assert 'data-ga-surface="site-footer"' in text
+    assert 'data-ga-discipline="gravel"' in text
+    assert "endure_trial_click" not in text
 
 def test_offer_discloses_card_conversion_cancellation_and_eligibility():
     text = offer.get_endure_offer_html()

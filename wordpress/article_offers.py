@@ -89,7 +89,11 @@ def render_offer(offer: dict | None) -> str:
         return ''
     esc=lambda value:html.escape(str(value),quote=True)
     detail=f'<p class="article-offer-detail">{esc(offer["detail"])}</p>' if offer['detail'] else ''
+    ga_attrs = (
+        ' data-ga="endure_plan_click" data-ga-surface="article-offer" data-ga-discipline="gravel"'
+        if offer['kind'] == 'custom_plan' else ''
+    )
     return f'''<aside class="article-offer" data-gg-added aria-label="Related resource">
   <div><h2 data-no-toc>{esc(offer['title'])}</h2>{detail}</div>
-  <a class="btn" href="{esc(offer['href'])}" data-event="article_cta_click" data-label="{esc(offer['kind'])}" data-cta="{esc(offer['kind'])}">{esc(offer['button'])} <span aria-hidden="true">&rsaquo;</span></a>
+  <a class="btn" href="{esc(offer['href'])}" data-event="article_cta_click" data-label="{esc(offer['kind'])}" data-cta="{esc(offer['kind'])}"{ga_attrs}>{esc(offer['button'])} <span aria-hidden="true">&rsaquo;</span></a>
 </aside>'''

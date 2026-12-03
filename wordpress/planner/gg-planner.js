@@ -700,11 +700,18 @@
 
   function offerCard() {
     var o = cfg.offer;
-    var a = el("a", {
+    var attrs = {
       cls: "gg-planner-cta", href: o.href,
       "data-cta": o.endure ? "planner_endure_plan" : "planner_custom_plan",
       text: o.endure ? o.label : "Build my plan · " + o.price
-    });
+    };
+    if (o.endure) {
+      attrs["data-ga"] = "endure_plan_click";
+      attrs["data-ga-surface"] = "race-page";
+      attrs["data-ga-race"] = cfg.slug || "";
+      attrs["data-ga-discipline"] = cfg.discipline || "gravel";
+    }
+    var a = el("a", attrs);
     a.addEventListener("click", function () {
       if (typeof gtag === "function") gtag("event", cfg.events.cta, { race_slug: cfg.slug, source: "race_planner" });
     });

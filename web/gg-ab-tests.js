@@ -89,15 +89,17 @@
 
   // ── DOM swap ───────────────────────────────────────────────
   function applyVariant(experiment, variant) {
-    var el = document.querySelector(experiment.selector);
-    if (!el) {
+    var els = document.querySelectorAll(experiment.selector);
+    if (!els.length) {
       console.warn('[GG-AB] Experiment ' + experiment.id + ': target element not found: ' + experiment.selector);
       return false;
     }
     // All variants are plain text — textContent for XSS safety.
     // If rich HTML variants are needed later, add an explicit "html"
     // flag to the variant config.
-    el.textContent = variant.content;
+    for (var i = 0; i < els.length; i++) {
+      els[i].textContent = variant.content;
+    }
     return true;
   }
 

@@ -5,8 +5,8 @@ from urllib.parse import urlencode
 
 SIGNUP_URL = "https://endurelabs.app/sign-up?" + urlencode({
     "source": "ggc", "intent": "training", "interval": "year",
-    "utm_source": "gravel-god", "utm_medium": "referral",
-    "utm_campaign": "endure_trial", "utm_content": "site_footer",
+    "utm_source": "gravel-god", "utm_medium": "site-footer",
+    "utm_campaign": "endure_plan", "utm_content": "site_footer",
 })
 
 RACE_GUIDES_URL = "https://endurelabs.app/race-guides?" + urlencode({
@@ -44,7 +44,7 @@ def get_endure_offer_html() -> str:
 </style>
 <h4>ENDURE</h4>
 <p>Your training, in one place.</p>
-<nav aria-label="Endure"><a href="{SIGNUP_URL.replace('&', '&amp;')}" data-ga="endure_trial_click" data-ga-label="site_footer">Try Endure for 14 days</a><a href="{RACE_GUIDES_URL.replace('&', '&amp;')}" data-ga="endure_race_guides_click" data-ga-label="site_footer">Race guides &amp; pacing preview</a><a href="{SECOND_OPINION_URL.replace('&', '&amp;')}" data-ga="endure_second_opinion_click" data-ga-label="site_footer">Free training second opinion</a><a href="https://endurelabs.app/help">Endure Help Center</a></nav>
+<nav aria-label="Endure"><a href="{SIGNUP_URL.replace('&', '&amp;')}" data-ga="endure_plan_click" data-ga-surface="site-footer" data-ga-discipline="gravel">Try Endure for 14 days</a><a href="{RACE_GUIDES_URL.replace('&', '&amp;')}" data-ga="endure_race_guides_click" data-ga-label="site_footer">Race guides &amp; pacing preview</a><a href="{SECOND_OPINION_URL.replace('&', '&amp;')}" data-ga="endure_second_opinion_click" data-ga-label="site_footer">Free training second opinion</a><a href="https://endurelabs.app/help">Endure Help Center</a></nav>
 <p class="endure-trial-terms">14 days free. Card required. Then your selected plan bills automatically unless you cancel. Cancel online before your trial ends to avoid a charge. Available to eligible new subscribers.</p>
 </aside>'''
 

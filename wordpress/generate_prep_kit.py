@@ -44,15 +44,22 @@ from generate_neo_brutalist import (
 from generate_neo_brutalist import esc  # HTML escape helper
 
 from brand_tokens import (
+    get_ab_head_snippet,
     get_font_face_css,
     get_preload_hints,
     get_tokens_css,
     get_ga4_head_snippet,
 )
 from season import season_year
+from endure_offer import (
+    ENDURE_CTA_PRICE,
+    ENDURE_TRIAL_NOTE,
+    _is_suppressed,
+    endure_plan_url,
+    endure_signup_url,
+)
 from shared_footer import get_mega_footer_css, get_mega_footer_html
 from cookie_consent import get_consent_banner_html
-from endure_offer import ENDURE_CTA_PRICE, ENDURE_TRIAL_NOTE, endure_plan_url, endure_signup_url
 import plan_offer
 
 # Disable glossary tooltips in guide renderers (we don't need them here)
@@ -854,6 +861,26 @@ def compute_hourly_plan(hours: float, carb_rate: int, fluid_ml_hr: int,
 FUELING_WORKER_URL = "https://fueling-lead-intake.gravelgodcoaching.workers.dev"
 
 
+def _pk_endure_url(rd: dict, raw: Optional[dict] = None) -> tuple[str, bool, str]:
+    """Return (endure_url, suppressed, discipline) for prep kit Endure CTAs."""
+    raw_slug = str(rd.get("slug") or "")
+    suppressed = _is_suppressed(rd) or (bool(raw) and _is_suppressed(raw))
+    discipline = str(
+        rd.get("discipline")
+        or (raw or {}).get("discipline")
+        or ((raw or {}).get("gravel_god_rating") or {}).get("discipline")
+        or "gravel"
+    ).strip().lower() or "gravel"
+    if suppressed:
+        return endure_signup_url(medium="prep-kit", campaign="endure_plan"), True, discipline
+    url = (
+        endure_plan_url(rd, medium="prep-kit", campaign="endure_plan")
+        or (endure_plan_url(raw, medium="prep-kit", campaign="endure_plan") if raw else None)
+        or endure_signup_url(medium="prep-kit", campaign="endure_plan", content=raw_slug)
+    )
+    return url, False, discipline
+
+
 def build_fueling_calculator_html(rd: dict, raw: Optional[dict] = None) -> str:
     """Build the interactive fueling calculator form HTML for Section 6.
 
@@ -889,6 +916,11 @@ def build_fueling_calculator_html(rd: dict, raw: Optional[dict] = None) -> str:
     aid_text = rd["vitals"].get("aid_stations", "")
     aid_hours = compute_aid_station_hours(aid_text, distance_mi, prefill_hours if prefill_hours else 0)
     aid_json = esc(json.dumps(aid_hours))
+    endure_url, suppressed, discipline = _pk_endure_url(rd, raw)
+    upsell_label = (
+        "BUILD AN ADAPTIVE PLAN IN ENDURE" if suppressed
+        else "START FREE 14-DAY TRIAL &mdash; FUELING INCLUDED"
+    )
 
     return f'''<div class="gg-pk-calc-wrapper">
     <h3 class="gg-pk-subsection-title">Personalized Fueling Calculator</h3>
@@ -971,7 +1003,7 @@ def build_fueling_calculator_html(rd: dict, raw: Optional[dict] = None) -> str:
     <div class="gg-pk-calc-upsell" id="gg-pk-calc-upsell" style="display:none">
       <p class="gg-pk-calc-upsell-title">Your numbers are the easy part.</p>
       <p class="gg-pk-calc-upsell-text">Hitting them at race intensity is a trained skill &mdash; gut training over 4-6 weeks, bottle logistics, heat adjustments when the plan meets the weather. The custom training plan builds your fueling protocol into the actual training weeks, so race day is a rehearsal, not an experiment.</p>
-      <a href="{QUESTIONNAIRE_URL}?race={slug}" class="gg-pk-calc-upsell-btn" data-cta="fueling_upsell_plan">BUILD MY PLAN &mdash; FUELING INCLUDED</a>
+      <a href="{esc(endure_url)}" class="gg-pk-calc-upsell-btn" data-cta="fueling_upsell_plan" data-ga="endure_plan_click" data-ga-surface="prep-kit" data-ga-race="{slug}" data-ga-discipline="{esc(discipline)}">{upsell_label}</a>
     </div>
     <div class="gg-pk-calc-substack" id="gg-pk-calc-substack" style="display:none">
       <p class="gg-pk-calc-substack-label">Get race-day tips in your inbox</p>
@@ -2385,27 +2417,36 @@ def _has_training_guide(slug: str) -> bool:
 
 
 def build_pk_footer_cta(rd: dict) -> str:
-    """Build footer CTA linking to training plans and newsletter."""
+    """Build footer CTA linking to Endure training plans and coaching."""
     name = esc(rd["name"])
     slug = esc(rd["slug"])
+    endure_url, suppressed, discipline = _pk_endure_url(rd)
     # The training guide pages had no inbound links; the prep kit is their
     # natural parent (same race, same plan-intent reader).
     guide_link = (
         f' &middot; <a href="/race/{slug}/training-plan/">How to Train for {name}</a>'
         if _has_training_guide(rd["slug"]) else ''
     )
-    endure_href = (
-        endure_plan_url(rd, medium="prep-kit", campaign="endure_plan")
-        or endure_signup_url(medium="prep-kit", campaign="endure_plan", race=rd.get("slug"))
-    )
+    if suppressed:
+        heading = "Training for another gravel race?"
+        copy = f"Build a custom adaptive training plan in Endure &mdash; {esc(ENDURE_TRIAL_NOTE)}."
+        cta_label = "Build a custom adaptive plan in Endure"
+        ab_attr = ""
+    else:
+        heading = f"Ready to Race {name}?"
+        copy = (
+            f"This free prep kit covers the essentials. For an adaptive plan built "
+            f"specifically for {name} &mdash; structured workouts, daily readiness adjustments, "
+            f"and fueling targets &mdash; {esc(ENDURE_TRIAL_NOTE)}."
+        )
+        cta_label = f"TRAIN IN ENDURE &mdash; {ENDURE_CTA_PRICE}"
+        ab_attr = ' data-ab="endure_cta_btn"'
     return f'''<footer class="gg-pk-footer">
     <div class="gg-pk-footer-inner">
-      <h3>Ready to Race {name}?</h3>
-      <p>This free prep kit covers the essentials. For an adaptive training plan built
-         specifically for {name} &mdash; structured workouts, daily readiness adjustments,
-         and fueling targets &mdash; {esc(ENDURE_TRIAL_NOTE)}.</p>
+      <h3>{heading}</h3>
+      <p>{copy}</p>
       <div class="gg-pk-footer-buttons">
-        <a href="{esc(endure_href)}" class="gg-pk-btn gg-pk-btn--primary" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-surface="prep-kit" data-ga-race="{slug}">TRAIN IN ENDURE &mdash; {ENDURE_CTA_PRICE}</a>
+        <a href="{esc(endure_url)}" class="gg-pk-btn gg-pk-btn--primary" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-surface="prep-kit" data-ga-race="{slug}" data-ga-discipline="{esc(discipline)}"{ab_attr}>{cta_label}</a>
         <a href="{esc(COACHING_URL)}" class="gg-pk-btn gg-pk-btn--secondary">1:1 COACHING</a>
       </div>
       <p class="gg-pk-footer-back">
@@ -3209,6 +3250,7 @@ def generate_prep_kit_page(rd: dict, raw: dict, guide_sections: dict) -> str:
   </style>
   <!-- GA4 -->
   {get_ga4_head_snippet()}
+  {get_ab_head_snippet()}
 </head>
 <body>
 <div class="gg-pk-page" id="gg-pk-root">

@@ -56,8 +56,153 @@
       ]
     },
     {
-      "type": "prose",
-      "content": "### Tire Pressure Window Calculator\n\nGet a race-specific tire pressure recommendation that accounts for surface mix, altitude, and weather. Select a race from {{race_count}} profiles to auto-populate course data, or enter manually.\n\n**How it works:** Base pressure from rider weight and tire width using Silca's formula (adjusted for gravel). Front/rear split: front runs 2-3 PSI lower than rear for gravel (more contact patch where steering happens). Wet adjustment: -2 to -4 PSI depending on surface. Altitude adjustment: -1 PSI per 3,000 ft above sea level (atmospheric pressure reduction inflates tires). Tubeless insert: floor drops 3-5 PSI below standard tubeless. Tubed: floor 5+ PSI higher than tubeless due to pinch flat risk.\n\n_Interactive calculator coming soon — the numbers above are the method._"
+      "type": "calculator",
+      "calculator_id": "dirt-craft-tire-pressure",
+      "title": "Tire Pressure Window Calculator",
+      "description": "Get a race-specific tire pressure recommendation that accounts for surface mix, altitude, weather, and tire setup. Enter your rider weight, tire width, and expected course conditions below.",
+      "inputs": [
+        {
+          "id": "race_slug",
+          "label": "Target race (optional notes)",
+          "type": "text",
+          "placeholder": "e.g. Unbound 200 (notes only)"
+        },
+        {
+          "id": "rider_weight",
+          "label": "Rider Weight (lbs)",
+          "type": "number",
+          "placeholder": "170",
+          "min": 90,
+          "max": 350
+        },
+        {
+          "id": "tire_width",
+          "label": "Tire Width (mm)",
+          "type": "number",
+          "placeholder": "42",
+          "min": 28,
+          "max": 55
+        },
+        {
+          "id": "surface_primary",
+          "label": "Primary Surface",
+          "type": "select",
+          "options": [
+            {
+              "value": "hardpack",
+              "label": "Hardpack"
+            },
+            {
+              "value": "loose-over-hard",
+              "label": "Loose over hard"
+            },
+            {
+              "value": "mixed",
+              "label": "Mixed"
+            },
+            {
+              "value": "sand/mud",
+              "label": "Sand / mud"
+            },
+            {
+              "value": "washboard",
+              "label": "Washboard"
+            }
+          ]
+        },
+        {
+          "id": "surface_loose_pct",
+          "label": "Estimated Loose Surface (%)",
+          "type": "number",
+          "placeholder": "30",
+          "min": 0,
+          "max": 100
+        },
+        {
+          "id": "altitude_ft",
+          "label": "Altitude (feet)",
+          "type": "number",
+          "placeholder": "2000",
+          "min": 0,
+          "max": 14000
+        },
+        {
+          "id": "expected_weather",
+          "label": "Expected Weather",
+          "type": "select",
+          "options": [
+            {
+              "value": "dry",
+              "label": "Dry"
+            },
+            {
+              "value": "chance_of_rain",
+              "label": "Chance of rain"
+            },
+            {
+              "value": "wet",
+              "label": "Wet"
+            },
+            {
+              "value": "mud_likely",
+              "label": "Mud likely"
+            }
+          ]
+        },
+        {
+          "id": "tire_type",
+          "label": "Tire Setup",
+          "type": "select",
+          "options": [
+            {
+              "value": "tubeless",
+              "label": "Tubeless"
+            },
+            {
+              "value": "tubeless_with_insert",
+              "label": "Tubeless with insert"
+            },
+            {
+              "value": "tubed",
+              "label": "Tubed"
+            }
+          ]
+        }
+      ],
+      "output_fields": [
+        {
+          "id": "front_pressure_dry",
+          "label": "Front Tire — Dry (PSI)"
+        },
+        {
+          "id": "rear_pressure_dry",
+          "label": "Rear Tire — Dry (PSI)"
+        },
+        {
+          "id": "front_pressure_wet",
+          "label": "Front Tire — Wet Adjustment (PSI)"
+        },
+        {
+          "id": "rear_pressure_wet",
+          "label": "Rear Tire — Wet Adjustment (PSI)"
+        },
+        {
+          "id": "altitude_note",
+          "label": "Altitude Adjustment Note"
+        },
+        {
+          "id": "pressure_floor",
+          "label": "Pressure Floor (pinch flat risk)"
+        },
+        {
+          "id": "surface_breakdown",
+          "label": "Course Surface Breakdown"
+        },
+        {
+          "id": "climate_risk_note",
+          "label": "Climate Risk Factor"
+        }
+      ]
     },
     {
       "type": "callout",

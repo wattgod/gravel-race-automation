@@ -677,14 +677,17 @@ _COURSE_CALC_JS = """
   }
 
   /* Dirt Craft L06: corner speed.
-     v_max = sqrt(mu * g * radius), recommended = 85% of max. */
+     v_max = sqrt(effMu * g * radius), recommended = 85% of max.
+     Wider gravel tires add a modest contact-patch grip modifier around 42mm. */
   function computeCornerSpeed(calc){
     var v=requireAll(calc,[['radius',2,200],['tire_width',28,60],['lean_angle',5,40]]);
     if(!v){showError(calc,'Fill in all fields with valid numbers.');return;}
     var mu={dry_hardpack:0.55,wet_hardpack:0.35,loose_gravel:0.30,wet_loose:0.20,sand:0.15,mud:0.10}[sel(calc,'surface_type')]||0.30;
-    var vmax=Math.sqrt(mu*9.81*v.radius)*2.23694;
+    var widthFactor=1+Math.max(-0.08,Math.min(0.10,(v.tire_width-42)*0.005));
+    var effMu=mu*widthFactor;
+    var vmax=Math.sqrt(effMu*9.81*v.radius)*2.23694;
     var rec=vmax*0.85;
-    var leanFrac=Math.tan(v.lean_angle*Math.PI/180)/mu;
+    var leanFrac=Math.tan(v.lean_angle*Math.PI/180)/effMu;
     var used=Math.max(0.7225,leanFrac);
     var reserve=Math.round((1-used)*100);
     var tm=reserve>0?('~'+reserve+'% of available grip in reserve'):'NONE \\u2014 that lean angle exceeds available grip on this surface. Slow down or stand the bike up.';
@@ -736,21 +739,28 @@ _COURSE_CALC_JS = """
     var rearDry=Math.max(16,Math.round(base+1+altAdj));
     var weather=sel(calc,'expected_weather')||'dry';
     var wetDelta={dry:0,chance_of_rain:-1,wet:-2,mud_likely:-4}[weather]||0;
+    var tireType=sel(calc,'tire_type')||'tubeless';
+    var rawFloor=frontDry-4;
+    if(tireType==='tubeless_with_insert')rawFloor=frontDry-8;
+    else if(tireType==='tubed')rawFloor=frontDry+1;
+    var floor=Math.max(12,rawFloor);
     setOut(calc,'front_pressure_dry',frontDry+' PSI');
     setOut(calc,'rear_pressure_dry',rearDry+' PSI');
     if(wetDelta===0){
       setOut(calc,'front_pressure_wet','No change (dry forecast)');
       setOut(calc,'rear_pressure_wet','No change (dry forecast)');
     }else{
-      setOut(calc,'front_pressure_wet',(frontDry+wetDelta)+' PSI ('+wetDelta+')');
-      setOut(calc,'rear_pressure_wet',(rearDry+wetDelta)+' PSI ('+wetDelta+')');
+      var frontWetRaw=frontDry+wetDelta;
+      var rearWetRaw=rearDry+wetDelta;
+      var frontWet=Math.max(floor,frontWetRaw);
+      var rearWet=Math.max(floor+1,rearWetRaw);
+      var fNote=frontWet>frontWetRaw?' (at floor)':' ('+wetDelta+')';
+      var rNote=rearWet>rearWetRaw?' (at floor)':' ('+wetDelta+')';
+      setOut(calc,'front_pressure_wet',frontWet+' PSI'+fNote);
+      setOut(calc,'rear_pressure_wet',rearWet+' PSI'+rNote);
     }
     setOut(calc,'altitude_note',altAdj<0?(altAdj+' PSI applied (\\u22121 PSI per 3,000 ft of altitude)'):'No altitude adjustment below 3,000 ft');
-    var tireType=sel(calc,'tire_type')||'tubeless';
-    var floor=frontDry-4;
-    if(tireType==='tubeless_with_insert')floor=frontDry-8;
-    else if(tireType==='tubed')floor=frontDry+1;
-    setOut(calc,'pressure_floor',Math.max(12,floor)+' PSI \\u2014 below this you risk '+(tireType==='tubed'?'pinch flats':'rim strikes and burping'));
+    setOut(calc,'pressure_floor',floor+' PSI \\u2014 below this you risk '+(tireType==='tubed'?'pinch flats':'rim strikes and burping'));
     setOut(calc,'surface_breakdown',surface+', ~'+Math.round(v.surface_loose_pct)+'% loose (manual entry)');
     var riskNote={dry:'Dry forecast \\u2014 no wet adjustment applied.',chance_of_rain:'Rain possible \\u2014 \\u22121 PSI hedge applied to wet numbers.',wet:'Wet course \\u2014 \\u22122 PSI applied for the wet numbers.',mud_likely:'Mud likely \\u2014 \\u22124 PSI applied for the wet numbers.'}[weather]||'';
     setOut(calc,'climate_risk_note',riskNote);
@@ -1512,6 +1522,8 @@ document.querySelectorAll('a[href^="https://buy.stripe.com/"]').forEach(function
   }}
 
   function spawnConfetti(container){{
+    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if(!container) return;
     var colors=['#178079','#d4c5b9','#59473c','#A68E80','#ede4d8'];
     for(var i=0;i<30;i++){{
       var c=document.createElement('div');
@@ -1678,10 +1690,14 @@ document.querySelectorAll('a[href^="https://buy.stripe.com/"]').forEach(function
       var btn=verifyForm.querySelector('button');
       btn.textContent='VERIFYING...';btn.disabled=true;
       fetch(WORKER_URL+'/verify',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{email:email,course_id:COURSE_ID,website:verifyForm.website.value}})}}
-      ).then(function(r){{return r.json()}}).then(function(d){{
+      ).then(function(r){{if(!r.ok) throw new Error('network');return r.json();}}).then(function(d){{
         if(d.has_access){{unlockContent(email);}}
         else{{showGateError('No purchase found for this email. Please use the email you checked out with.');btn.textContent='VERIFY PURCHASE';btn.disabled=false;}}
-      }}).catch(function(){{showGateError('Verification failed. Please try again.');btn.textContent='VERIFY PURCHASE';btn.disabled=false;}});
+      }}).catch(function(){{
+        var offline=(typeof navigator!=='undefined'&&navigator.onLine===false);
+        showGateError(offline?'You appear to be offline. Reconnect to verify your purchase.':'Verification failed. Please try again.');
+        btn.textContent='VERIFY PURCHASE';btn.disabled=false;
+      }});
     }});
   }}
 
@@ -1752,16 +1768,37 @@ document.querySelectorAll('a[href^="https://buy.stripe.com/"]').forEach(function
 
           if(typeof gtag==='function'){{gtag('event','course_lesson_complete',{{course_id:COURSE_ID,lesson_id:lessonId}});}}
 
-          /* Rise-style continue flow: brief completed state, then auto-advance.
-             Skip when a level-up overlay or module-complete card needs attention. */
+          /* Rise-style continue flow: wait for the 3000ms XP toast to finish
+             before auto-advancing, and allow cancelling via Escape or clicking
+             the button again. Skip when a level-up overlay or module-complete
+             card needs attention. */
           var nextUrl=completeBtn.getAttribute('data-next-url');
-          if(nextUrl){{
-            setTimeout(function(){{
+          var luEl=document.getElementById('gg-levelup-overlay');
+          var levelUpShown=luEl&&luEl.classList.contains('gg-levelup-show');
+          if(nextUrl&&!moduleCompleted&&!levelUpShown){{
+            var autoAdvanceTimer=null;
+            function cancelAutoAdvance(){{
+              if(autoAdvanceTimer){{clearTimeout(autoAdvanceTimer);autoAdvanceTimer=null;}}
+              document.removeEventListener('keydown',onCancelKey);
+              completeBtn.removeEventListener('click',cancelAutoAdvance);
+              completeBtn.textContent='\\u2713 COMPLETED';
+              completeBtn.disabled=true;
+            }}
+            function onCancelKey(e){{
+              if(e.key==='Escape') cancelAutoAdvance();
+            }}
+            completeBtn.disabled=false;
+            completeBtn.textContent='\\u2713 COMPLETED \\u2014 NEXT IN 3s (CLICK TO STAY)';
+            completeBtn.addEventListener('click',cancelAutoAdvance);
+            document.addEventListener('keydown',onCancelKey);
+            autoAdvanceTimer=setTimeout(function(){{
+              document.removeEventListener('keydown',onCancelKey);
+              completeBtn.removeEventListener('click',cancelAutoAdvance);
               var lu=document.getElementById('gg-levelup-overlay');
               if(lu&&lu.classList.contains('gg-levelup-show')) return;
               if(moduleCompleted) return;
               window.location.href=nextUrl;
-            }},1600);
+            }},3400);
           }}
         }}).catch(function(){{completeBtn.textContent='MARK AS COMPLETE';completeBtn.disabled=false;}});
       }}catch(e){{}}
@@ -2065,7 +2102,7 @@ document.querySelectorAll('a[href^="https://buy.stripe.com/"]').forEach(function
     var btn=form.querySelector('button');
     btn.disabled=true;btn.textContent='CHECKING\\u2026';
     fetch(WORKER_URL+'/verify',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{email:email,course_id:COURSE_ID,website:form.website.value}})}})
-      .then(function(r){{return r.json();}})
+      .then(function(r){{if(!r.ok) throw new Error('network');return r.json();}})
       .then(function(d){{
         if(d.has_access){{
           try{{localStorage.setItem(LS_KEY,JSON.stringify({{email:email,exp:Date.now()+EXPIRY_DAYS*86400000}}));}}catch(e){{}}
@@ -2078,7 +2115,8 @@ document.querySelectorAll('a[href^="https://buy.stripe.com/"]').forEach(function
       }})
       .catch(function(){{
         btn.disabled=false;btn.textContent='ACCESS COURSE';
-        showError('Couldn\\u2019t reach the server. Please try again in a minute.');
+        var offline=(typeof navigator!=='undefined'&&navigator.onLine===false);
+        showError(offline?'You appear to be offline. Reconnect to access your course.':'Couldn\\u2019t reach the server. Please try again in a minute.');
       }});
   }});
 }})();"""
@@ -2647,7 +2685,10 @@ def build_service_worker() -> str:
     return """/* Gravel God Courses — Service Worker */
 const CACHE_NAME = 'gg-courses-v1';
 const OFFLINE_URL = '/course/offline.html';
-const API_PATHS = ['/verify', '/progress', '/kc', '/stats', '/leaderboard'];
+// Never queue /verify offline: students need a clear offline error rather than
+// a synthetic { queued: true } response that the gate treats as "no purchase".
+const API_PATHS = ['/progress', '/kc', '/stats', '/leaderboard'];
+const QUEUEABLE_API_PATHS = ['/progress', '/kc'];
 
 // Install: cache offline fallback page
 self.addEventListener('install', event => {
@@ -2671,12 +2712,12 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
 
-  // API calls: network-first, queue offline submissions for replay
+  // API calls: network-first, queue offline mutations (/progress, /kc) for replay
   if (API_PATHS.some(p => url.pathname.endsWith(p))) {
     event.respondWith(
       fetch(event.request.clone()).catch(async () => {
-        // For POST requests, queue for background sync
-        if (event.request.method === 'POST') {
+        // Only queue mutation POST requests for background sync
+        if (event.request.method === 'POST' && QUEUEABLE_API_PATHS.some(p => url.pathname.endsWith(p))) {
           const body = await event.request.clone().text();
           await queueOfflineRequest(url.pathname, body);
           return new Response(JSON.stringify({
@@ -2755,33 +2796,71 @@ async function queueOfflineRequest(path, body) {
 
 async function replayOfflineRequests() {
   const db = await openDB();
-  const tx = db.transaction('queue', 'readwrite');
-  const store = tx.objectStore('queue');
-  const allKeys = await new Promise(resolve => {
-    const req = store.getAllKeys();
-    req.onsuccess = () => resolve(req.result);
-  });
-  const allValues = await new Promise(resolve => {
-    const req = store.getAll();
-    req.onsuccess = () => resolve(req.result);
+  // 1. Read all queued entries in a readonly transaction that closes before any fetch
+  const entries = await new Promise((resolve, reject) => {
+    const tx = db.transaction('queue', 'readonly');
+    const store = tx.objectStore('queue');
+    let keys = [];
+    let values = [];
+    const keysReq = store.getAllKeys();
+    const valsReq = store.getAll();
+    keysReq.onsuccess = () => { keys = keysReq.result || []; };
+    valsReq.onsuccess = () => { values = valsReq.result || []; };
+    tx.oncomplete = () => {
+      const items = [];
+      for (let i = 0; i < keys.length; i++) {
+        items.push({ key: keys[i], value: values[i] });
+      }
+      resolve(items);
+    };
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('Read transaction aborted'));
   });
 
-  for (let i = 0; i < allValues.length; i++) {
-    const item = allValues[i];
+  if (entries.length === 0) return;
+
+  // 2. Replay each request outside any IndexedDB transaction
+  const workerBase = 'https://course-access.gravelgodcoaching.workers.dev';
+  const keysToDelete = [];
+  let retryCount = 0;
+
+  for (let i = 0; i < entries.length; i++) {
+    const { key, value: item } = entries[i];
     try {
-      const workerBase = 'https://course-access.gravelgodcoaching.workers.dev';
-      await fetch(workerBase + item.path, {
+      const resp = await fetch(workerBase + item.path, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Origin': 'https://gravelgodcycling.com'
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: item.body
       });
-      store.delete(allKeys[i]);
+      // Delete on 2xx or permanent 4xx (excluding 408/429); keep 5xx queued to retry
+      if (resp.ok || (resp.status >= 400 && resp.status < 500 && resp.status !== 408 && resp.status !== 429)) {
+        keysToDelete.push(key);
+      } else {
+        retryCount++;
+      }
     } catch (e) {
-      // Will retry on next sync
+      // Network failure — will retry on next Background Sync
+      retryCount++;
     }
+  }
+
+  // 3. Delete completed keys in a fresh readwrite transaction
+  if (keysToDelete.length > 0) {
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction('queue', 'readwrite');
+      const store = tx.objectStore('queue');
+      for (let i = 0; i < keysToDelete.length; i++) {
+        store.delete(keysToDelete[i]);
+      }
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error || new Error('Delete transaction aborted'));
+    });
+  }
+
+  // Reject when retryable entries remain so Background Sync reschedules a retry
+  if (retryCount > 0) {
+    throw new Error('Offline replay incomplete: ' + retryCount + ' request(s) remaining');
   }
 }
 """

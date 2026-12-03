@@ -141,3 +141,12 @@ def test_no_season_plan_scaffolding_remains_in_the_race_plan_form():
     assert "SEASON_PLAN_PRICE" not in FORM_JS
     assert "applySeasonPlanCopyOverride" not in FORM_JS
     assert "'season_plan'" not in FORM_JS
+
+
+def test_checkout_has_abort_timeout_and_safe_non_json_error_handling():
+    assert "CHECKOUT_TIMEOUT_MS = 20000" in FORM_JS
+    assert "new AbortController()" in FORM_JS
+    assert "controller.abort()" in FORM_JS
+    assert "error.name === 'AbortError'" in FORM_JS
+    assert "if (!response.ok)" in FORM_JS
+    assert "clearTimeout(timeoutId)" in FORM_JS

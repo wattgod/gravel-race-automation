@@ -313,7 +313,6 @@ class TestGeneratedPages:
             assert ">QUIZ<" in html, f"{lesson['id']} has no rendered quiz blocks"
             assert "gg-guide-kc-option" in html
 
-    @V2_CONTENT_SKIP
     def test_calculator_lessons_have_calc_markup_and_js(self):
         course = load_course(COURSES_DIR / "dirt-craft")
         flat = generate_courses.get_flat_lessons(course)
@@ -329,6 +328,211 @@ class TestGeneratedPages:
             html = build_lesson_page(course, module, lesson, idx, len(flat), flat)
             assert f'data-calc-type="{calc_id}"' in html
             assert f"calcType==='{calc_id}'" in html
+
+
+class TestDirtCraftCalculatorsAndSW:
+    """Verify all 4 Dirt Craft calculators are live, match JS compute handlers
+    end-to-end (including execution via Node), and guard Service Worker /
+    confetti / auto-advance fixes."""
+
+    EXPECTED = {
+        "03-where-traction-lives.json": (
+            "where-traction-lives",
+            "dirt-craft-pressure-baseline",
+            {"rider_weight": "170", "tire_width": "42", "rim_width": "23", "surface_type": "mixed"},
+            ["front_min", "front_max", "front_recommended", "rear_min", "rear_max", "rear_recommended"],
+        ),
+        "06-cornering-without-clenching.json": (
+            "cornering-without-clenching",
+            "dirt-craft-corner-speed",
+            {"radius": "15", "surface_type": "loose_gravel", "tire_width": "42", "lean_angle": "15"},
+            ["max_speed_mph", "recommended_speed_mph", "traction_margin"],
+        ),
+        "07-climbing-without-spinning-out.json": (
+            "climbing-without-spinning-out",
+            "dirt-craft-gearing-check",
+            {
+                "race_slug": "Unbound 200",
+                "ftp": "250",
+                "rider_bike_mass": "85",
+                "chainring": "40",
+                "largest_cog": "42",
+                "max_gradient": "15",
+                "wheel_diameter": "700",
+            },
+            [
+                "easiest_gear_ratio", "fatigued_power", "speed_at_max_gradient",
+                "cadence_at_max_gradient", "torque_per_stroke", "adequacy_verdict",
+            ],
+        ),
+        "08-reading-surfaces-at-speed.json": (
+            "reading-surfaces-at-speed",
+            "dirt-craft-tire-pressure",
+            {
+                "race_slug": "Unbound 200",
+                "rider_weight": "170",
+                "tire_width": "42",
+                "surface_primary": "loose-over-hard",
+                "surface_loose_pct": "35",
+                "altitude_ft": "6000",
+                "expected_weather": "wet",
+                "tire_type": "tubeless",
+            },
+            [
+                "front_pressure_dry", "rear_pressure_dry",
+                "front_pressure_wet", "rear_pressure_wet",
+                "altitude_note", "pressure_floor",
+                "surface_breakdown", "climate_risk_note",
+            ],
+        ),
+    }
+
+    def test_no_coming_soon_placeholders_in_dirt_craft(self):
+        lessons_dir = COURSES_DIR / "dirt-craft" / "lessons"
+        for f in sorted(lessons_dir.glob("*.json")):
+            text = f.read_text(encoding="utf-8")
+            assert "Interactive calculator coming soon" not in text, (
+                f"{f.name} still has a placeholder calculator prose block"
+            )
+
+    def test_four_calculators_schema_and_html_ids(self):
+        course = load_course(COURSES_DIR / "dirt-craft")
+        flat = generate_courses.get_flat_lessons(course)
+        by_id = {l["id"]: (i, m, l) for i, (m, l) in enumerate(flat)}
+
+        for fname, (lesson_id, calc_id, sample_inputs, expected_outputs) in self.EXPECTED.items():
+            data = json.loads((COURSES_DIR / "dirt-craft" / "lessons" / fname).read_text(encoding="utf-8"))
+            calcs = [b for b in data["blocks"] if b.get("type") == "calculator"]
+            assert len(calcs) == 1, f"{fname}: expected 1 calculator block"
+            calc = calcs[0]
+            assert calc["calculator_id"] == calc_id
+            assert "auto-populate" not in calc.get("description", "").lower()
+
+            # Check inputs schema
+            input_ids = []
+            for inp in calc["inputs"]:
+                assert inp["type"] != "race_search", f"{fname}: race_search must be normalized to text"
+                input_ids.append(inp["id"])
+                if inp["type"] == "select":
+                    for opt in inp["options"]:
+                        assert isinstance(opt, dict) and "value" in opt and "label" in opt
+
+            assert set(input_ids) == set(sample_inputs.keys()), f"{fname}: input ID mismatch"
+            output_ids = [o["id"] for o in calc["output_fields"]]
+            assert set(output_ids) == set(expected_outputs), f"{fname}: output ID mismatch"
+
+            # Verify rendered HTML has matching DOM IDs
+            idx, module, lesson = by_id[lesson_id]
+            html = build_lesson_page(course, module, lesson, idx, len(flat), flat)
+            assert f'<div class="gg-guide-calculator" data-calc-type="{calc_id}">' in html
+            for iid in input_ids:
+                assert f'id="gg-calc-{iid}"' in html, f"{fname}: missing input #gg-calc-{iid}"
+            for oid in output_ids:
+                assert f'id="gg-calc-out-{oid}"' in html, f"{fname}: missing output #gg-calc-out-{oid}"
+
+    def test_four_calculators_execute_cleanly_in_node(self):
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            pytest.skip("node not available")
+
+        calc_js = generate_courses._COURSE_CALC_JS
+        specs = [
+            {"calc_id": calc_id, "inputs": sample_inputs, "outputs": expected_outputs}
+            for _, (_, calc_id, sample_inputs, expected_outputs) in self.EXPECTED.items()
+        ]
+        harness = f"""
+const specs = {json.dumps(specs)};
+const calcs = specs.map(spec => {{
+  const inputEls = {{}};
+  for (const [k, v] of Object.entries(spec.inputs)) {{
+    inputEls['#gg-calc-' + k] = {{
+      value: String(v),
+      classList: {{ _s: new Set(), add(c){{this._s.add(c)}}, remove(c){{this._s.delete(c)}} }}
+    }};
+  }}
+  const outEls = {{}};
+  for (const k of spec.outputs) {{
+    outEls['#gg-calc-out-' + k] = {{ textContent: '—' }};
+  }}
+  const errEl = {{ style: {{ display: 'none' }}, textContent: '' }};
+  const outWrap = {{ style: {{ display: 'none' }} }};
+  let clickFn = null;
+  const btn = {{ addEventListener(ev, fn) {{ if (ev === 'click') clickFn = fn; }} }};
+  const calc = {{
+    _spec: spec, _errEl: errEl, _outWrap: outWrap, _outEls: outEls, _click: () => clickFn(),
+    getAttribute(a) {{ return a === 'data-calc-type' ? spec.calc_id : null; }},
+    querySelector(sel) {{
+      if (sel === '.gg-guide-calc-btn') return btn;
+      if (sel === '.gg-guide-calc-error') return errEl;
+      if (sel === '.gg-guide-calc-output') return outWrap;
+      if (inputEls[sel]) return inputEls[sel];
+      if (outEls[sel]) return outEls[sel];
+      return null;
+    }},
+    querySelectorAll(sel) {{
+      if (sel === '.gg-guide-calc-input--error') return [];
+      return [];
+    }}
+  }};
+  return calc;
+}});
+
+global.document = {{
+  querySelectorAll(sel) {{ return sel === '.gg-guide-calculator' ? calcs : []; }}
+}};
+global.gtag = () => {{}};
+
+{calc_js}
+
+for (const c of calcs) {{
+  c._click();
+  if (c._errEl.style.display !== 'none') {{
+    throw new Error(c._spec.calc_id + ' showed error: ' + c._errEl.textContent);
+  }}
+  if (c._outWrap.style.display !== 'block') {{
+    throw new Error(c._spec.calc_id + ' did not reveal output');
+  }}
+  for (const oid of c._spec.outputs) {{
+    const val = c._outEls['#gg-calc-out-' + oid].textContent;
+    if (!val || val === '—' || val.includes('NaN')) {{
+      throw new Error(c._spec.calc_id + ' bad output for ' + oid + ': ' + val);
+    }}
+  }}
+}}
+console.log('ALL_4_CALCS_OK');
+"""
+        proc = subprocess.run([node, "-e", harness], capture_output=True, text=True, check=False)
+        assert proc.returncode == 0, f"Node calc harness failed:\n{proc.stderr}\n{proc.stdout}"
+        assert "ALL_4_CALCS_OK" in proc.stdout
+
+    def test_service_worker_offline_replay_and_no_verify_queue(self):
+        import shutil
+        import subprocess
+        sw = generate_courses.build_service_worker()
+        # /verify must NOT be intercepted or queued offline
+        assert "'/verify'" not in sw
+        assert "QUEUEABLE_API_PATHS" in sw
+        # Replay must use readonly tx before fetch, no Origin header, check resp.ok, fresh readwrite tx
+        assert "'Origin'" not in sw
+        assert "db.transaction('queue', 'readonly')" in sw
+        assert "db.transaction('queue', 'readwrite')" in sw
+        assert "if (resp.ok" in sw
+        # Syntax check SW via node
+        node = shutil.which("node")
+        if node:
+            proc = subprocess.run([node, "--check"], input=sw, capture_output=True, text=True)
+            assert proc.returncode == 0, f"Service Worker JS syntax error: {proc.stderr}"
+
+    def test_confetti_reduced_motion_and_cancellable_auto_advance(self):
+        fake_course = {"id": "dirt-craft", "total_lessons": 1}
+        js = build_course_js(fake_course, {})
+        confetti_idx = js.index("function spawnConfetti(")
+        confetti_fn = js[confetti_idx:confetti_idx + 250]
+        assert "prefers-reduced-motion: reduce" in confetti_fn
+        assert "cancelAutoAdvance" in js
+        assert "},3400);" in js
 
 
 # ── (f) Image blocks reference existing files ────────────────

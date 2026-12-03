@@ -83,8 +83,138 @@
       ]
     },
     {
-      "type": "prose",
-      "content": "### Tire Pressure Window Calculator\n\nStarting-point pressure recommendations based on your setup and terrain. These are STARTING POINTS — the drill below will help you refine to your personal sweet spot.\n\n**How it works:** Base pressure = (rider_weight * 0.18) adjusted by tire volume (width * rim_width), surface modifier (hardpack +3, loose -2, chunky -3, sand -5, mixed 0), and front/rear split (front = base - 2, rear = base + 1). Wider rims allow 1-2 PSI lower. These are tubeless assumptions — add 3-5 PSI for tubed setups.\n\n**Race Setup Card:** When connected to a race profile, pre-populates surface breakdown and adjusts for altitude and climate risk factors.\n\n_Interactive calculator coming soon — the numbers above are the method._"
+      "type": "calculator",
+      "calculator_id": "dirt-craft-pressure-baseline",
+      "title": "Tire Pressure Window Calculator",
+      "description": "Starting-point pressure recommendations based on your setup and terrain. These are STARTING POINTS — the drill below will help you refine to your personal sweet spot.",
+      "inputs": [
+        {
+          "id": "rider_weight",
+          "label": "Total rider weight (with gear, lbs)",
+          "type": "number",
+          "placeholder": "170",
+          "min": 100,
+          "max": 300
+        },
+        {
+          "id": "tire_width",
+          "label": "Tire width (mm)",
+          "type": "select",
+          "default": "42",
+          "options": [
+            {
+              "value": "35",
+              "label": "35mm"
+            },
+            {
+              "value": "38",
+              "label": "38mm"
+            },
+            {
+              "value": "40",
+              "label": "40mm"
+            },
+            {
+              "value": "42",
+              "label": "42mm"
+            },
+            {
+              "value": "45",
+              "label": "45mm"
+            },
+            {
+              "value": "50",
+              "label": "50mm"
+            }
+          ]
+        },
+        {
+          "id": "rim_width",
+          "label": "Internal rim width (mm)",
+          "type": "select",
+          "default": "23",
+          "options": [
+            {
+              "value": "19",
+              "label": "19mm (narrow road)"
+            },
+            {
+              "value": "21",
+              "label": "21mm (standard)"
+            },
+            {
+              "value": "23",
+              "label": "23mm (wide)"
+            },
+            {
+              "value": "25",
+              "label": "25mm (gravel optimized)"
+            },
+            {
+              "value": "28",
+              "label": "28mm (wide gravel)"
+            },
+            {
+              "value": "30",
+              "label": "30mm+ (MTB)"
+            }
+          ]
+        },
+        {
+          "id": "surface_type",
+          "label": "Primary surface",
+          "type": "select",
+          "default": "mixed",
+          "options": [
+            {
+              "value": "hardpack",
+              "label": "Hardpack (packed dirt, smooth gravel)"
+            },
+            {
+              "value": "loose_over_hard",
+              "label": "Loose over hard (marbles on hardpack)"
+            },
+            {
+              "value": "chunky",
+              "label": "Chunky (embedded rocks, rough surface)"
+            },
+            {
+              "value": "sand_mud",
+              "label": "Sand or mud (soft, low-traction)"
+            },
+            {
+              "value": "mixed",
+              "label": "Mixed (typical race — multiple surfaces)"
+            }
+          ]
+        }
+      ],
+      "output_fields": [
+        {
+          "id": "front_min",
+          "label": "Front minimum (PSI)"
+        },
+        {
+          "id": "front_max",
+          "label": "Front maximum (PSI)"
+        },
+        {
+          "id": "front_recommended",
+          "label": "Front recommended starting point (PSI)"
+        },
+        {
+          "id": "rear_min",
+          "label": "Rear minimum (PSI)"
+        },
+        {
+          "id": "rear_max",
+          "label": "Rear maximum (PSI)"
+        },
+        {
+          "id": "rear_recommended",
+          "label": "Rear recommended starting point (PSI)"
+        }
+      ]
     },
     {
       "type": "callout",
@@ -156,7 +286,7 @@
     },
     {
       "type": "prose",
-      "content": "### Building Your Pressure Chart\n\nAfter running the Traction Exploration drill on different surfaces, you'll have the data to build a personal pressure chart. This isn't theoretical — it's YOUR weight, YOUR tires, YOUR tested windows.\n\nA simple version:\n\n| Surface | Front PSI | Rear PSI |\n|---------|-----------|----------|\n| Hardpack | ___ | ___ |\n| Loose/marble | ___ | ___ |\n| Chunky/rocky | ___ | ___ |\n| Sand/mud | ___ | ___ |\n| Mixed (race default) | ___ | ___ |\n\nTape this to your top tube or photograph it on your phone. Before a race, check the course profile for dominant surface types and set pressure accordingly. In Lesson 8, we'll connect this to the race database — the tire pressure calculator will pull surface breakdown data from any of {{race_count}} race profiles and give you a race-specific starting pressure.\n\nFor now, build the chart from field testing. The numbers you discover through deliberate experimentation are worth more than any formula, including the calculator above. The calculator gets you in the ballpark. The drill gets you to the seat."
+      "content": "### Building Your Pressure Chart\n\nAfter running the Traction Exploration drill on different surfaces, you'll have the data to build a personal pressure chart. This isn't theoretical — it's YOUR weight, YOUR tires, YOUR tested windows.\n\nA simple version:\n\n| Surface | Front PSI | Rear PSI |\n|---------|-----------|----------|\n| Hardpack | ___ | ___ |\n| Loose/marble | ___ | ___ |\n| Chunky/rocky | ___ | ___ |\n| Sand/mud | ___ | ___ |\n| Mixed (race default) | ___ | ___ |\n\nTape this to your top tube or photograph it on your phone. Before a race, check the course profile for dominant surface types and set pressure accordingly. In Lesson 8, you'll dial this in further with the race-specific tire pressure calculator — plugging in your target course's surface mix, altitude, and weather forecast to get dry and wet starting pressures plus your pinch-flat floor.\n\nFor now, build the chart from field testing. The numbers you discover through deliberate experimentation are worth more than any formula, including the calculator above. The calculator gets you in the ballpark. The drill gets you to the seat."
     },
     {
       "type": "prose",

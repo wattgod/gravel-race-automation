@@ -890,13 +890,35 @@
       workerData.ga4_session_id = ga4Attribution.ga4_session_id;
     }
 
+    var CHECKOUT_TIMEOUT_MS = 20000;
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    var timeoutId = controller ? setTimeout(function() { controller.abort(); }, CHECKOUT_TIMEOUT_MS) : null;
+
     try {
-      var response = await fetch(API_URL, {
+      var fetchOpts = {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(workerData)
-      });
-      var result = await response.json();
+      };
+      if (controller) fetchOpts.signal = controller.signal;
+      var response = await fetch(API_URL, fetchOpts);
+      var result = null;
+      try {
+        result = await response.json();
+      } catch (parseErr) {
+        if (parseErr && parseErr.name === 'AbortError') throw parseErr;
+        result = null;
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          (result && result.error) ||
+          'Checkout is temporarily unavailable (HTTP ' + response.status + '). Please try again.'
+        );
+      }
+      if (!result) {
+        throw new Error('Unexpected response from checkout server. Please try again.');
+      }
 
       if (result.checkout_url) {
         // Success — redirect to Stripe Checkout
@@ -923,13 +945,21 @@
         throw new Error(result.error || 'Failed to create checkout session');
       }
     } catch (error) {
+      var isTimeout = error && error.name === 'AbortError';
+      var errMsg = isTimeout
+        ? 'Checkout timed out. Please check your connection and try again.'
+        : (error && error.message && error.message !== 'Failed to fetch'
+            ? error.message
+            : 'Could not reach checkout. Please try again.');
       messageEl.className = 'gg-form-message error';
-      messageEl.textContent = error.message || 'Something went wrong. Please try again.';
-      track('tp_form_error', { error: error.message || 'unknown' });
+      messageEl.textContent = errMsg;
+      track('tp_form_error', { error: isTimeout ? 'timeout' : (error && error.message ? error.message : 'unknown') });
       messageEl.style.display = 'block';
       submitBtn.disabled = false;
       updatePriceDisplay();
       messageEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
   });
 })();

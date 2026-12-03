@@ -290,6 +290,8 @@ class TestTriageRouteGET:
             resp = client.get("/triage")
             assert resp.status_code == 200
             assert "Connection Issue" in resp.text
+            assert "All Clear" not in resp.text
+            assert "Nothing requires your attention right now." not in resp.text
 
 
 # ---------------------------------------------------------------------------

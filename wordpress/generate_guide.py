@@ -663,8 +663,11 @@ def render_calculator(block: dict) -> str:
         max_attr = f' max="{inp["max"]}"' if "max" in inp else ''
 
         if inp_type == "select":
+            default_val = str(inp["default"]) if "default" in inp and inp["default"] is not None else None
             options_html = ''.join(
-                f'<option value="{esc(opt["value"])}">{esc(opt["label"])}</option>'
+                f'<option value="{esc(opt["value"])}"'
+                f'{" selected" if default_val is not None and str(opt["value"]) == default_val else ""}'
+                f'>{esc(opt["label"])}</option>'
                 for opt in inp["options"]
             )
             inputs_html.append(

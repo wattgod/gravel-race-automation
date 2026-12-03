@@ -14,10 +14,104 @@ from pathlib import Path
 
 RACE_DATA_DIR = Path(__file__).parent.parent / "race-data"
 
-VALID_MONTHS = {
+MONTHS_ORDERED = (
     "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
-}
+    "July", "August", "September", "October", "November", "December",
+)
+MONTH_TO_NUM = {m: i + 1 for i, m in enumerate(MONTHS_ORDERED)}
+VALID_MONTHS = set(MONTHS_ORDERED)
+
+# Pre-existing intentional non-month vitals.date entries (cancelled / hold / global series).
+KNOWN_NON_MONTH_DATE_SLUGS = frozenset({
+    "gravel-fever",
+    "gravel-locos",
+    "grinduro",
+})
+
+# Pre-existing >2-month contradictions between vitals.date and vitals.date_specific.
+# Adjacent <=2 month shifts are allowed to match scripts/fact_check_profiles.py:268
+# used by weekly-fact-refresh.yml.
+KNOWN_MONTH_CONTRADICTION_SLUGS = frozenset({
+    "graean-cymru",
+    "gravel-one-fifty",
+    "khomas100",
+    "little-sugar-mtb",
+    "mammoth-tuff",
+})
+
+
+def extract_ordered_months(text: str) -> list[str]:
+    """Deterministically extract month names appearing in text, ordered Jan..Dec."""
+    return [m for m in MONTHS_ORDERED if re.search(rf"\b{m}\b", text)]
+
+
+def circular_month_distance(m1: int, m2: int) -> int:
+    """Circular distance in months (0..6) between two 1-based month numbers."""
+    diff = abs(m1 - m2)
+    return min(diff, 12 - diff)
+
+
+def find_non_month_date_slugs(profiles) -> dict[str, str]:
+    """Return {slug: date_str} for profiles whose vitals.date lacks timing info."""
+    suspicious = {}
+    for fname, race in profiles:
+        vitals = race.get("vitals", {})
+        date = str(vitals.get("date", "")).strip()
+        if not date:
+            continue
+        has_month = any(re.search(rf"\b{m}\b", date, re.IGNORECASE) for m in MONTHS_ORDERED)
+        has_season = any(s in date.lower() for s in ["spring", "summer", "fall", "winter", "autumn"])
+        has_annually = "annual" in date.lower()
+        has_specific = bool(re.search(r'\d{4}', date))
+        if not (has_month or has_season or has_annually or has_specific):
+            suspicious[fname.removesuffix(".json")] = date
+    return suspicious
+
+
+def find_month_contradictions(profiles, max_shift: int = 2) -> dict[str, str]:
+    """Return {slug: detail} for profiles with zero month overlap and circular shift > max_shift."""
+    contradictions = {}
+    for fname, race in profiles:
+        vitals = race.get("vitals", {})
+        date = str(vitals.get("date", ""))
+        ds = str(vitals.get("date_specific", ""))
+
+        d_months = extract_ordered_months(date)
+        ds_months = extract_ordered_months(ds)
+
+        if d_months and ds_months and not (set(d_months) & set(ds_months)):
+            min_shift = min(
+                circular_month_distance(MONTH_TO_NUM[dm], MONTH_TO_NUM[dsm])
+                for dm in d_months
+                for dsm in ds_months
+            )
+            if min_shift > max_shift:
+                contradictions[fname.removesuffix(".json")] = (
+                    f"date={d_months}, date_specific={ds_months} (shift={min_shift} mo)"
+                )
+    return contradictions
+
+
+def assert_allowlist_exact(
+    actual: dict[str, str],
+    allowlist: frozenset[str],
+    label: str,
+    allowlist_name: str,
+) -> None:
+    """Fail if any unexpected slug is present OR any allowlisted slug is now resolved."""
+    actual_slugs = set(actual.keys())
+    unexpected = sorted(actual_slugs - allowlist)
+    if unexpected:
+        details = "\n".join(f"  {s}: {actual[s]}" for s in unexpected)
+        pytest.fail(
+            f"{len(unexpected)} unexpected {label}:\n{details}"
+        )
+    stale = sorted(allowlist - actual_slugs)
+    if stale:
+        pytest.fail(
+            f"{len(stale)} stale entry(s) in {allowlist_name} "
+            f"(now resolved — remove from allowlist): {stale}"
+        )
 
 # Recognized date_specific patterns (all acceptable)
 VALID_DATE_PATTERNS = [
@@ -106,64 +200,24 @@ class TestDateFormat:
 
     def test_date_field_mentions_frequency(self):
         """The 'date' field should indicate timing (month, season, or 'annually')."""
-        suspicious = []
-        for fname, race in get_all_profiles():
-            vitals = race.get("vitals", {})
-            date = str(vitals.get("date", "")).strip()
-            if not date:
-                continue
-
-            # Should contain a month, season, or "annually"
-            has_month = any(m.lower() in date.lower() for m in VALID_MONTHS)
-            has_season = any(s in date.lower() for s in ["spring", "summer", "fall", "winter", "autumn"])
-            has_annually = "annual" in date.lower()
-            has_specific = bool(re.search(r'\d{4}', date))
-
-            if not (has_month or has_season or has_annually or has_specific):
-                suspicious.append(f"  {fname}: {date!r}")
-
-        if suspicious:
-            # Warning only — don't fail, just report
-            print(f"\nWARNING: {len(suspicious)} profiles with vague date field:")
-            for s in suspicious[:10]:
-                print(s)
+        suspicious = find_non_month_date_slugs(get_all_profiles())
+        assert_allowlist_exact(
+            suspicious,
+            KNOWN_NON_MONTH_DATE_SLUGS,
+            "profiles with vague vitals.date field",
+            "KNOWN_NON_MONTH_DATE_SLUGS",
+        )
 
 
 class TestDateConsistency:
     """Month in date should be consistent with month derived from date_specific."""
 
     def test_month_field_populated(self):
-        """Profiles with specific dates should have consistent month references."""
-        # This is informational — checks that date and date_specific don't contradict
-        contradictions = []
-        for fname, race in get_all_profiles():
-            vitals = race.get("vitals", {})
-            date = str(vitals.get("date", ""))
-            ds = str(vitals.get("date_specific", ""))
-
-            # Extract month from date_specific
-            ds_month = None
-            for m in VALID_MONTHS:
-                if m in ds:
-                    ds_month = m
-                    break
-
-            # Extract month from date
-            date_month = None
-            for m in VALID_MONTHS:
-                if m in date:
-                    date_month = m
-                    break
-
-            # If both have months, they should match
-            if ds_month and date_month and ds_month != date_month:
-                contradictions.append(
-                    f"  {fname}: date says {date_month}, date_specific says {ds_month}"
-                )
-
-        if contradictions:
-            # Warning, not failure — dates shift between years and fields
-            # may reference different editions
-            print(f"\nWARNING: {len(contradictions)} date/date_specific month contradictions:")
-            for c in contradictions[:10]:
-                print(c)
+        """Profiles with specific dates must not have >2-month contradictions vs vitals.date."""
+        contradictions = find_month_contradictions(get_all_profiles(), max_shift=2)
+        assert_allowlist_exact(
+            contradictions,
+            KNOWN_MONTH_CONTRADICTION_SLUGS,
+            "date/date_specific month contradictions (>2 months)",
+            "KNOWN_MONTH_CONTRADICTION_SLUGS",
+        )

@@ -21,7 +21,6 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import official_route  # noqa: E402
 import fetch_route_geometry as frg  # noqa: E402
 import generate_neo_brutalist as v1  # noqa: E402
-import generate_race_page_v2 as v2  # noqa: E402
 
 STRAVA = {
     "provider": "strava",
@@ -184,10 +183,6 @@ class TestRouteEmbed:
             "official_route": {"provider": "strava", "url": STRAVA["url"]}}}}
         rd = v1.normalize_race_data(data)
         assert rd["course"]["official_route"] is None
-
-    def test_v2_has_no_placeholder_beside_an_official_route(self):
-        assert v2.build_route_map_v2(_rd({"official_route": STRAVA})) == ""
-        assert "NO VERIFIED ROUTE" in v2.build_route_map_v2(_rd({}))
 
 
 # ── Geometry from organizer files ───────────────────────────────────────

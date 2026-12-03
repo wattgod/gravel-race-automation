@@ -29,7 +29,6 @@ from youtube_enrich import (
 from generate_neo_brutalist import (
     _merge_youtube_quotes,
     build_from_the_field,
-    build_toc,
     _format_view_count,
     esc,
     generate_page,
@@ -443,21 +442,6 @@ class TestYouTubeSchemaAcrossProfiles:
             if ra and not date_re.match(ra):
                 violations.append(f"{fname}: invalid researched_at date '{ra}'")
         assert not violations, "\n".join(violations)
-
-
-# ── TOC Integration ───────────────────────────────────────────
-
-class TestTocIntegration:
-    """Verify From the Field appears in TOC when active."""
-
-    def test_toc_includes_from_the_field_when_active(self):
-        toc = build_toc({'course', 'from-the-field', 'ratings', 'training'})
-        assert 'from-the-field' in toc
-        assert '04 From the Field' in toc
-
-    def test_toc_excludes_from_the_field_when_not_active(self):
-        toc = build_toc({'course', 'ratings', 'training'})
-        assert 'from-the-field' not in toc
 
 
 # ── DNS Prefetch ──────────────────────────────────────────────

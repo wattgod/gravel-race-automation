@@ -204,8 +204,8 @@ def validate_photos(fname: str, slug: str, photos: list) -> list[str]:
         if alt and HTML_RE.search(alt):
             errors.append(f"{prefix} alt text contains HTML")
 
-        # File exists on disk (video-* and preview-gif types)
-        if ptype and ptype.startswith("video-") or ptype == "preview-gif":
+        # File exists on disk (video-* and preview-gif types) — only when race-photos/ exists
+        if PHOTOS_DIR.exists() and ((ptype and ptype.startswith("video-")) or ptype == "preview-gif"):
             photo_file = p.get("file", "")
             if photo_file:
                 filepath = PHOTOS_DIR / slug / photo_file

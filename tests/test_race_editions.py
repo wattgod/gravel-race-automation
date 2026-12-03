@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from race_editions import merge, ordinal, problems, records, set_date_specific  # noqa: E402
 from generate_neo_brutalist import (  # noqa: E402
     build_editions,
-    build_toc,
+    build_history_card,
     generate_page,
     normalize_race_data,
 )
@@ -220,17 +220,15 @@ def test_page_links_editions_in_the_toc():
     data["race"]["editions"] = [{"year": 2026, "date": "2026-06-06"}]
     html = generate_page(normalize_race_data(data))
     assert 'id="editions"' in html
-    assert 'href="#editions"' not in build_toc({"course"})
 
 
 @pytest.mark.parametrize("founded,shown", [
     (2016, "Founded in 2016."), ("2016 (UCI 1.2 status since 2018)", "Founded in 2016 (UCI"),
     ("DATA NOT FOUND", None), ("~2019", None), ("2010s", None), (None, None)])
 def test_history_only_states_a_real_founding_year(founded, shown):
-    from generate_neo_brutalist import build_history
     data = copy.deepcopy(_profile())
     data["race"]["history"]["founded"] = founded
-    html = build_history(normalize_race_data(data))
+    html = build_history_card(normalize_race_data(data))
     if shown:
         assert shown in html
     else:

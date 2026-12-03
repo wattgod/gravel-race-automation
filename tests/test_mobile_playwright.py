@@ -210,7 +210,7 @@ def browser():
 
 
 @pytest.fixture(scope="module")
-def test_html():
+def mobile_test_html():
     return _build_test_page()
 
 
@@ -241,8 +241,8 @@ class TestTouchTargets44px:
     ]
 
     @pytest.fixture(autouse=True)
-    def _page(self, browser, test_html):
-        self.page = _page_at_width(browser, test_html, self.MOBILE_WIDTH)
+    def _page(self, browser, mobile_test_html):
+        self.page = _page_at_width(browser, mobile_test_html, self.MOBILE_WIDTH)
         # Expand all collapsed sections so elements are measurable
         self.page.evaluate("""
             document.querySelectorAll('.gg-section-collapsed').forEach(s => {
@@ -292,8 +292,8 @@ class TestNoHorizontalOverflow:
     WIDTHS = [375, 414, 600, 768]
 
     @pytest.mark.parametrize("width", WIDTHS)
-    def test_no_overflow(self, browser, test_html, width):
-        page = _page_at_width(browser, test_html, width)
+    def test_no_overflow(self, browser, mobile_test_html, width):
+        page = _page_at_width(browser, mobile_test_html, width)
         scroll_width = page.evaluate("document.documentElement.scrollWidth")
         client_width = page.evaluate("document.documentElement.clientWidth")
         page.close()
@@ -310,9 +310,9 @@ class TestFluidSizingRendered:
     """Responsive labels must have more room at 768px than at 375px."""
 
     @pytest.fixture(autouse=True)
-    def _pages(self, browser, test_html):
-        self.page_375 = _page_at_width(browser, test_html, 375)
-        self.page_768 = _page_at_width(browser, test_html, 768)
+    def _pages(self, browser, mobile_test_html):
+        self.page_375 = _page_at_width(browser, mobile_test_html, 375)
+        self.page_768 = _page_at_width(browser, mobile_test_html, 768)
         # Expand collapsed sections so elements are measurable
         for pg in (self.page_375, self.page_768):
             pg.evaluate("""
@@ -360,8 +360,8 @@ class TestFluidSizingRendered:
 class TestCollapsibleSectionsRendered:
     """Sections must be collapsed on mobile, expanded on desktop."""
 
-    def test_history_collapsed_at_375(self, browser, test_html):
-        page = _page_at_width(browser, test_html, 375)
+    def test_history_collapsed_at_375(self, browser, mobile_test_html):
+        page = _page_at_width(browser, mobile_test_html, 375)
         body = page.query_selector("#history .gg-section-body")
         assert body is not None
         visible = page.evaluate(
@@ -371,8 +371,8 @@ class TestCollapsibleSectionsRendered:
         page.close()
         assert not visible, "History section body should be collapsed (display:none) at 375px"
 
-    def test_history_expanded_at_1024(self, browser, test_html):
-        page = _page_at_width(browser, test_html, 1024)
+    def test_history_expanded_at_1024(self, browser, mobile_test_html):
+        page = _page_at_width(browser, mobile_test_html, 1024)
         body = page.query_selector("#history .gg-section-body")
         assert body is not None
         visible = page.evaluate(
@@ -382,9 +382,9 @@ class TestCollapsibleSectionsRendered:
         page.close()
         assert visible, "History section body should be visible at 1024px"
 
-    def test_course_collapsed_at_375(self, browser, test_html):
+    def test_course_collapsed_at_375(self, browser, mobile_test_html):
         """Course overview is part of the mobile deep-dive disclosures."""
-        page = _page_at_width(browser, test_html, 375)
+        page = _page_at_width(browser, mobile_test_html, 375)
         body = page.query_selector("#course .gg-section-body")
         assert body is not None
         visible = page.evaluate(
@@ -394,9 +394,9 @@ class TestCollapsibleSectionsRendered:
         page.close()
         assert not visible, "Course overview should be collapsed in the mobile deep dive"
 
-    def test_ratings_not_collapsed_at_375(self, browser, test_html):
+    def test_ratings_not_collapsed_at_375(self, browser, mobile_test_html):
         """Ratings must never be collapsed."""
-        page = _page_at_width(browser, test_html, 375)
+        page = _page_at_width(browser, mobile_test_html, 375)
         body = page.query_selector("#ratings .gg-section-body")
         assert body is not None
         visible = page.evaluate(
@@ -406,16 +406,16 @@ class TestCollapsibleSectionsRendered:
         page.close()
         assert visible, "Ratings section must never be collapsed"
 
-    def test_hash_anchor_expands_section(self, browser, test_html):
+    def test_hash_anchor_expands_section(self, browser, mobile_test_html):
         """If URL hash targets a collapsible section, it must be expanded."""
         page = browser.new_page(viewport={"width": 375, "height": 900})
         # Inject hash before setting content
-        page.set_content(test_html, wait_until="networkidle")
+        page.set_content(mobile_test_html, wait_until="networkidle")
         # Navigate with hash
         page.evaluate("window.location.hash = 'logistics'")
         # Reload to trigger the JS with hash present
         page.set_content(
-            test_html.replace("<html ", '<html data-hash="logistics" '),
+            mobile_test_html.replace("<html ", '<html data-hash="logistics" '),
             wait_until="networkidle",
         )
         # Manually set hash and re-run the collapsible JS
@@ -431,7 +431,7 @@ class TestCollapsibleSectionsRendered:
         page = browser.new_page(viewport={"width": 375, "height": 900})
         page.goto("about:blank")
         page.evaluate("window.location.hash = 'logistics'")
-        page.set_content(test_html, wait_until="networkidle")
+        page.set_content(mobile_test_html, wait_until="networkidle")
         body = page.query_selector("#logistics .gg-section-body")
         if body:
             visible = page.evaluate(
@@ -449,14 +449,14 @@ class TestCollapsibleSectionsRendered:
                 )
         page.close()
 
-    def test_chevron_added_on_mobile(self, browser, test_html):
-        page = _page_at_width(browser, test_html, 375)
+    def test_chevron_added_on_mobile(self, browser, mobile_test_html):
+        page = _page_at_width(browser, mobile_test_html, 375)
         chevrons = page.query_selector_all(".gg-section-chevron")
         page.close()
         assert len(chevrons) > 0, "Collapsible sections should have chevron indicators"
 
-    def test_no_chevron_on_desktop(self, browser, test_html):
-        page = _page_at_width(browser, test_html, 1024)
+    def test_no_chevron_on_desktop(self, browser, mobile_test_html):
+        page = _page_at_width(browser, mobile_test_html, 1024)
         chevrons = page.query_selector_all(".gg-section-chevron")
         page.close()
         assert len(chevrons) == 0, "Desktop should not have collapsible section chevrons"
@@ -484,8 +484,8 @@ class TestFontSizeFloor:
     ]
 
     @pytest.fixture(autouse=True)
-    def _page(self, browser, test_html):
-        self.page = _page_at_width(browser, test_html, self.MOBILE_WIDTH)
+    def _page(self, browser, mobile_test_html):
+        self.page = _page_at_width(browser, mobile_test_html, self.MOBILE_WIDTH)
         yield
         self.page.close()
 
@@ -509,8 +509,8 @@ class TestFontSizeFloor:
 class TestActiveStatesRendered:
     """Buttons must not have transform: scale on desktop (only mobile)."""
 
-    def test_no_scale_on_desktop_btn(self, browser, test_html):
-        page = _page_at_width(browser, test_html, 1024)
+    def test_no_scale_on_desktop_btn(self, browser, mobile_test_html):
+        page = _page_at_width(browser, mobile_test_html, 1024)
         btn = page.query_selector(".gg-btn.gg-cfg-preview-btn")
         if not btn:
             page.close()

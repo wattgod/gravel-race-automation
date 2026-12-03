@@ -424,7 +424,6 @@ class TestFaviconHeadSnippet:
         "generate_legal_pages.py",
         "generate_neo_brutalist.py",
         "generate_power_rankings.py",
-        "generate_race_page_v2.py",
         "generate_season_review.py",
         "generate_series_hubs.py",
         "generate_state_hubs.py",

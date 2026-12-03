@@ -99,7 +99,7 @@ jobs:
 
       - name: Rebuild race index
         if: steps.changes.outputs.count != '0'
-        run: python3 scripts/generate_index.py
+        run: python3 scripts/generate_index.py --with-jsonld
 
       - name: Verification gates
         if: steps.changes.outputs.count != '0'
@@ -128,7 +128,7 @@ jobs:
           branch="review/fact-refresh/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           git config user.name "fact-refresh-bot"
           git config user.email "fact-refresh@gravelgodcycling.com"
-          git add -- race-data/ web/race-index.json data/fact-check-report.json data/scrape-extracts/
+          git add -- race-data/ web/race-index.json web/jsonld/ data/fact-check-report.json data/scrape-extracts/
           git commit -m "fact-refresh: scraped date/status fixes ($(date +%Y-%m-%d))"
           git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin "HEAD:refs/heads/$branch"
           cap_note=""

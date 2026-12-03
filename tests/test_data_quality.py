@@ -11,7 +11,6 @@ Catches recurring issues from batch generation:
 
 import json
 import re
-import warnings
 import pytest
 from pathlib import Path
 
@@ -143,7 +142,7 @@ class TestSufferingZones:
                     violations.append(f"  {fname}: zone[{i}] missing {missing}")
 
         if violations:
-            warnings.warn(
+            pytest.fail(
                 f"{len(violations)} suffering zones with missing fields:\n"
                 + "\n".join(violations)
             )
@@ -165,7 +164,7 @@ class TestSufferingZones:
                 violations.append(f"  {fname}: distances={distances}")
 
         if violations:
-            warnings.warn(
+            pytest.fail(
                 f"{len(violations)} profiles with out-of-order suffering zones:\n"
                 + "\n".join(violations)
             )
@@ -192,7 +191,7 @@ class TestAlternativeSlugs:
             )
 
     def test_alternative_slugs_reference_existing_races(self):
-        """Alt slugs should point to real files (warning, not hard fail)."""
+        """Alt slugs must point to real race files."""
         all_slugs = {f.stem for f in RACE_DATA_DIR.glob("*.json")}
         missing_refs = []
         for fname, _, data in get_all_profiles():
@@ -205,7 +204,7 @@ class TestAlternativeSlugs:
                     missing_refs.append(f"  {fname}: alt slug {alt!r} has no matching file")
 
         if missing_refs:
-            warnings.warn(
+            pytest.fail(
                 f"{len(missing_refs)} alternative_slugs reference non-existent races:\n"
                 + "\n".join(missing_refs)
             )
@@ -271,7 +270,7 @@ class TestDisciplineConsistency:
                 )
 
         if violations:
-            warnings.warn(
+            pytest.fail(
                 f"{len(violations)} profiles with discipline mismatch:\n"
                 + "\n".join(violations)
             )

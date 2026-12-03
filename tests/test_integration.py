@@ -9,7 +9,7 @@ class TestPipelineIntegration:
     """Test the full pipeline with a known race."""
     
     @pytest.fixture
-    def test_race(self):
+    def sample_race(self):
         return {
             "name": "Test Race",
             "folder": "test-race"

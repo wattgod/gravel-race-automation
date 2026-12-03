@@ -12,11 +12,17 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "wordpress"))
 
+import course_dossier as cd
 from generate_neo_brutalist import (
-    build_hero,
+    RATED_BY_NAME,
+    _hero_rider_cell,
     build_racer_reviews,
     RACER_RATING_THRESHOLD,
 )
+
+
+def _hero(rd):
+    return cd.build_hero(rd, [], None, [], _hero_rider_cell(rd), RATED_BY_NAME)
 
 
 def _rd(racer_rating=None):
@@ -32,7 +38,7 @@ def _rd(racer_rating=None):
 
 class TestEmptyState:
     def test_no_ratings_shows_ask_not_number(self):
-        html = build_hero(_rd())
+        html = _hero(_rd())
         assert "gg-hero-rider-empty" in html
         assert "RATE IT" in html
         assert 'href="#racer-reviews"' in html
@@ -41,9 +47,9 @@ class TestEmptyState:
     def test_below_threshold_still_ask(self):
         rr = {"total_ratings": max(RACER_RATING_THRESHOLD - 1, 0),
               "star_average": 4.8}
-        html = build_hero(_rd(rr))
+        html = _hero(_rd(rr))
         assert "gg-hero-rider-empty" in html
-        assert "96" not in html.split("gg-hero-score--rider")[1]
+        assert "96" not in html.split("gg-cd-rider")[1]
 
     def test_anchor_target_exists_in_reviews_section(self):
         html = build_racer_reviews(_rd())
@@ -54,27 +60,27 @@ class TestScoredState:
     def test_threshold_met_shows_score(self):
         rr = {"total_ratings": RACER_RATING_THRESHOLD, "star_average": 4.6,
               "total_reviews": 0, "reviews": []}
-        html = build_hero(_rd(rr))
+        html = _hero(_rd(rr))
         assert "gg-hero-rider-empty" not in html
         assert f"{round(4.6 * 20)}" in html  # 92
         assert f"{RACER_RATING_THRESHOLD} RATINGS" in html
 
     def test_star_average_maps_to_100_scale(self):
         rr = {"total_ratings": RACER_RATING_THRESHOLD, "star_average": 5.0}
-        html = build_hero(_rd(rr))
+        html = _hero(_rd(rr))
         assert ">100<" in html
 
     def test_missing_star_average_never_crashes(self):
         rr = {"total_ratings": RACER_RATING_THRESHOLD}
-        html = build_hero(_rd(rr))
+        html = _hero(_rd(rr))
         assert "gg-hero-rider-empty" in html
 
 
 class TestLayout:
     def test_both_scores_in_scores_wrapper(self):
-        html = build_hero(_rd())
-        assert "gg-hero-scores" in html
-        assert "LAB SCORE" in html
+        html = _hero(_rd())
+        assert "gg-cd-big" in html
+        assert "OF 100" in html
         assert "RIDER SCORE" in html
 
 

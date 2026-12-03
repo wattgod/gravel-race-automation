@@ -60,7 +60,7 @@
     <div class="mc-card__body">
         <p class="mc-text-muted triage-card-desc">Items that need you — intakes and replies.</p>
 
-        {% if not pending_intakes and not unanswered_replies and not is_first_run %}
+        {% if not load_error and not pending_intakes and not unanswered_replies and not is_first_run %}
         <div class="gg-alert gg-alert--success">
             <span class="gg-alert__label">All Clear</span>
             <span class="gg-alert__message">Nothing requires your attention right now.</span>

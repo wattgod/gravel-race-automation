@@ -135,8 +135,92 @@
       ]
     },
     {
-      "type": "prose",
-      "content": "### Gearing Check Calculator\n\nWill your gearing survive the steepest pitch on your target race? Enter your details below. If you select a race from the database, max gradient and surface type will auto-populate from {{race_count}} race profiles.\n\n**How it works:** Fatigued power = 65% FTP (simulating hour 4+ of a long race). Speed calculated from power = (mass x 9.81 x gradient x speed) + rolling resistance. Cadence derived from speed, gear ratio, and wheel circumference. Pass threshold: cadence >= 55 RPM. Warning zone: 55-65 RPM. Comfortable: 65+ RPM.\n\n_Interactive calculator coming soon — the numbers above are the method._"
+      "type": "calculator",
+      "calculator_id": "dirt-craft-gearing-check",
+      "title": "Gearing Check Calculator",
+      "description": "Will your gearing survive the steepest pitch on your target race? Enter your power, weight, drivetrain, and course max gradient below to check your fatigued climbing cadence.",
+      "inputs": [
+        {
+          "id": "race_slug",
+          "label": "Target race (optional notes)",
+          "type": "text",
+          "placeholder": "e.g. Unbound 200 (notes only)"
+        },
+        {
+          "id": "ftp",
+          "label": "FTP (watts)",
+          "type": "number",
+          "placeholder": "250",
+          "min": 80,
+          "max": 500
+        },
+        {
+          "id": "rider_bike_mass",
+          "label": "Rider + Bike Mass (kg)",
+          "type": "number",
+          "placeholder": "85",
+          "min": 50,
+          "max": 160
+        },
+        {
+          "id": "chainring",
+          "label": "Chainring (teeth)",
+          "type": "number",
+          "placeholder": "40",
+          "min": 28,
+          "max": 54
+        },
+        {
+          "id": "largest_cog",
+          "label": "Largest Rear Cog (teeth)",
+          "type": "number",
+          "placeholder": "42",
+          "min": 25,
+          "max": 52
+        },
+        {
+          "id": "max_gradient",
+          "label": "Max Gradient (%)",
+          "type": "number",
+          "placeholder": "15",
+          "min": 3,
+          "max": 30
+        },
+        {
+          "id": "wheel_diameter",
+          "label": "Wheel Diameter (mm)",
+          "type": "number",
+          "placeholder": "700",
+          "min": 650,
+          "max": 750
+        }
+      ],
+      "output_fields": [
+        {
+          "id": "easiest_gear_ratio",
+          "label": "Easiest Gear Ratio"
+        },
+        {
+          "id": "fatigued_power",
+          "label": "Fatigued Power (65% FTP)"
+        },
+        {
+          "id": "speed_at_max_gradient",
+          "label": "Speed at Max Gradient (mph)"
+        },
+        {
+          "id": "cadence_at_max_gradient",
+          "label": "Cadence at Max Gradient"
+        },
+        {
+          "id": "torque_per_stroke",
+          "label": "Estimated Pedal Torque (Nm)"
+        },
+        {
+          "id": "adequacy_verdict",
+          "label": "Gearing Verdict"
+        }
+      ]
     },
     {
       "type": "prose",

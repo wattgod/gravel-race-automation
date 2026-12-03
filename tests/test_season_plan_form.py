@@ -241,3 +241,13 @@ def test_prefill_never_overwrites_something_the_visitor_already_typed():
     body = js()
     assert "!nameInput.value" in body
     assert "!emailInput.value" in body
+
+
+def test_checkout_has_abort_timeout_and_safe_non_json_error_handling():
+    body = js()
+    assert "CHECKOUT_TIMEOUT_MS = 20000" in body
+    assert "new AbortController()" in body
+    assert "controller.abort()" in body
+    assert "err.name === 'AbortError'" in body
+    assert "if (!response.ok)" in body
+    assert "clearTimeout(timeoutId)" in body

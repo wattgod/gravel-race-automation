@@ -65,8 +65,81 @@
       ]
     },
     {
-      "type": "prose",
-      "content": "### Corner Speed Calculator\n\nEstimate the maximum and recommended entry speed for a gravel corner. The recommended speed applies the 85% safety margin — the speed you should actually carry.\n\n_Interactive calculator coming soon — the numbers above are the method._"
+      "type": "calculator",
+      "calculator_id": "dirt-craft-corner-speed",
+      "title": "Corner Speed Calculator",
+      "description": "Estimate the maximum and recommended entry speed for a gravel corner. The recommended speed applies the 85% safety margin — the speed you should actually carry.",
+      "inputs": [
+        {
+          "id": "radius",
+          "label": "Corner Radius (meters)",
+          "type": "number",
+          "placeholder": "15",
+          "min": 2,
+          "max": 200
+        },
+        {
+          "id": "surface_type",
+          "label": "Surface Type",
+          "type": "select",
+          "options": [
+            {
+              "value": "dry_hardpack",
+              "label": "Dry Hardpack (μ ≈ 0.55)"
+            },
+            {
+              "value": "wet_hardpack",
+              "label": "Wet Hardpack (μ ≈ 0.35)"
+            },
+            {
+              "value": "loose_gravel",
+              "label": "Loose Gravel (μ ≈ 0.30)"
+            },
+            {
+              "value": "wet_loose",
+              "label": "Wet Loose Gravel (μ ≈ 0.20)"
+            },
+            {
+              "value": "sand",
+              "label": "Sand (μ ≈ 0.15)"
+            },
+            {
+              "value": "mud",
+              "label": "Mud (μ ≈ 0.10)"
+            }
+          ]
+        },
+        {
+          "id": "tire_width",
+          "label": "Tire Width (mm)",
+          "type": "number",
+          "placeholder": "42",
+          "min": 28,
+          "max": 60
+        },
+        {
+          "id": "lean_angle",
+          "label": "Lean Angle (degrees)",
+          "type": "number",
+          "placeholder": "20",
+          "min": 5,
+          "max": 40
+        }
+      ],
+      "output_fields": [
+        {
+          "id": "max_speed_mph",
+          "label": "Maximum Corner Speed (mph)"
+        },
+        {
+          "id": "recommended_speed_mph",
+          "label": "Recommended Entry Speed — 85% (mph)"
+        },
+        {
+          "id": "traction_margin",
+          "label": "Traction Margin at Recommended Speed"
+        }
+      ]
     },
     {
       "type": "callout",

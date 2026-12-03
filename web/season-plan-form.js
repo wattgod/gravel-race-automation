@@ -283,11 +283,36 @@
       items: [{ item_name: 'Season Plan', item_category: 'season_plan', price: __SEASON_PLAN_PRICE_CENTS_DOLLARS__ }]
     });
 
-    fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).then(function(response) { return response.json(); }).then(function(result) {
+    var CHECKOUT_TIMEOUT_MS = 20000;
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    var timeoutId = controller ? setTimeout(function() { controller.abort(); }, CHECKOUT_TIMEOUT_MS) : null;
+
+    try {
+      var fetchOpts = {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      };
+      if (controller) { fetchOpts.signal = controller.signal; }
+      var response = await fetch(API_URL, fetchOpts);
+      var result = null;
+      try {
+        result = await response.json();
+      } catch (parseErr) {
+        if (parseErr && parseErr.name === 'AbortError') throw parseErr;
+        result = null;
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          (result && result.error) ||
+          'Checkout is temporarily unavailable (HTTP ' + response.status + '). Please try again.'
+        );
+      }
+      if (!result) {
+        throw new Error('Unexpected response from checkout server. Please try again.');
+      }
+
       if (result.checkout_url) {
         ga4('season_form_submit', { races_count: races.length });
         window.location.href = result.checkout_url;
@@ -298,12 +323,19 @@
       messageEl.className = 'gg-apply-message error';
       messageEl.textContent = result.error || 'Something went wrong. Please try again.';
       messageEl.hidden = false;
-    }).catch(function() {
+    } catch (err) {
+      var isTimeout = err && err.name === 'AbortError';
       submitBtn.disabled = false;
       submitBtn.textContent = 'Submit & Pay — ' + __SEASON_PLAN_PRICE_DISPLAY__;
       messageEl.className = 'gg-apply-message error';
-      messageEl.textContent = 'Could not reach checkout. Please try again.';
+      messageEl.textContent = isTimeout
+        ? 'Checkout timed out. Please check your connection and try again.'
+        : (err && err.message && err.message !== 'Failed to fetch'
+            ? err.message
+            : 'Could not reach checkout. Please try again.');
       messageEl.hidden = false;
-    });
+    } finally {
+      if (timeoutId) { clearTimeout(timeoutId); }
+    }
   });
 })();

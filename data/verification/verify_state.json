@@ -137,104 +137,565 @@
   }
  },
  "battenkill": {
-  "last_checked": "2026-07-09T15:00:05.041570+00:00",
-  "changed": false
+  "last_checked": "2026-12-03T14:02:35.239320+00:00",
+  "changed": false,
+  "sources": {
+   "distance_mi": {
+    "value": 63,
+    "tier": 1,
+    "url": "https://www.intervals.icu/events/10031/",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "elevation_ft": {
+    "value": "~4,900-5,500 (Varies by course option; single official figure not published)",
+    "tier": 1,
+    "url": "https://granfondodailynews.com/2026/05/10/age-is-just-a-number-57-year-old-judex-defeats-16-year-olds-to-win-gritty-gran-fondo-battenkill/",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "field_size": {
+    "value": "400-800 riders",
+    "tier": 1,
+    "url": "https://www.intervals.icu/events/10031/",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "prize_purse": {
+    "value": "Prizes for top finishers",
+    "tier": 1,
+    "url": "https://www.intervals.icu/events/10031/",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "registration_cost": {
+    "value": "Online. Cost: ~$80-120",
+    "tier": 1,
+    "url": "https://www.bikereg.com/battenkill?nc=1",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   }
+  }
  },
  "bear-100": {
-  "last_checked": "2026-07-09T15:00:05.041570+00:00",
-  "changed": false
+  "last_checked": "2026-12-03T14:02:35.239320+00:00",
+  "changed": false,
+  "sources": {
+   "distance_mi": {
+    "value": 103,
+    "tier": 1,
+    "url": "https://www.bikereg.com/the-bear-100?orc=1",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "field_size": {
+    "value": "550-rider limit for the 2026 edition",
+    "tier": 1,
+    "url": "https://www.bikereg.com/the-bear-100?orc=2",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "prize_purse": {
+    "value": "Awards by male, female, and non-binary category; no published cash purse",
+    "tier": 1,
+    "url": "https://www.bikereg.com/the-bear-100?orc=1",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "registration_cost": {
+    "value": "Online via BikeReg. 2026 entry was $59 for the 61- and 103-mile races, $49 for 31 miles, and free for youth 16 and under.",
+    "tier": 1,
+    "url": "https://www.bikereg.com/the-bear-100?orc=1",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   }
+  }
  },
  "bear-howard-gravel": {
-  "last_checked": "2026-07-09T15:00:05.041570+00:00",
-  "changed": true
+  "last_checked": "2026-12-03T14:02:35.239320+00:00",
+  "changed": true,
+  "sources": {
+   "distance_mi": {
+    "value": 60,
+    "tier": 1,
+    "url": "https://www.sableevents.com/events/bearhowardgravel",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "registration_cost": {
+    "value": "Online. Cost: ~$75-100",
+    "tier": 1,
+    "url": "https://www.bikereg.com/bear-howard-gravel-race?orc=1",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   }
+  }
  },
  "beaver-dam-gravel-grinder": {
-  "last_checked": "2026-07-09T15:00:05.041570+00:00",
-  "changed": false
+  "last_checked": "2026-12-03T14:02:35.239320+00:00",
+  "changed": true,
+  "sources": {
+   "registration_cost": {
+    "value": "Online. Cost: ~$50-75",
+    "tier": 1,
+    "url": "https://beaverdamgravelgrinder.com/registration-information/",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   }
+  }
  },
  "belgian-waffle-ride-kansas": {
-  "last_checked": "2026-07-09T15:00:05.041570+00:00",
-  "changed": true
+  "last_checked": "2026-12-03T14:02:35.239320+00:00",
+  "changed": false,
+  "sources": {
+   "distance_mi": {
+    "value": 111,
+    "tier": 4,
+    "url": "https://www.belgianwaffleride.bike/blogs/news/results",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "elevation_ft": {
+    "value": 8000,
+    "tier": 4,
+    "url": "https://www.belgianwaffleride.bike/blogs/news/results",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   }
+  }
  },
  "bend-dirt-fest": {
-  "last_checked": "2026-07-09T15:00:05.041570+00:00",
-  "changed": true
+  "last_checked": "2026-12-03T14:02:35.239320+00:00",
+  "changed": false,
+  "sources": {
+   "distance_mi": {
+    "value": 54.7,
+    "tier": 4,
+    "url": "https://irp.cdn-website.com/files/uploaded/Bend-Dirt-Fest+Tech+Guide+20278426.pdf",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "elevation_ft": {
+    "value": 4016,
+    "tier": 4,
+    "url": "https://irp.cdn-website.com/files/uploaded/Bend-Dirt-Fest+Tech+Guide+20278426.pdf",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "field_size": {
+    "value": "2026 OBRA results list 121 gravel entries; the 2027 solo-gravel cap is 300 and total festival cap is 500",
+    "tier": 4,
+    "url": "https://www.mudslingerevents.com/bend-dirt-fest",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "prize_purse": {
+    "value": "Age-group, finisher, team, and Oregon Triple Crown Series awards; no cash purse advertised",
+    "tier": 4,
+    "url": "https://irp.cdn-website.com/files/uploaded/Bend-Dirt-Fest+Tech+Guide+20278426.pdf",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "registration_cost": {
+    "value": "Online through BikeReg. Gravel pricing starts at $109; online registration closes July 8, 2027 at noon PT unless capacity is reached",
+    "tier": 1,
+    "url": "https://www.bikereg.com/77258",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   }
+  }
  },
  "berryman-epic": {
-  "last_checked": "2026-07-09T15:00:05.041570+00:00",
-  "changed": true
+  "last_checked": "2026-12-03T14:02:35.239320+00:00",
+  "changed": true,
+  "sources": {
+   "elevation_ft": {
+    "value": 5400,
+    "tier": 1,
+    "url": "https://www.trailforks.com/trails/berryman-trail/",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   }
+  }
  },
  "bald-eagle-gravel-grinder": {
-  "last_checked": "2026-07-16T14:38:13.755603+00:00",
-  "changed": true
+  "last_checked": "2026-12-03T14:02:35.239320+00:00",
+  "changed": true,
+  "sources": {
+   "distance_mi": {
+    "value": 73,
+    "tier": 1,
+    "url": "https://www.trans-sylvaniaproductions.com/begg",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   }
+  }
  },
  "big-sky-gravel": {
-  "last_checked": "2026-07-16T14:38:13.755603+00:00",
-  "changed": true
+  "last_checked": "2026-12-03T14:02:35.239320+00:00",
+  "changed": true,
+  "sources": {
+   "distance_mi": {
+    "value": 100,
+    "tier": 1,
+    "url": "https://bigskygravel.com/",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "elevation_ft": {
+    "value": 6000,
+    "tier": 1,
+    "url": "https://www.gravelcalendar.com/events/big-sky-gravel-1743352466914x590373319179763700",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   }
+  }
  },
  "big-sugar": {
-  "last_checked": "2026-07-16T14:38:13.755603+00:00",
-  "changed": false
+  "last_checked": "2026-12-03T14:02:35.239320+00:00",
+  "changed": true,
+  "sources": {
+   "distance_mi": {
+    "value": 101.8,
+    "tier": 1,
+    "url": "https://gravelstash.com/races/big-sugar-gravel/",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "elevation_ft": {
+    "value": 6400,
+    "tier": 1,
+    "url": "https://gravelstash.com/races/big-sugar-gravel/",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "field_size": {
+    "value": "2,000+ riders across all distances",
+    "tier": 1,
+    "url": "https://www.granfondoguide.com/Contents/IndexFull/9407/2026-big-sugar-gravel-results-stella-hobbs-solos-as-tobias-kongstad-wins-big-sprint",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   }
+  }
  },
  "bighorn-gravel": {
-  "last_checked": "2026-07-16T14:38:13.755603+00:00",
-  "changed": true
+  "last_checked": "2026-12-03T14:02:35.239320+00:00",
+  "changed": true,
+  "sources": {
+   "distance_mi": {
+    "value": 85,
+    "tier": 4,
+    "url": "https://www.bighornevents.com/race-day-gravel",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "elevation_ft": {
+    "value": 10000,
+    "tier": 4,
+    "url": "https://www.bighornevents.com/race-day-gravel",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "field_size": {
+    "value": "100-300 riders",
+    "tier": 1,
+    "url": "https://thegravelradar.com/events/bighorn-gravel",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "prize_purse": {
+    "value": "$10500",
+    "tier": 1,
+    "url": "https://avidcyclist.com/event/bighorn-gravel/",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   }
+  }
  },
  "bikingman-corsica": {
-  "last_checked": "2026-07-16T14:38:13.755603+00:00",
-  "changed": true
+  "last_checked": "2026-12-03T14:02:35.239320+00:00",
+  "changed": false,
+  "sources": {
+   "distance_mi": {
+    "value": 310.7,
+    "tier": 4,
+    "url": "https://bikingman.com/en/corsica-en/",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "elevation_ft": {
+    "value": 32808,
+    "tier": 4,
+    "url": "https://bikingman.com/en/corsica-en/",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "prize_purse": {
+    "value": "Finisher and category awards; no cash purse published",
+    "tier": 4,
+    "url": "https://bikingman.com/en/corsica-en/",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "registration_cost": {
+    "value": "https://dashboard.bikingman.com/fr/course/",
+    "tier": 4,
+    "url": "https://bikingman.com/en/corsica-en/",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   }
+  }
  },
  "birkebeinerrittet-road": {
-  "last_checked": "2026-07-16T14:38:13.755603+00:00",
-  "changed": false
+  "last_checked": "2026-12-03T14:02:35.239320+00:00",
+  "changed": false,
+  "sources": {
+   "distance_mi": {
+    "value": 52.2,
+    "tier": 4,
+    "url": "https://birken.no/en/cycling/birkebeinerrittet-84-km",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "elevation_ft": {
+    "value": 3986,
+    "tier": 4,
+    "url": "https://birken.no/en/cycling/birkebeinerrittet-84-km",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   }
+  }
  },
  "bohemian-border-bash": {
-  "last_checked": "2026-07-16T14:38:13.755603+00:00",
-  "changed": true
+  "last_checked": "2026-12-03T14:02:35.239320+00:00",
+  "changed": false,
+  "sources": {
+   "distance_mi": {
+    "value": 882,
+    "tier": 4,
+    "url": "https://www.borderbash.cc/",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "elevation_ft": {
+    "value": 82972,
+    "tier": 4,
+    "url": "https://www.borderbash.cc/",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "registration_cost": {
+    "value": "Closed. The entry fee is not published.",
+    "tier": 4,
+    "url": "https://www.borderbash.cc/events/bohemian-border-bash-race-2025-1",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   }
+  }
  },
  "bootlegger-100": {
-  "last_checked": "2026-07-16T14:38:13.755603+00:00",
-  "changed": false
+  "last_checked": "2026-12-03T14:02:35.239320+00:00",
+  "changed": false,
+  "sources": {
+   "distance_mi": {
+    "value": 85,
+    "tier": 4,
+    "url": "https://www.pisgahproductions.com/events/bootlegger-100/",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "elevation_ft": {
+    "value": 7250,
+    "tier": 1,
+    "url": "https://running.life/en/event/bootlegger-100",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "prize_purse": {
+    "value": "Overall and division awards; equal King of Pisgah series payouts for men and women",
+    "tier": 4,
+    "url": "https://www.pisgahproductions.com/events/king-of-pisgah/",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "registration_cost": {
+    "value": "Open on BikeReg; $105 for either distance when reviewed",
+    "tier": 1,
+    "url": "https://www.bikereg.com/bootlegger-2025?nc=1",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   }
+  }
  },
  "boulder-roubaix": {
-  "last_checked": "2026-07-16T14:38:13.755603+00:00",
-  "changed": false
+  "last_checked": "2026-12-03T14:02:35.239320+00:00",
+  "changed": false,
+  "sources": {
+   "distance_mi": {
+    "value": 30,
+    "tier": 4,
+    "url": "https://dbcevents.com/2026-roubaix/",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "field_size": {
+    "value": "~1,000+ riders across all categories",
+    "tier": 4,
+    "url": "https://dbcevents.com/2026-boulder-roubaix-press-release/",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "prize_purse": {
+    "value": "$1,000 (Men Pro 1/2, split 10 places). Top 3 medals in all other categories.",
+    "tier": 4,
+    "url": "https://dbcevents.com/2026-roubaix/",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "registration_cost": {
+    "value": "Online via BikeReg + race-day registration ($10 surcharge, cash only). USA Cycling license required for competitive categories. Cost: $55-75 (adults), $10-30 (juniors/collegiate)",
+    "tier": 4,
+    "url": "https://dbcevents.com/2026-roubaix/",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   }
+  }
  },
  "burgr-95": {
-  "last_checked": "2026-07-16T14:38:13.755603+00:00",
-  "changed": false
+  "last_checked": "2026-12-03T14:02:35.239320+00:00",
+  "changed": true,
+  "sources": {
+   "distance_mi": {
+    "value": 95,
+    "tier": 1,
+    "url": "https://www.ironbull.org/burgr95-fork-horners47",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "prize_purse": {
+    "value": "Modest prizes",
+    "tier": 1,
+    "url": "https://www.ironbull.org/burgr95-fork-horners47",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   }
+  }
  },
  "burnt-bridge-classic": {
-  "last_checked": "2026-07-16T14:38:13.755603+00:00",
-  "changed": true
+  "last_checked": "2026-12-03T14:02:35.239320+00:00",
+  "changed": true,
+  "sources": {
+   "field_size": {
+    "value": "100-300 riders",
+    "tier": 1,
+    "url": "https://www.granfondoguide.com/Events/Index/8488/burnt-bridge-classic-gravel-fondo",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   }
+  }
  },
  "bwr-arizona": {
-  "last_checked": "2026-07-16T14:38:13.755603+00:00",
-  "changed": false
+  "last_checked": "2026-12-03T14:02:35.239320+00:00",
+  "changed": false,
+  "sources": {
+   "distance_mi": {
+    "value": 103,
+    "tier": 1,
+    "url": "https://www.goatmaps.com/races/bwr-arizona",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "elevation_ft": {
+    "value": 7500,
+    "tier": 1,
+    "url": "https://www.goatmaps.com/races/bwr-arizona",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "prize_purse": {
+    "value": "Cash purse for top finishers",
+    "tier": 1,
+    "url": "https://www.granfondoguide.com/Contents/IndexFull/8814/register-now-for-the-2026-belgian-waffle-ride-arizona",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "registration_cost": {
+    "value": "Early-bird pricing; mid-hundreds USD for Waffle",
+    "tier": 1,
+    "url": "https://findarace.com/us/events/belgian-waffle-ride",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   }
+  }
  },
  "bwr-california": {
-  "last_checked": "2026-07-16T14:38:13.755603+00:00",
-  "changed": true
+  "last_checked": "2026-12-03T14:02:35.239320+00:00",
+  "changed": false,
+  "sources": {
+   "distance_mi": {
+    "value": 107,
+    "tier": 4,
+    "url": "https://www.belgianwaffleride.bike/pages/belgian-waffle-ride-ca",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "elevation_ft": {
+    "value": 7367,
+    "tier": 4,
+    "url": "https://www.belgianwaffleride.bike/pages/belgian-waffle-ride-ca",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "prize_purse": {
+    "value": "$50,000+ (Waffle elites only, largest in one-day gravel racing)",
+    "tier": 4,
+    "url": "https://www.belgianwaffleride.bike/blogs/news/largest-ever-one-day-gravel-prize-purse-announced-for-belgian-waffle-ride-ca",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "registration_cost": {
+    "value": "Open registration (no lottery). Early bird: $195+ (increases after December 1). Registration: belgianwaffleride.bike",
+    "tier": 2,
+    "url": "https://www.cyclingnews.com/pro-cycling/coastal-climbs-beer-waffles-and-mayhem-offered-with-new-course-at-2026-belgian-waffle-ride-california/",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   }
+  }
  },
  "bwr-cedar-city": {
-  "last_checked": "2026-07-16T14:38:13.755603+00:00",
-  "changed": false
+  "last_checked": "2026-12-03T14:02:35.239320+00:00",
+  "changed": false,
+  "sources": {
+   "distance_mi": {
+    "value": 117,
+    "tier": 1,
+    "url": "https://www.granfondoguide.com/Series/BelgianWaffleRide",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "elevation_ft": {
+    "value": 5940,
+    "tier": 1,
+    "url": "https://www.granfondoguide.com/Series/BelgianWaffleRide",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "registration_cost": {
+    "value": "Standard BWR online via belgianwaffleride.bike, Waffle $200-300 range",
+    "tier": 1,
+    "url": "https://www.bikereg.com/belgian-waffle-ride-utah-2026",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   }
+  }
  },
  "bwr-montana": {
-  "last_checked": "2026-07-23T14:43:25.360148+00:00",
-  "changed": true
+  "last_checked": "2026-12-03T14:02:35.239320+00:00",
+  "changed": true,
+  "sources": {
+   "distance_mi": {
+    "value": 106,
+    "tier": 4,
+    "url": "https://www.belgianwaffleride.bike/pages/kansas",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "elevation_ft": {
+    "value": 8000,
+    "tier": 4,
+    "url": "https://www.belgianwaffleride.bike/pages/kansas",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   }
+  }
  },
  "bwr-north-carolina": {
-  "last_checked": "2026-07-23T14:43:25.360148+00:00",
-  "changed": false
+  "last_checked": "2026-12-03T14:02:35.239320+00:00",
+  "changed": true,
+  "one_off_notes": [
+   {
+    "checked": "2026-12-03T14:02:35.239320+00:00",
+    "field": "vitals.elevation_ft",
+    "value": 11000.0,
+    "source": "https://battistrada.com/en/cycling-calendar/edition/belgian-waffle-ride-north-carolina-2026/53530/",
+    "note": "Official site (Oct 2025) states Waffle course as ~8,000 feet. However, historical data and Battistrada show significant variation: 2022 course was 14,000ft (137 miles), 2023 was 10,000ft, and 2026 shows 11,000ft. Database value (8,000ft) appears to match the mid-distance Wafer course (~8,000ft) rather than flagship Waffle."
+   }
+  ],
+  "sources": {
+   "distance_mi": {
+    "value": 100,
+    "tier": 4,
+    "url": "https://www.belgianwaffleride.bike/pages/northcarolina",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   },
+   "registration_cost": {
+    "value": "Online. Cost: $195",
+    "tier": 1,
+    "url": "https://battistrada.com/en/cycling-calendar/edition/belgian-waffle-ride-north-carolina-2026/53530/",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   }
+  }
  },
  "camp-michaux-gravel-grinder": {
-  "last_checked": "2026-07-23T14:43:25.360148+00:00",
-  "changed": true
+  "last_checked": "2026-12-03T14:02:35.239320+00:00",
+  "changed": true,
+  "sources": {
+   "prize_purse": {
+    "value": "Modest prizes",
+    "tier": 1,
+    "url": "https://www.bikereg.com/cmgg?orc=1",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   }
+  }
  },
  "canmore-crux": {
-  "last_checked": "2026-07-23T14:43:25.360148+00:00",
-  "changed": true
+  "last_checked": "2026-12-03T14:02:35.239320+00:00",
+  "changed": true,
+  "sources": {
+   "field_size": {
+    "value": "50-100 riders",
+    "tier": 1,
+    "url": "https://www.albertaparks.ca/parks/kananaskis/canmore-nordic-centre-pp/events/events/canmore-crux-2026/",
+    "checked": "2026-12-03T14:02:35.239320+00:00"
+   }
+  }
  },
  "castellon-gravel-race": {
   "last_checked": "2026-07-23T14:43:25.360148+00:00",
@@ -1855,7 +2316,7 @@
     "field": "vitals.distance_mi",
     "value": 175.0,
     "source": "https://spottedhorsecycling.com/home/",
-    "note": "Official site (spottedhorsecycling.com) lists course distances as 35, 75, 150, and 200 miles for the standard race. However, Strambecco (updated ~369 days ago) reports 2026 edition offers 35, 70, and 175 miles as ultra distance—a change from the standard 200-mile flagship course. This appears to be a one-off edition modification for 2026 only."
+    "note": "Official site (spottedhorsecycling.com) lists course distances as 35, 75, 150, and 200 miles for the standard race. However, Strambecco (updated ~369 days ago) reports 2026 edition offers 35, 70, and 175 miles as ultra distance\u2014a change from the standard 200-mile flagship course. This appears to be a one-off edition modification for 2026 only."
    }
   ],
   "sources": {}
@@ -2364,7 +2825,7 @@
     "checked": "2026-11-05T14:02:03.671684+00:00"
    },
    "prize_purse": {
-    "value": "None—pure amateur ethos. No sponsors, no prizes.",
+    "value": "None\u2014pure amateur ethos. No sponsors, no prizes.",
     "tier": 4,
     "url": "https://tourdivide.org/",
     "checked": "2026-11-05T14:02:03.671684+00:00"
@@ -2380,12 +2841,12 @@
     "field": "vitals.distance_mi",
     "value": 3514.0,
     "source": "https://ultracyclingraces.com/races/trans-am-bike-nonstop-2026",
-    "note": "Web shows 5,650 km for 2026 edition (3,514 mi), but multiple sources confirm the standard flagship route is approximately 4,200–4,262 miles. 2026 distance appears to be a one-off checkpoint edition with different route/finish options (Yorktown classic vs. Washington D.C. modern), not the standard course. Database value 4233 mi matches the traditional TransAmerica Bicycle Trail flagship course."
+    "note": "Web shows 5,650 km for 2026 edition (3,514 mi), but multiple sources confirm the standard flagship route is approximately 4,200\u20134,262 miles. 2026 distance appears to be a one-off checkpoint edition with different route/finish options (Yorktown classic vs. Washington D.C. modern), not the standard course. Database value 4233 mi matches the traditional TransAmerica Bicycle Trail flagship course."
    }
   ],
   "sources": {
    "prize_purse": {
-    "value": "None—pure self-supported ethos. No support crews permitted.",
+    "value": "None\u2014pure self-supported ethos. No support crews permitted.",
     "tier": 1,
     "url": "https://felixwong.com/2015/07/how-much-does-it-cost-to-do-the-trans-am-bike-race/",
     "checked": "2026-11-05T14:02:03.671684+00:00"

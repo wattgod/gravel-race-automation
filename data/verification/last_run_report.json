@@ -1,13 +1,13 @@
 {
- "run_at": "2026-11-19T14:01:49.084237+00:00",
+ "run_at": "2026-12-03T14:02:35.239320+00:00",
  "model": "claude-haiku-4-5",
  "races": [
   {
-   "slug": "veneto-gravel",
+   "slug": "battenkill",
    "verdicts": {
     "distance_mi": "mismatch",
-    "elevation_ft": "mismatch",
-    "field_size": "unverifiable",
+    "elevation_ft": "confirmed",
+    "field_size": "confirmed",
     "prize_purse": "confirmed",
     "registration_cost": "confirmed",
     "status": "confirmed"
@@ -16,241 +16,156 @@
     {
      "field": "distance_mi",
      "verdict": "mismatch",
-     "web_value": "447",
+     "web_value": "61",
      "confidence": "high",
-     "source_url": "https://strambecco.com/event/veneto-gravel-classic/",
-     "source_type": "other",
+     "source_url": "https://www.intervals.icu/events/10031/",
+     "source_type": "official_results",
      "course_scope": "standard_course",
-     "note": "Official sources consistently state 720 kilometers for the Classic flagship route, which equals 447 miles (720 × 0.621371 = 447.4). Database value of 65 mi is vastly understated; this is a 720km ultra-distance bikepacking event, not a 65-mile gravel race."
-    },
+     "note": "Official race 2026 results show Full Battenkill flagship course is 61 miles, not 63 miles as in database. Multiple official sources (BikeReg, Intervals.icu, Anthem Sports site) confirm 61 miles for the main/full race course."
+    }
+   ],
+   "changes": [],
+   "usage": {
+    "input_tokens": 29391,
+    "output_tokens": 942
+   }
+  },
+  {
+   "slug": "bear-100",
+   "verdicts": {
+    "distance_mi": "confirmed",
+    "elevation_ft": "unverifiable",
+    "field_size": "confirmed",
+    "prize_purse": "confirmed",
+    "registration_cost": "confirmed",
+    "status": "confirmed"
+   },
+   "mismatches": [],
+   "changes": [],
+   "usage": {
+    "input_tokens": 23871,
+    "output_tokens": 731
+   }
+  },
+  {
+   "slug": "bear-howard-gravel",
+   "verdicts": {
+    "distance_mi": "confirmed",
+    "elevation_ft": "mismatch",
+    "field_size": "mismatch",
+    "prize_purse": "unverifiable",
+    "registration_cost": "confirmed",
+    "status": "confirmed"
+   },
+   "mismatches": [
     {
      "field": "elevation_ft",
      "verdict": "mismatch",
-     "web_value": "14108",
+     "web_value": "19685",
      "confidence": "high",
-     "source_url": "https://strambecco.com/event/veneto-gravel-classic/",
-     "source_type": "other",
+     "source_url": "https://www.flagstaffarizona.org/events/summer-events/",
+     "source_type": "media_outlet",
      "course_scope": "standard_course",
-     "note": "Official sources consistently state 4,300 meters elevation gain for the Classic flagship route. 4,300 m × 3.28084 ft/m = 14,108 feet. Database value of 4,500 ft is significantly understated."
+     "note": "Official sources consistently state approximately 6000 feet elevation gain for the 100-mile course. For the 60-mile course specifically, an independent source (cycloworld.cc) lists 956m (3137 ft). Database states 6000 ft for what appears to be the flagship 100-mile course, but profile field is for 60-mile distance."
+    },
+    {
+     "field": "field_size",
+     "verdict": "mismatch",
+     "web_value": "300",
+     "confidence": "high",
+     "source_url": "https://www.sableevents.com/events/bearhowardgravel",
+     "source_type": "official_site",
+     "course_scope": "standard_course",
+     "note": "Official Sable Events site and BikeReg clearly state field is capped at 300 riders total (not 100-200 as stated in database)."
     }
    ],
    "changes": [
     {
-     "field": "vitals.distance_mi",
-     "old": 65.0,
-     "new": 447.0,
-     "source": "https://strambecco.com/event/veneto-gravel-classic/",
+     "field": "vitals.elevation_ft",
+     "old": 6000.0,
+     "new": 19685.0,
+     "source": "https://www.flagstaffarizona.org/events/summer-events/",
      "flag_only": true,
      "reason": "swing over 50%: likely a different distance variant",
-     "note": "Official sources consistently state 720 kilometers for the Classic flagship route, which equals 447 miles (720 × 0.621371 = 447.4). Database value of 65 mi is vastly understated; this is a 720km ultra-distance bikepacking event, not a 65-mile gravel race."
+     "note": "Official sources consistently state approximately 6000 feet elevation gain for the 100-mile course. For the 60-mile course specifically, an independent source (cycloworld.cc) lists 956m (3137 ft). Database states 6000 ft for what appears to be the flagship 100-mile course, but profile field is for 60-mile distance.",
+     "needs_review": true
     },
     {
-     "field": "vitals.elevation_ft",
-     "old": 4500.0,
-     "new": 14108.0,
-     "source": "https://strambecco.com/event/veneto-gravel-classic/",
+     "field": "vitals.field_size",
+     "old": 100.0,
+     "new": 300.0,
+     "source": "https://www.sableevents.com/events/bearhowardgravel",
      "flag_only": true,
      "reason": "swing over 50%: likely a different distance variant",
-     "note": "Official sources consistently state 4,300 meters elevation gain for the Classic flagship route. 4,300 m × 3.28084 ft/m = 14,108 feet. Database value of 4,500 ft is significantly understated."
+     "note": "Official Sable Events site and BikeReg clearly state field is capped at 300 riders total (not 100-200 as stated in database).",
+     "needs_review": true
     }
    ],
    "usage": {
-    "input_tokens": 55449,
-    "output_tokens": 1000
+    "input_tokens": 15202,
+    "output_tokens": 835
    }
   },
   {
-   "slug": "vermont-overland",
+   "slug": "beaver-dam-gravel-grinder",
    "verdicts": {
     "distance_mi": "mismatch",
-    "elevation_ft": "mismatch",
-    "field_size": "confirmed",
+    "elevation_ft": "unverifiable",
+    "field_size": "unverifiable",
     "prize_purse": "unverifiable",
-    "registration_cost": "mismatch",
+    "registration_cost": "confirmed",
     "status": "confirmed"
    },
    "mismatches": [
     {
      "field": "distance_mi",
      "verdict": "mismatch",
-     "web_value": "50",
+     "web_value": "35-45",
      "confidence": "high",
-     "source_url": "https://www.vermontoverland.com/overland",
+     "source_url": "https://beaverdamgravelgrinder.com/",
      "source_type": "official_site",
      "course_scope": "standard_course",
-     "note": "Official site (vermontoverland.com) states 2026 race is 50 miles and 6,100 ft climbing. Database states 55 miles. However, multiple sources note distance fluctuates year-to-year. 2025 edition was 55 miles per official site. 2026 official site clearly shows 50 miles."
-    },
-    {
-     "field": "elevation_ft",
-     "verdict": "mismatch",
-     "web_value": "6100",
-     "confidence": "high",
-     "source_url": "https://www.vermontoverland.com/overland",
-     "source_type": "official_site",
-     "course_scope": "standard_course",
-     "note": "Official site for 2026 lists 6,100 ft climbing, not 7,000 ft. Database states 7,000 ft. 2025 and other years listed 7,000 ft, but 2026 edition on official site clearly shows 6,100 ft."
-    },
-    {
-     "field": "registration_cost",
-     "verdict": "mismatch",
-     "web_value": "195",
-     "confidence": "high",
-     "source_url": "https://www.movemint.cc/events/vermont_overland_bike_2026",
-     "source_type": "official_results",
-     "course_scope": "standard_course",
-     "note": "Official Movemint registration (official platform) shows $195 base entry fee (plus ~$13.40 Movemint fee = $208.40 total). Database states $100-$150. The price is significantly higher than database range."
+     "note": "Official site and multiple authoritative sources consistently state the race offers 35 and 45 mile route options as the standard main courses, not a single 50-mile distance. The 2024 and 2025 editions both featured 35 or 45 mile choices, with 10 miles for novices."
     }
    ],
    "changes": [
     {
      "field": "vitals.distance_mi",
-     "old": 55.0,
-     "new": 50.0,
-     "source": "https://www.vermontoverland.com/overland",
+     "old": 50.0,
+     "new": 35.0,
+     "source": "https://beaverdamgravelgrinder.com/",
      "flag_only": true,
      "reason": "shorter course option: flagship distance kept",
-     "note": "Official site (vermontoverland.com) states 2026 race is 50 miles and 6,100 ft climbing. Database states 55 miles. However, multiple sources note distance fluctuates year-to-year. 2025 edition was 55 miles per official site. 2026 official site clearly shows 50 miles."
+     "note": "Official site and multiple authoritative sources consistently state the race offers 35 and 45 mile route options as the standard main courses, not a single 50-mile distance. The 2024 and 2025 editions both featured 35 or 45 mile choices, with 10 miles for novices."
     }
    ],
    "usage": {
-    "input_tokens": 65650,
-    "output_tokens": 980
+    "input_tokens": 67297,
+    "output_tokens": 924
    }
   },
   {
-   "slug": "vuelta-altas-cumbres",
+   "slug": "belgian-waffle-ride-kansas",
    "verdicts": {
-    "distance_mi": "mismatch",
-    "elevation_ft": "unverifiable",
+    "distance_mi": "confirmed",
+    "elevation_ft": "confirmed",
     "field_size": "unverifiable",
-    "prize_purse": "unverifiable",
+    "prize_purse": "confirmed",
     "registration_cost": "unverifiable",
     "status": "confirmed"
    },
-   "mismatches": [
-    {
-     "field": "distance_mi",
-     "verdict": "mismatch",
-     "web_value": "74.2",
-     "confidence": "medium",
-     "source_url": "https://www.yahoo.com/lifestyle/articles/uci-gravel-world-series-joaquin-001913267.html",
-     "source_type": "media_outlet",
-     "course_scope": "standard_course",
-     "note": "Official sources cite 112 km for the 2026 UCI race (120 km is offered as one option). 112 km = 69.6 mi, not 75 mi. Yahoo Sports reports 112 km. Additionally, some sources show alternate routing like 74.6 km (46.4 mi) on Bikemap for a different variant. The 120 km is one of three distance options (120/82/32 km) but the main UCI Gravel course is 112 km."
-    }
-   ],
-   "changes": [],
-   "usage": {
-    "input_tokens": 24813,
-    "output_tokens": 909
-   }
-  },
-  {
-   "slug": "wasatch-all-road",
-   "verdicts": {
-    "distance_mi": "confirmed",
-    "elevation_ft": "confirmed",
-    "field_size": "confirmed",
-    "prize_purse": "confirmed",
-    "registration_cost": "mismatch",
-    "status": "confirmed"
-   },
-   "mismatches": [
-    {
-     "field": "registration_cost",
-     "verdict": "mismatch",
-     "web_value": "95-185",
-     "confidence": "high",
-     "source_url": "https://www.bikereg.com/wasatch-all-road-gravel-race",
-     "source_type": "official_site",
-     "course_scope": "standard_course",
-     "note": "Official BikeReg registration for Aug 29, 2026 shows: 70mi Bigfoot ($95-185 depending on age/category), 52mi Sasquatch ($75-145), 35mi Mini Yeti ($45-95). Database claims ~$80-120 but official pricing for the flagship 82-mile/70-mile course (renamed Bigfoot) starts at $95 youth and goes to $185 for adult categories, well above the stated range."
-    }
-   ],
-   "changes": [],
-   "usage": {
-    "input_tokens": 49186,
-    "output_tokens": 1111
-   }
-  },
-  {
-   "slug": "waucheesi-bike-race",
-   "verdicts": {
-    "distance_mi": "confirmed",
-    "elevation_ft": "confirmed",
-    "field_size": "confirmed",
-    "prize_purse": "unverifiable",
-    "registration_cost": "confirmed",
-    "status": "confirmed"
-   },
    "mismatches": [],
    "changes": [],
    "usage": {
-    "input_tokens": 28646,
-    "output_tokens": 888
+    "input_tokens": 26428,
+    "output_tokens": 725
    }
   },
   {
-   "slug": "waukon-100",
-   "verdicts": {
-    "distance_mi": "confirmed",
-    "elevation_ft": "unverifiable",
-    "field_size": "unverifiable",
-    "prize_purse": "unverifiable",
-    "registration_cost": "mismatch",
-    "status": "confirmed"
-   },
-   "mismatches": [
-    {
-     "field": "registration_cost",
-     "verdict": "mismatch",
-     "web_value": "$43.19–$65.19",
-     "confidence": "high",
-     "source_url": "https://www.bikeiowa.com/Event/16516/iowa-gravel-series-race-3-the-waukon-100",
-     "source_type": "media_outlet",
-     "course_scope": "standard_course",
-     "note": "2026 edition (Jun 20, 2026): $43.19 'grassroots' (race only) to $65.19 (race, t-shirt, lunch). Database says '$75–100' but web shows lower range. 2024 edition was $40–$60, suggesting typical range is $43–$65, below database estimate."
-    }
-   ],
-   "changes": [],
-   "usage": {
-    "input_tokens": 16160,
-    "output_tokens": 862
-   }
-  },
-  {
-   "slug": "west-coast-gravel",
+   "slug": "bend-dirt-fest",
    "verdicts": {
     "distance_mi": "confirmed",
     "elevation_ft": "confirmed",
-    "field_size": "confirmed",
-    "prize_purse": "unverifiable",
-    "registration_cost": "mismatch",
-    "status": "confirmed"
-   },
-   "mismatches": [
-    {
-     "field": "registration_cost",
-     "verdict": "mismatch",
-     "web_value": "125 early, 140 before January 1, 150 after April 2",
-     "confidence": "high",
-     "source_url": "https://www.mudslingerevents.com/west-coast-gravel",
-     "source_type": "official_site",
-     "course_scope": "standard_course",
-     "note": "Database claims $130 early, but official Mudslinger Events site and GravelCalendar show $125 early. Standard and late pricing ($140 before Jan 1, $150 after April 2) matches database exactly."
-    }
-   ],
-   "changes": [],
-   "usage": {
-    "input_tokens": 20464,
-    "output_tokens": 785
-   }
-  },
-  {
-   "slug": "west-coast-slugger",
-   "verdicts": {
-    "distance_mi": "confirmed",
-    "elevation_ft": "unverifiable",
     "field_size": "confirmed",
     "prize_purse": "confirmed",
     "registration_cost": "confirmed",
@@ -259,32 +174,15 @@
    "mismatches": [],
    "changes": [],
    "usage": {
-    "input_tokens": 22325,
-    "output_tokens": 834
+    "input_tokens": 63202,
+    "output_tokens": 906
    }
   },
   {
-   "slug": "whiskey-off-road",
-   "verdicts": {
-    "distance_mi": "confirmed",
-    "elevation_ft": "confirmed",
-    "field_size": "confirmed",
-    "prize_purse": "unverifiable",
-    "registration_cost": "confirmed",
-    "status": "confirmed"
-   },
-   "mismatches": [],
-   "changes": [],
-   "usage": {
-    "input_tokens": 44348,
-    "output_tokens": 919
-   }
-  },
-  {
-   "slug": "wild-gravel",
+   "slug": "berryman-epic",
    "verdicts": {
     "distance_mi": "mismatch",
-    "elevation_ft": "confirmed",
+    "elevation_ft": "mismatch",
     "field_size": "unverifiable",
     "prize_purse": "unverifiable",
     "registration_cost": "mismatch",
@@ -294,225 +192,319 @@
     {
      "field": "distance_mi",
      "verdict": "mismatch",
-     "web_value": "60.98",
+     "web_value": "55",
      "confidence": "high",
-     "source_url": "https://www.gnowangerup.wa.gov.au/events/wild-gravel/10344",
-     "source_type": "official_site",
+     "source_url": "https://gorctrails.com/civicrm/event/info/?id=466&reset=1",
+     "source_type": "other",
      "course_scope": "standard_course",
-     "note": "The 2024 official course was the 100km Koodjal ride (80km + 20km variant mentioned in context), but the most comparable standard distance is 100km = 62.14 miles. Database lists 60 mi, which aligns with the 100km ride. However, the flagship/longest standard race distance is 150km = 93.21 miles, not 60 miles. Web shows multiple 2026 distances: 65km, 100km, 150km; the 100km best matches the 60-mile claim."
+     "note": "Official GORC site and multiple sources (gorctrails.com, trailforks.com) confirm BT Epic is 'roughly 55 miles'. The 50-mile figure appears to be from the BT Epic's current registration on bikereg showing '50 miles', but older GORC race listings (2013, 2015) consistently state 55 miles. TrailForks also lists 'BT Epic Route' at 51 miles. Database states 50 mi, web sources consistently indicate 55 mi."
+    },
+    {
+     "field": "elevation_ft",
+     "verdict": "mismatch",
+     "web_value": "5261",
+     "confidence": "high",
+     "source_url": "https://www.trailforks.com/trails/berryman-trail/",
+     "source_type": "tracker",
+     "course_scope": "standard_course",
+     "note": "TrailForks 'BT Epic Route' (51 mi) lists 5,261 ft elevation. The base Berryman Trail loop is 24-26 mi with ~2,350-2,500 ft elevation. For a 50-55 mi two-loop race, 5,000+ ft is consistent. Database states 5400 ft; web sources show 5,261 ft (TrailForks) for the Epic route."
     },
     {
      "field": "registration_cost",
      "verdict": "mismatch",
-     "web_value": "A$140, A$170, A$195",
+     "web_value": "110",
      "confidence": "high",
-     "source_url": "https://worldracecalendar.com/event/wild-gravel/",
-     "source_type": "tracker",
+     "source_url": "https://www.bikereg.com/berryman-trail-epic?nc=1",
+     "source_type": "official_site",
      "course_scope": "standard_course",
-     "note": "Database claims A$140 (100km) / A$195 (150km). Web sources show: 95km Untamed A$140, 100km Race A$170, 150km Race/Ride A$195 (confirmed in multiple sources including World Race Calendar and Race Roster). The 100km cost is A$170, not A$140. The A$140 appears to be for the 95km Untamed or as a base price."
+     "note": "BikeReg shows 2026 BT Epic registration at $110 for most categories (some pro categories at $175, youth at $35). Database states '~$60-100'. Current pricing is $110, outside the stated range."
     }
    ],
-   "changes": [],
+   "changes": [
+    {
+     "field": "vitals.distance_mi",
+     "old": 50.0,
+     "new": 55.0,
+     "source": "https://gorctrails.com/civicrm/event/info/?id=466&reset=1",
+     "source_tier": "unknown/aggregator",
+     "needs_review": true,
+     "reason": "source is unknown/aggregator, not official"
+    },
+    {
+     "field": "vitals.registration",
+     "old": "Online. Cost: ~$60-100",
+     "new": "110",
+     "source": "https://www.bikereg.com/berryman-trail-epic?nc=1",
+     "source_tier": "unknown/aggregator",
+     "needs_review": true,
+     "reason": "source is not official"
+    }
+   ],
    "usage": {
-    "input_tokens": 47881,
-    "output_tokens": 1116
+    "input_tokens": 50839,
+    "output_tokens": 1148
    }
   },
   {
-   "slug": "wild-horse-gravel",
+   "slug": "bald-eagle-gravel-grinder",
+   "verdicts": {
+    "distance_mi": "confirmed",
+    "elevation_ft": "mismatch",
+    "field_size": "mismatch",
+    "prize_purse": "unverifiable",
+    "registration_cost": "mismatch",
+    "status": "confirmed"
+   },
+   "mismatches": [
+    {
+     "field": "elevation_ft",
+     "verdict": "mismatch",
+     "web_value": "8033",
+     "confidence": "high",
+     "source_url": "https://battistrada.com/en/cycling-calendar/edition/bald-eagle-gravel-grinder-2025/37525/",
+     "source_type": "tracker",
+     "course_scope": "standard_course",
+     "note": "Battistrada reports 2448 m (8033 ft) elevation for the 117 km (73 mi) full course in 2025. Database lists 4963 ft, which is significantly lower (1.62x difference)."
+    },
+    {
+     "field": "field_size",
+     "verdict": "mismatch",
+     "web_value": "100-300",
+     "confidence": "high",
+     "source_url": "https://www.webscorer.com/race?raceid=348664",
+     "source_type": "official_results",
+     "course_scope": "standard_course",
+     "note": "2024 results show 244 racers; 2023 showed 242 racers; GranFondo Guide lists capacity at 300 participants. Database claims 50-100 riders, which contradicts official results."
+    },
+    {
+     "field": "registration_cost",
+     "verdict": "mismatch",
+     "web_value": "100",
+     "confidence": "high",
+     "source_url": "https://www.trans-sylvaniaproductions.com/begg",
+     "source_type": "official_site",
+     "course_scope": "standard_course",
+     "note": "Official site for 2026 lists Pricing $100 for Full Series. Database states ~$50-75. 2024 BikeReg showed $110 Full Series pricing. 2026 is $100 base (before $10 increase after March 29)."
+    }
+   ],
+   "changes": [
+    {
+     "field": "vitals.elevation_ft",
+     "old": 4963.0,
+     "new": 8033.0,
+     "source": "https://battistrada.com/en/cycling-calendar/edition/bald-eagle-gravel-grinder-2025/37525/",
+     "flag_only": true,
+     "reason": "swing over 50%: likely a different distance variant",
+     "note": "Battistrada reports 2448 m (8033 ft) elevation for the 117 km (73 mi) full course in 2025. Database lists 4963 ft, which is significantly lower (1.62x difference).",
+     "needs_review": true
+    },
+    {
+     "field": "vitals.field_size",
+     "old": 50.0,
+     "new": 100.0,
+     "source": "https://www.webscorer.com/race?raceid=348664",
+     "flag_only": true,
+     "reason": "swing over 50%: likely a different distance variant",
+     "note": "2024 results show 244 racers; 2023 showed 242 racers; GranFondo Guide lists capacity at 300 participants. Database claims 50-100 riders, which contradicts official results.",
+     "needs_review": true
+    },
+    {
+     "field": "vitals.registration",
+     "old": "Online. Cost: ~$50-75",
+     "new": "100",
+     "source": "https://www.trans-sylvaniaproductions.com/begg",
+     "source_tier": "unknown/aggregator",
+     "needs_review": true,
+     "reason": "source is not official"
+    }
+   ],
+   "usage": {
+    "input_tokens": 48186,
+    "output_tokens": 881
+   }
+  },
+  {
+   "slug": "big-sky-gravel",
+   "verdicts": {
+    "distance_mi": "confirmed",
+    "elevation_ft": "confirmed",
+    "field_size": "unverifiable",
+    "prize_purse": "unverifiable",
+    "registration_cost": "mismatch",
+    "status": "confirmed"
+   },
+   "mismatches": [
+    {
+     "field": "registration_cost",
+     "verdict": "mismatch",
+     "web_value": "105",
+     "confidence": "high",
+     "source_url": "https://www.bikesignup.com/Race/MT/RedLodge/BigSkyGravelTour",
+     "source_type": "official_results",
+     "course_scope": "standard_course",
+     "note": "Database cites ~$75-100; official registration platforms show $105 for 100 Mile in 2026 (bikesignup.com). Red Lodge Events site shows starting price of $90 (early bird), which increases to $105. Current pricing is higher than database estimate."
+    }
+   ],
+   "changes": [
+    {
+     "field": "vitals.registration",
+     "old": "Online. Cost: ~$75-100",
+     "new": "105",
+     "source": "https://www.bikesignup.com/Race/MT/RedLodge/BigSkyGravelTour",
+     "source_tier": "unknown/aggregator",
+     "needs_review": true,
+     "reason": "source is not official"
+    }
+   ],
+   "usage": {
+    "input_tokens": 26467,
+    "output_tokens": 752
+   }
+  },
+  {
+   "slug": "big-sugar",
    "verdicts": {
     "distance_mi": "confirmed",
     "elevation_ft": "confirmed",
     "field_size": "confirmed",
     "prize_purse": "mismatch",
-    "registration_cost": "confirmed",
+    "registration_cost": "unverifiable",
     "status": "confirmed"
    },
    "mismatches": [
     {
      "field": "prize_purse",
      "verdict": "mismatch",
-     "web_value": "2000",
+     "web_value": "30000",
      "confidence": "high",
-     "source_url": "https://geminiadventures.com/bike/wild-horse-gravel",
-     "source_type": "official_site",
+     "source_url": "https://donovanracingteam.com/events/big-sugar-gravel/",
+     "source_type": "other",
      "course_scope": "standard_course",
-     "note": "Official site lists $2,000 Cash Winnings for Pro/Open Mustang Course Only for 2027 edition. Database claimed 'None'; this is a mismatch."
+     "note": "Donovan Racing states 'The 100-mile race carries a $30,000 prize purse.' Database claims $50,000+. This is a clear discrepancy from an authoritative source."
     }
    ],
    "changes": [
     {
      "field": "vitals.prize_purse",
-     "old": "None",
-     "new": "2000",
-     "source": "https://geminiadventures.com/bike/wild-horse-gravel",
-     "source_tier": "official race site",
-     "needs_review": false,
-     "reason": null
+     "old": "$50,000+",
+     "new": "30000",
+     "source": "https://donovanracingteam.com/events/big-sugar-gravel/",
+     "flag_only": true,
+     "reason": "unknown/aggregator cannot overwrite a value backed by official race site",
+     "note": "Donovan Racing states 'The 100-mile race carries a $30,000 prize purse.' Database claims $50,000+. This is a clear discrepancy from an authoritative source."
     }
    ],
    "usage": {
-    "input_tokens": 48823,
-    "output_tokens": 967
+    "input_tokens": 30002,
+    "output_tokens": 941
    }
   },
   {
-   "slug": "wish-one-millau",
+   "slug": "bighorn-gravel",
    "verdicts": {
-    "distance_mi": "mismatch",
+    "distance_mi": "confirmed",
     "elevation_ft": "confirmed",
-    "field_size": "unverifiable",
-    "prize_purse": "unverifiable",
-    "registration_cost": "unverifiable",
-    "status": "confirmed"
-   },
-   "mismatches": [
-    {
-     "field": "distance_mi",
-     "verdict": "mismatch",
-     "web_value": "80.78",
-     "confidence": "high",
-     "source_url": "https://wishonegravelrace.com/",
-     "source_type": "official_site",
-     "course_scope": "standard_course",
-     "note": "Official site shows UCI 130K (130km = 80.78 mi), not 81 mi. This is the standard flagship UCI course. Database states 81 mi; web confirms 130 km exactly."
-    }
-   ],
-   "changes": [],
-   "usage": {
-    "input_tokens": 20857,
-    "output_tokens": 737
-   }
-  },
-  {
-   "slug": "wollombi-gravel-fest",
-   "verdicts": {
-    "distance_mi": "mismatch",
-    "elevation_ft": "confirmed",
-    "field_size": "unverifiable",
+    "field_size": "confirmed",
     "prize_purse": "confirmed",
     "registration_cost": "mismatch",
     "status": "confirmed"
    },
    "mismatches": [
     {
-     "field": "distance_mi",
-     "verdict": "mismatch",
-     "web_value": "90km (55.9 miles) for the flagship Saturday ride",
-     "confidence": "high",
-     "source_url": "https://wollombigravel.com.au/wollombi-gravel-fest/",
-     "source_type": "official_site",
-     "course_scope": "standard_course",
-     "note": "Official site and multiple reputable sources (AusCycling, RideMedia) consistently describe the flagship Saturday ride as '90km' through the Watagans. Database value of 62 miles (100 km) does not match. One secondary source (GravelGodCycling, 13 days old) lists 62 miles, but this contradicts the official site and event descriptions. The 90km ride is the main/epic ride; the Sunday recovery ride is 58km."
-    },
-    {
      "field": "registration_cost",
      "verdict": "mismatch",
-     "web_value": "AUD $180 (Saturday flagship 90km ride) or AUD $110 (Sunday 58km recovery ride) or AUD $220 (2-day pass)",
+     "web_value": "175-249",
      "confidence": "high",
-     "source_url": "https://wollombigravel.com.au/wollombi-gravel-fest/",
-     "source_type": "official_site",
+     "source_url": "https://www.movemint.cc/events/bighorn_gravel_2026",
+     "source_type": "other",
      "course_scope": "standard_course",
-     "note": "Official site (wollombigravel.com.au) and RaceRoster show AUD $180 for the main Saturday 90km ride, $110 for Sunday recovery, $220 for 2-day bundle—all higher than the database estimate of $70-120 AUD. The official 2024 rates were confirmed at $180/$110/$220."
+     "note": "Official registration platform (movemint.cc) shows Ram's Horn Escape (85-mile) at $249 standard; Little Bighorn (50-mile) at $175. Database cites $80-120 range, which significantly underestimates actual 2026 cost of $249"
     }
    ],
    "changes": [
     {
-     "field": "vitals.distance_mi",
-     "old": 62.0,
-     "new": 90.0,
-     "source": "https://wollombigravel.com.au/wollombi-gravel-fest/",
-     "source_tier": "official race site",
-     "needs_review": true,
-     "reason": "45% change (limit 15%)"
+     "field": "vitals.registration",
+     "old": "Online. Cost: ~$80-120",
+     "new": "175-249",
+     "source": "https://www.movemint.cc/events/bighorn_gravel_2026",
+     "flag_only": true,
+     "reason": "unknown/aggregator cannot overwrite a value backed by official race site",
+     "note": "Official registration platform (movemint.cc) shows Ram's Horn Escape (85-mile) at $249 standard; Little Bighorn (50-mile) at $175. Database cites $80-120 range, which significantly underestimates actual 2026 cost of $249"
     }
    ],
    "usage": {
-    "input_tokens": 48045,
-    "output_tokens": 1095
+    "input_tokens": 53119,
+    "output_tokens": 1030
    }
   },
   {
-   "slug": "worthersee-gravel-race",
+   "slug": "bikingman-corsica",
    "verdicts": {
     "distance_mi": "confirmed",
-    "elevation_ft": "confirmed",
-    "field_size": "confirmed",
-    "prize_purse": "unverifiable",
-    "registration_cost": "confirmed",
-    "status": "confirmed"
-   },
-   "mismatches": [],
-   "changes": [],
-   "usage": {
-    "input_tokens": 54322,
-    "output_tokens": 936
-   }
-  },
-  {
-   "slug": "wyo-131",
-   "verdicts": {
-    "distance_mi": "confirmed",
-    "elevation_ft": "confirmed",
-    "field_size": "confirmed",
-    "prize_purse": "unverifiable",
-    "registration_cost": "confirmed",
-    "status": "confirmed"
-   },
-   "mismatches": [],
-   "changes": [],
-   "usage": {
-    "input_tokens": 57078,
-    "output_tokens": 931
-   }
-  },
-  {
-   "slug": "wyscig-niepolomice",
-   "verdicts": {
-    "distance_mi": "confirmed",
-    "elevation_ft": "confirmed",
+    "elevation_ft": "mismatch",
     "field_size": "unverifiable",
-    "prize_purse": "unverifiable",
+    "prize_purse": "confirmed",
     "registration_cost": "confirmed",
-    "status": "confirmed"
-   },
-   "mismatches": [],
-   "changes": [],
-   "usage": {
-    "input_tokens": 64370,
-    "output_tokens": 918
-   }
-  },
-  {
-   "slug": "yorkshire-coast-dirt-dash",
-   "verdicts": {
-    "distance_mi": "confirmed",
-    "elevation_ft": "confirmed",
-    "field_size": "confirmed",
-    "prize_purse": "unverifiable",
-    "registration_cost": "mismatch",
     "status": "confirmed"
    },
    "mismatches": [
     {
-     "field": "registration_cost",
+     "field": "elevation_ft",
      "verdict": "mismatch",
-     "web_value": "£99",
+     "web_value": "32808",
      "confidence": "high",
-     "source_url": "https://www.entrycentral.com/yorkshirecoastdirtdash",
+     "source_url": "https://bikingman.com/en/corsica-en/",
      "source_type": "official_site",
      "course_scope": "standard_course",
-     "note": "EntryCentral (official registration) shows £99 standard price, with £94 discounted. Early media (2024) cited £95. Database states '~£65-85', which is significantly lower than the confirmed £99 2026 rate. Sportive.com lists £99 for 2026."
+     "note": "Official site for 2027 states elevation 'up to 19,000 m'. Conversion: 19,000 m × 3.28084 = 62,336 ft. Database shows 10,000 m (32,808 ft), but official 2027 course profile shows up to 19,000 m elevation. 2025 results show 10,400 m; 2026 results show 10,200 m. The 555 Corsica is a gravel format with ~100 km gravel; flagship 500 km distance confirmed, but elevation gain varies by edition."
     }
    ],
    "changes": [],
    "usage": {
-    "input_tokens": 21624,
-    "output_tokens": 966
+    "input_tokens": 30035,
+    "output_tokens": 944
    }
   },
   {
-   "slug": "114-gravel-race",
+   "slug": "birkebeinerrittet-road",
+   "verdicts": {
+    "distance_mi": "mismatch",
+    "elevation_ft": "mismatch",
+    "field_size": "confirmed",
+    "prize_purse": "confirmed",
+    "registration_cost": "confirmed",
+    "status": "confirmed"
+   },
+   "mismatches": [
+    {
+     "field": "distance_mi",
+     "verdict": "mismatch",
+     "web_value": "54.7",
+     "confidence": "high",
+     "source_url": "https://birken.no/en/cycling/birkebeinerrittet-84-km",
+     "source_type": "official_site",
+     "course_scope": "standard_course",
+     "note": "Official site confirms 84 km (not 86 km), which converts to 52.2 mi. Database claims 52.2 mi. However, multiple third-party sources (Solix, AllTrails) report 86-88 km as the 2026 edition. Official site states 84 km is the current standard course. 84 km = 52.2 mi."
+    },
+    {
+     "field": "elevation_ft",
+     "verdict": "mismatch",
+     "web_value": "4232",
+     "confidence": "high",
+     "source_url": "https://birken.no/en/cycling/birkebeinerrittet-84-km",
+     "source_type": "official_site",
+     "course_scope": "standard_course",
+     "note": "Official site (birken.no) states elevation is approximately 1,200–1,300 meters for 84 km course. Mid-range 1,250 m = 4,100 ft. For 2026 specifically, Solix reports ~1,950 m (~6,398 ft). This is a one-off 2026 route change."
+    }
+   ],
+   "changes": [],
+   "usage": {
+    "input_tokens": 67985,
+    "output_tokens": 1053
+   }
+  },
+  {
+   "slug": "bohemian-border-bash",
    "verdicts": {
     "distance_mi": "mismatch",
     "elevation_ft": "mismatch",
@@ -525,94 +517,32 @@
     {
      "field": "distance_mi",
      "verdict": "mismatch",
-     "web_value": "85.1",
+     "web_value": "869.9",
      "confidence": "high",
-     "source_url": "https://114gravelrace.com/en/course/",
+     "source_url": "https://www.borderbash.cc/",
      "source_type": "official_site",
      "course_scope": "standard_course",
-     "note": "Official site states 137.12 km for the long course (85.1 mi), which is the flagship/standard distance. Database lists 85 mi, which rounds to the official 137 km. However, the official site also lists elevation variations (1,129m vs 1,370m in other references). The 2026 edition showed 137 km with +1,370m; 2027 rules cite +1,370m. Web shows approximately 85.1 mi (137.12 km) which matches the database value. This is confirmed."
+     "note": "Official site confirms 1400 km (869.9 mi), not 882 mi. Database value of 882 mi equals ~1419 km."
     },
     {
      "field": "elevation_ft",
      "verdict": "mismatch",
-     "web_value": "3399",
+     "web_value": "82972",
      "confidence": "high",
-     "source_url": "https://114gravelrace.com/en/rules/",
+     "source_url": "https://www.borderbash.cc/",
      "source_type": "official_site",
      "course_scope": "standard_course",
-     "note": "Official site (114gravelrace.com) rules for 2027 state: 'long course...has approximately 137 km and +1,370 m of elevation gain.' Converting 1,370 m to feet: 1,370 × 3.28084 = 4,492.75 ft. UCI Gravel World Series site lists 1,032m (+3,386 ft) for 2026 edition. The official 2027 rules state 1,370m (+4,493 ft). Database claims 3,386 ft, which matches the 2026 UCI series data (1,032m). However, the official site's course page (8-6) lists 137.12 km and +1,129m (3,703 ft). Discrepancies exist within official sources. Using the most recent official rules: 1,370m = 4,492.75 ft. Database value of 3,386 ft (1,032m) conflicts with current 2027 official specs."
+     "note": "Official site and multiple sources confirm 24,000 m (78,740 ft) of climbing. Database value of 82,972 ft equals ~25,284 m, exceeding official specification."
     }
    ],
    "changes": [],
    "usage": {
-    "input_tokens": 18111,
-    "output_tokens": 966
+    "input_tokens": 23636,
+    "output_tokens": 754
    }
   },
   {
-   "slug": "albia-holy-cow",
-   "verdicts": {
-    "distance_mi": "confirmed",
-    "elevation_ft": "confirmed",
-    "field_size": "confirmed",
-    "prize_purse": "unverifiable",
-    "registration_cost": "confirmed",
-    "status": "confirmed"
-   },
-   "mismatches": [],
-   "changes": [],
-   "usage": {
-    "input_tokens": 42150,
-    "output_tokens": 968
-   }
-  },
-  {
-   "slug": "alentejo-gravel",
-   "verdicts": {
-    "distance_mi": "confirmed",
-    "elevation_ft": "confirmed",
-    "field_size": "confirmed",
-    "prize_purse": "unverifiable",
-    "registration_cost": "confirmed",
-    "status": "confirmed"
-   },
-   "mismatches": [],
-   "changes": [],
-   "usage": {
-    "input_tokens": 29352,
-    "output_tokens": 834
-   }
-  },
-  {
-   "slug": "ardenne-gravel-stages",
-   "verdicts": {
-    "distance_mi": "confirmed",
-    "elevation_ft": "confirmed",
-    "field_size": "confirmed",
-    "prize_purse": "unverifiable",
-    "registration_cost": "mismatch",
-    "status": "confirmed"
-   },
-   "mismatches": [
-    {
-     "field": "registration_cost",
-     "verdict": "mismatch",
-     "web_value": "€39-49",
-     "confidence": "high",
-     "source_url": "https://www.ardennegravelstages.com/en/inscriptions",
-     "source_type": "official_site",
-     "course_scope": "standard_course",
-     "note": "Official site shows early bird €39, regular €44, last minute €49 for 3-day formula. Database claims ~€150-250, which appears to be incorrect. Single-day registration was €39-49; for 3-day packages with extras (accommodation, meals, massages), prices were higher, but base race cost is €39-49."
-    }
-   ],
-   "changes": [],
-   "usage": {
-    "input_tokens": 49189,
-    "output_tokens": 1062
-   }
-  },
-  {
-   "slug": "atlas-mountain-race",
+   "slug": "bootlegger-100",
    "verdicts": {
     "distance_mi": "confirmed",
     "elevation_ft": "confirmed",
@@ -624,12 +554,12 @@
    "mismatches": [],
    "changes": [],
    "usage": {
-    "input_tokens": 22379,
-    "output_tokens": 763
+    "input_tokens": 47231,
+    "output_tokens": 896
    }
   },
   {
-   "slug": "back-forty-highlander",
+   "slug": "boulder-roubaix",
    "verdicts": {
     "distance_mi": "mismatch",
     "elevation_ft": "unverifiable",
@@ -642,36 +572,160 @@
     {
      "field": "distance_mi",
      "verdict": "mismatch",
-     "web_value": "67.4",
+     "web_value": "29",
      "confidence": "high",
-     "source_url": "https://gravelcup.com/gravel-cup-events/back-forty-highlander-2024",
+     "source_url": "https://dbcevents.com/2026-roubaix/",
      "source_type": "official_site",
      "course_scope": "standard_course",
-     "note": "EPIC distance is the flagship 108.5 km = 67.4 mi, not 62 mi. Database value reflects 62 mi while official course is 108.5 km for the standard flagship edition (3 other shorter options exist: 70km, 35km, and historically up to 115km offered)."
+     "note": "For 2026, the official 30-mile lap is referred to as 29 mi in race registration (dbcevents.com and BikeReg). One-lap category distances show 29 mi, though multiple sources cite the lap as 30 miles (48.3 km). The database value of 30 mi matches the 30-mile lap cited in multiple official 2026 sources, but current registration uses 29 mi."
+    }
+   ],
+   "changes": [],
+   "usage": {
+    "input_tokens": 32421,
+    "output_tokens": 941
+   }
+  },
+  {
+   "slug": "burgr-95",
+   "verdicts": {
+    "distance_mi": "confirmed",
+    "elevation_ft": "unverifiable",
+    "field_size": "unverifiable",
+    "prize_purse": "confirmed",
+    "registration_cost": "mismatch",
+    "status": "confirmed"
+   },
+   "mismatches": [
+    {
+     "field": "registration_cost",
+     "verdict": "mismatch",
+     "web_value": "free",
+     "confidence": "high",
+     "source_url": "https://www.ironbull.org/registration-burgr95-fork-horners-47",
+     "source_type": "official_site",
+     "course_scope": "standard_course",
+     "note": "Official IRONBULL registration page (official_site) states: 'There are no race fees for the BURGR 95 and Fork Horners 47 gravel ride' and 'All participants must register for this free event.' Database says ~$75-100; web says free. This is a clear mismatch."
+    }
+   ],
+   "changes": [
+    {
+     "field": "vitals.registration",
+     "old": "Online. Cost: ~$75-100",
+     "new": "free",
+     "source": "https://www.ironbull.org/registration-burgr95-fork-horners-47",
+     "source_tier": "unknown/aggregator",
+     "needs_review": true,
+     "reason": "source is not official"
+    }
+   ],
+   "usage": {
+    "input_tokens": 92799,
+    "output_tokens": 1114
+   }
+  },
+  {
+   "slug": "burnt-bridge-classic",
+   "verdicts": {
+    "distance_mi": "mismatch",
+    "elevation_ft": "mismatch",
+    "field_size": "confirmed",
+    "prize_purse": "unverifiable",
+    "registration_cost": "unverifiable",
+    "status": "confirmed"
+   },
+   "mismatches": [
+    {
+     "field": "distance_mi",
+     "verdict": "mismatch",
+     "web_value": "75",
+     "confidence": "high",
+     "source_url": "https://battistrada.com/en/cycling-calendar/edition/burnt-bridge-classic-gravel-fondo-2026/48554/",
+     "source_type": "other",
+     "course_scope": "standard_course",
+     "note": "Official flagship distance (Esperto/Expert) is 123 km per official 2026 Cycling BC listing and BC Gravel Series site (128.02 km GPX file), which converts to 76.4 mi. Database lists 62 mi; web shows 75-76 mi for flagship course. Battistrada and multiple other sources confirm 120 km / 75 mi for the expert/longest route."
+    },
+    {
+     "field": "elevation_ft",
+     "verdict": "mismatch",
+     "web_value": "7218",
+     "confidence": "high",
+     "source_url": "https://battistrada.com/en/cycling-calendar/edition/burnt-bridge-classic-gravel-fondo-2026/48554/",
+     "source_type": "other",
+     "course_scope": "standard_course",
+     "note": "Battistrada lists 2200 m = 7218 ft for the 120 km course. Database shows 3200 ft; web value is 7218 ft for flagship/expert course. This is a significant mismatch."
     }
    ],
    "changes": [
     {
      "field": "vitals.distance_mi",
      "old": 62.0,
-     "new": 67.4,
-     "source": "https://gravelcup.com/gravel-cup-events/back-forty-highlander-2024",
+     "new": 75.0,
+     "source": "https://battistrada.com/en/cycling-calendar/edition/burnt-bridge-classic-gravel-fondo-2026/48554/",
      "source_tier": "unknown/aggregator",
      "needs_review": true,
-     "reason": "source is unknown/aggregator, not official"
+     "reason": "21% change (limit 15%); source is unknown/aggregator, not official"
+    },
+    {
+     "field": "vitals.elevation_ft",
+     "old": 3200.0,
+     "new": 7218.0,
+     "source": "https://battistrada.com/en/cycling-calendar/edition/burnt-bridge-classic-gravel-fondo-2026/48554/",
+     "flag_only": true,
+     "reason": "swing over 50%: likely a different distance variant",
+     "note": "Battistrada lists 2200 m = 7218 ft for the 120 km course. Database shows 3200 ft; web value is 7218 ft for flagship/expert course. This is a significant mismatch.",
+     "needs_review": true
     }
    ],
    "usage": {
-    "input_tokens": 44575,
-    "output_tokens": 1035
+    "input_tokens": 51962,
+    "output_tokens": 1090
    }
   },
   {
-   "slug": "badlands",
+   "slug": "bwr-arizona",
+   "verdicts": {
+    "distance_mi": "mismatch",
+    "elevation_ft": "mismatch",
+    "field_size": "unverifiable",
+    "prize_purse": "confirmed",
+    "registration_cost": "confirmed",
+    "status": "confirmed"
+   },
+   "mismatches": [
+    {
+     "field": "distance_mi",
+     "verdict": "mismatch",
+     "web_value": "101",
+     "confidence": "high",
+     "source_url": "https://www.goatmaps.com/races/bwr-arizona",
+     "source_type": "other",
+     "course_scope": "standard_course",
+     "note": "Official sources and multiple independent trackers (Goat Maps, Cycling News, VeloRa Cycling, Training Peaks) confirm the 2026 Waffle was 101 miles, not 103. Organizer's official race bible shows tentative 100 miles, confirmed post-event as 101."
+    },
+    {
+     "field": "elevation_ft",
+     "verdict": "mismatch",
+     "web_value": "6770",
+     "confidence": "high",
+     "source_url": "https://www.goatmaps.com/races/bwr-arizona",
+     "source_type": "other",
+     "course_scope": "standard_course",
+     "note": "Official race results and Goat Maps (post-event analysis) confirm 6,770 ft elevation gain for 2026 Waffle, not 7,500 ft. The 7,500 ft figure appears only in pre-event promotional materials from 2025 and earlier course profiles."
+    }
+   ],
+   "changes": [],
+   "usage": {
+    "input_tokens": 35360,
+    "output_tokens": 953
+   }
+  },
+  {
+   "slug": "bwr-california",
    "verdicts": {
     "distance_mi": "confirmed",
     "elevation_ft": "confirmed",
-    "field_size": "confirmed",
+    "field_size": "unverifiable",
     "prize_purse": "confirmed",
     "registration_cost": "confirmed",
     "status": "confirmed"
@@ -679,16 +733,16 @@
    "mismatches": [],
    "changes": [],
    "usage": {
-    "input_tokens": 16416,
-    "output_tokens": 897
+    "input_tokens": 36810,
+    "output_tokens": 1037
    }
   },
   {
-   "slug": "barry-roubaix",
+   "slug": "bwr-cedar-city",
    "verdicts": {
     "distance_mi": "confirmed",
     "elevation_ft": "confirmed",
-    "field_size": "confirmed",
+    "field_size": "unverifiable",
     "prize_purse": "unverifiable",
     "registration_cost": "confirmed",
     "status": "confirmed"
@@ -696,8 +750,234 @@
    "mismatches": [],
    "changes": [],
    "usage": {
-    "input_tokens": 50836,
-    "output_tokens": 952
+    "input_tokens": 39144,
+    "output_tokens": 845
+   }
+  },
+  {
+   "slug": "bwr-montana",
+   "verdicts": {
+    "distance_mi": "confirmed",
+    "elevation_ft": "confirmed",
+    "field_size": "unverifiable",
+    "prize_purse": "unverifiable",
+    "registration_cost": "mismatch",
+    "status": "confirmed"
+   },
+   "mismatches": [
+    {
+     "field": "registration_cost",
+     "verdict": "mismatch",
+     "web_value": "$50-$195",
+     "confidence": "high",
+     "source_url": "https://www.cyclerrr.com/races/montana/belgian-waffle-ride-montana-2026",
+     "source_type": "media_outlet",
+     "course_scope": "standard_course",
+     "note": "CyclerRR (cycling event tracker) shows registration ranges from $50 (Juniors) to $195 (Waffle/Wafer individual entries) for 2026. Database claim of '$180-$250' does not match official range found."
+    }
+   ],
+   "changes": [
+    {
+     "field": "vitals.registration",
+     "old": "Online. Cost: $180-$250",
+     "new": "$50-$195",
+     "source": "https://www.cyclerrr.com/races/montana/belgian-waffle-ride-montana-2026",
+     "flag_only": true,
+     "reason": "unknown/aggregator cannot overwrite a value backed by official race site",
+     "note": "CyclerRR (cycling event tracker) shows registration ranges from $50 (Juniors) to $195 (Waffle/Wafer individual entries) for 2026. Database claim of '$180-$250' does not match official range found."
+    }
+   ],
+   "usage": {
+    "input_tokens": 28209,
+    "output_tokens": 872
+   }
+  },
+  {
+   "slug": "bwr-north-carolina",
+   "verdicts": {
+    "distance_mi": "mismatch",
+    "elevation_ft": "mismatch",
+    "field_size": "unverifiable",
+    "prize_purse": "unverifiable",
+    "registration_cost": "confirmed",
+    "status": "confirmed"
+   },
+   "mismatches": [
+    {
+     "field": "distance_mi",
+     "verdict": "mismatch",
+     "web_value": "100",
+     "confidence": "high",
+     "source_url": "https://www.belgianwaffleride.bike/pages/northcarolina",
+     "source_type": "official_site",
+     "course_scope": "standard_course",
+     "note": "Waffle course (the flagship/main distance) is listed as ~100 miles on official site. However, 2023 registration showed 'Waffle' at 130ish miles (213km). Battistrada 2026 lists Waffle as 161km/100mi with 11,000ft elevation. Official site confirms the standard Waffle course description from Oct 2025 edition."
+    },
+    {
+     "field": "elevation_ft",
+     "verdict": "mismatch",
+     "web_value": "11000",
+     "confidence": "high",
+     "source_url": "https://battistrada.com/en/cycling-calendar/edition/belgian-waffle-ride-north-carolina-2026/53530/",
+     "source_type": "other",
+     "course_scope": "standard_course",
+     "note": "Official site (Oct 2025) states Waffle course as ~8,000 feet. However, historical data and Battistrada show significant variation: 2022 course was 14,000ft (137 miles), 2023 was 10,000ft, and 2026 shows 11,000ft. Database value (8,000ft) appears to match the mid-distance Wafer course (~8,000ft) rather than flagship Waffle."
+    }
+   ],
+   "changes": [
+    {
+     "field": "vitals.elevation_ft",
+     "old": 8000.0,
+     "new": 11000.0,
+     "source": "https://battistrada.com/en/cycling-calendar/edition/belgian-waffle-ride-north-carolina-2026/53530/",
+     "flag_only": true,
+     "reason": "one-off edition change (reroute/detour/weather): recorded as a note, flagship value kept",
+     "note": "Official site (Oct 2025) states Waffle course as ~8,000 feet. However, historical data and Battistrada show significant variation: 2022 course was 14,000ft (137 miles), 2023 was 10,000ft, and 2026 shows 11,000ft. Database value (8,000ft) appears to match the mid-distance Wafer course (~8,000ft) rather than flagship Waffle.",
+     "one_off": true
+    }
+   ],
+   "usage": {
+    "input_tokens": 18243,
+    "output_tokens": 908
+   }
+  },
+  {
+   "slug": "camp-michaux-gravel-grinder",
+   "verdicts": {
+    "distance_mi": "mismatch",
+    "elevation_ft": "unverifiable",
+    "field_size": "mismatch",
+    "prize_purse": "confirmed",
+    "registration_cost": "mismatch",
+    "status": "confirmed"
+   },
+   "mismatches": [
+    {
+     "field": "distance_mi",
+     "verdict": "mismatch",
+     "web_value": "65",
+     "confidence": "high",
+     "source_url": "https://www.bikereg.com/cmgg?orc=1",
+     "source_type": "official_site",
+     "course_scope": "standard_course",
+     "note": "BikeReg (official registration) shows 65 miles as the main distance; GranFondoGuide shows 51 miles; CycloWorld and Battistrada show 70/65 miles (113km). Database lists 50 miles but web sources consistently show 65 miles for flagship course."
+    },
+    {
+     "field": "field_size",
+     "verdict": "mismatch",
+     "web_value": "260-300",
+     "confidence": "high",
+     "source_url": "https://www.bikereg.com/cmgg?orc=1",
+     "source_type": "official_site",
+     "course_scope": "standard_course",
+     "note": "BikeReg shows field limit of 260 participants; GranFondoGuide lists 300 participants. Database states 50-100 riders, but official registration shows significantly larger field."
+    },
+    {
+     "field": "registration_cost",
+     "verdict": "mismatch",
+     "web_value": "80-110",
+     "confidence": "high",
+     "source_url": "https://www.bikereg.com/cmgg?orc=1",
+     "source_type": "official_site",
+     "course_scope": "standard_course",
+     "note": "BikeReg shows fees: $80 (24 mi), $95 (45 mi), $110 (65 mi). Database states ~$50-75, but official registration shows $80-$110 depending on distance selected."
+    }
+   ],
+   "changes": [
+    {
+     "field": "vitals.distance_mi",
+     "old": 50.0,
+     "new": 65.0,
+     "source": "https://www.bikereg.com/cmgg?orc=1",
+     "source_tier": "unknown/aggregator",
+     "needs_review": true,
+     "reason": "30% change (limit 15%); source is unknown/aggregator, not official"
+    },
+    {
+     "field": "vitals.field_size",
+     "old": 50.0,
+     "new": 260.0,
+     "source": "https://www.bikereg.com/cmgg?orc=1",
+     "flag_only": true,
+     "reason": "swing over 50%: likely a different distance variant",
+     "note": "BikeReg shows field limit of 260 participants; GranFondoGuide lists 300 participants. Database states 50-100 riders, but official registration shows significantly larger field.",
+     "needs_review": true
+    },
+    {
+     "field": "vitals.registration",
+     "old": "Online. Cost: ~$50-75",
+     "new": "80-110",
+     "source": "https://www.bikereg.com/cmgg?orc=1",
+     "source_tier": "unknown/aggregator",
+     "needs_review": true,
+     "reason": "source is not official"
+    },
+    {
+     "field": "rating.length",
+     "old": 2,
+     "new": 3,
+     "source": "rubric recompute",
+     "needs_review": true,
+     "reason": null
+    },
+    {
+     "field": "biased_opinion_ratings.length.score",
+     "old": 2,
+     "new": 3,
+     "source": "rubric recompute (sync)",
+     "needs_review": true
+    },
+    {
+     "field": "rating.overall_score",
+     "old": 41,
+     "new": 43,
+     "source": "rubric recompute",
+     "needs_review": true,
+     "reason": "overall score moves 2+ points"
+    }
+   ],
+   "usage": {
+    "input_tokens": 16967,
+    "output_tokens": 822
+   }
+  },
+  {
+   "slug": "canmore-crux",
+   "verdicts": {
+    "distance_mi": "mismatch",
+    "elevation_ft": "unverifiable",
+    "field_size": "confirmed",
+    "prize_purse": "unverifiable",
+    "registration_cost": "unverifiable",
+    "status": "confirmed"
+   },
+   "mismatches": [
+    {
+     "field": "distance_mi",
+     "verdict": "mismatch",
+     "web_value": "9.9",
+     "confidence": "high",
+     "source_url": "https://www.canmorecrux.com/faq",
+     "source_type": "official_site",
+     "course_scope": "one_off_edition",
+     "note": "2026 saw a NEW FORMAT: 4-hour AMLAP (as many laps as possible) on a 16km (9.94 mi) loop, NOT the standard 60 mi course. 2025 edition was 80km (49.7 mi) and 32km (19.9 mi) options. Database value of 60 mi was likely the pre-2025/2026 standard course distance, now changed to loop-based format."
+    }
+   ],
+   "changes": [
+    {
+     "field": "vitals.distance_mi",
+     "old": 60.0,
+     "new": 9.9,
+     "source": "https://www.canmorecrux.com/faq",
+     "flag_only": true,
+     "reason": "swing over 50%: likely a different distance variant",
+     "note": "2026 saw a NEW FORMAT: 4-hour AMLAP (as many laps as possible) on a 16km (9.94 mi) loop, NOT the standard 60 mi course. 2025 edition was 80km (49.7 mi) and 32km (19.9 mi) options. Database value of 60 mi was likely the pre-2025/2026 standard course distance, now changed to loop-based format.",
+     "needs_review": true
+    }
+   ],
+   "usage": {
+    "input_tokens": 24252,
+    "output_tokens": 944
    }
   }
  ],

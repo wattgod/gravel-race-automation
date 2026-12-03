@@ -21,10 +21,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from generate_neo_brutalist import (  # noqa: E402
     build_course_overview,
-    build_date_reminder,
     build_email_capture,
     build_results,
-    build_training,
     build_training_intelligence,
     generate_page,
     normalize_race_data,
@@ -127,16 +125,14 @@ def test_upcoming_race_start(ds, expected):
     assert upcoming_race_start(ds) == expected
 
 
-@pytest.mark.parametrize("build", [build_training, build_training_intelligence])
+@pytest.mark.parametrize("build", [build_training_intelligence])
 def test_past_edition_has_no_countdown(traka, build):
     assert "gg-countdown" not in build(_rd(traka, date_specific=PAST))
     assert 'data-date="2027-05-01"' in build(_rd(traka, date_specific=UPCOMING))
 
 
 def test_past_edition_offers_no_reminder(traka):
-    assert build_date_reminder(_rd(traka, date_specific=PAST)) == ""
     assert "data-race-date" not in build_email_capture(_rd(traka, date_specific=PAST))
-    assert build_date_reminder(_rd(traka, date_specific=UPCOMING))
     assert 'data-race-date="2027-05-01"' in build_email_capture(
         _rd(traka, date_specific=UPCOMING))
 

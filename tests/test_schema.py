@@ -17,6 +17,7 @@ except ImportError:
         def fail(msg): raise AssertionError(msg)
 
 import json
+import sys
 from pathlib import Path
 
 
@@ -208,6 +209,7 @@ class TestSchemaConsistency:
 
 if __name__ == "__main__":
     print("Running schema consistency tests...\n")
+    failures = 0
 
     t = TestSchemaConsistency()
 
@@ -216,27 +218,34 @@ if __name__ == "__main__":
         print("✓ No non-canonical keys: PASSED")
     except AssertionError as e:
         print(f"✗ No non-canonical keys: FAILED{e}")
+        failures += 1
 
     try:
         t.test_required_keys_present()
         print("✓ Required keys present: PASSED")
     except AssertionError as e:
         print(f"✗ Required keys present: FAILED{e}")
+        failures += 1
 
     try:
         t.test_rating_keys_complete()
         print("✓ Rating keys complete: PASSED")
     except AssertionError as e:
         print(f"✗ Rating keys complete: FAILED{e}")
+        failures += 1
 
     try:
         t.test_course_description_not_course_profile()
         print("✓ No course_profile drift: PASSED")
     except AssertionError as e:
         print(f"✗ No course_profile drift: FAILED{e}")
+        failures += 1
 
     try:
         t.test_history_not_race_history()
         print("✓ No race_history drift: PASSED")
     except AssertionError as e:
         print(f"✗ No race_history drift: FAILED{e}")
+        failures += 1
+
+    sys.exit(1 if failures else 0)

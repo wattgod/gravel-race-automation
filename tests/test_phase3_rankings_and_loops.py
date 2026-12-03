@@ -4,7 +4,11 @@ LLM refusal purge, dead code cleanup, and CI auto-deploy workflows.
 
 from __future__ import annotations
 
+import ast
+import importlib.util
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -417,8 +421,9 @@ class TestWorkflowWiringPhase3A:
         assert wf["permissions"]["pull-requests"] == "write"
         assert "fact_check_profiles.py --auto-fix || true" not in raw
         assert "git checkout -- race-data/" not in raw
-        assert "scripts/generate_index.py" in raw
+        assert "scripts/generate_index.py --with-jsonld" in raw
         assert "web/race-index.json" in raw
+        assert "web/jsonld/" in raw
         assert "gh pr create" in raw
 
     def test_rankings_veracity_opens_real_prs(self):
@@ -432,3 +437,181 @@ class TestWorkflowWiringPhase3A:
         paths = set(wf[True]["push"]["paths"])
         for required in ("wordpress/**", "web/**", "workers/**", "mission_control/**", "race-data/**"):
             assert required in paths
+
+
+# ---------------------------------------------------------------------------
+# 6. AST reachability guard for wordpress/generate_neo_brutalist.py
+# ---------------------------------------------------------------------------
+
+
+class TestDeadBuildFunctionsRemoved:
+    def test_all_build_functions_reachable_from_generate_page_or_main(self):
+        src = (ROOT / "wordpress" / "generate_neo_brutalist.py").read_text(encoding="utf-8")
+        tree = ast.parse(src)
+        top_funcs = {
+            node.name: node
+            for node in tree.body
+            if isinstance(node, ast.FunctionDef)
+        }
+        edges: dict[str, set[str]] = {}
+        for name, fn in top_funcs.items():
+            callees: set[str] = set()
+            for node in ast.walk(fn):
+                if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+                    if node.func.id in top_funcs:
+                        callees.add(node.func.id)
+            edges[name] = callees
+
+        reachable: set[str] = set()
+        stack = ["generate_page", "main"]
+        while stack:
+            cur = stack.pop()
+            if cur in reachable or cur not in edges:
+                continue
+            reachable.add(cur)
+            stack.extend(edges[cur])
+
+        build_funcs = sorted(n for n in top_funcs if n.startswith("build_"))
+        uncalled = [n for n in build_funcs if n not in reachable]
+        assert uncalled == [], f"Uncalled def build_* functions in generate_neo_brutalist.py: {uncalled}"
+
+
+# ---------------------------------------------------------------------------
+# 7. Debt allowlist enforcement, determinism & youtube_validate photo guard
+# ---------------------------------------------------------------------------
+
+
+class TestDebtAllowlistsAndWorkflowGuards:
+    def test_dates_allowlist_fails_on_unexpected_and_stale_entries(self):
+        sys.path.insert(0, str(ROOT / "tests"))
+        import test_dates  # noqa: E402
+
+        # Exact match passes
+        test_dates.assert_allowlist_exact(
+            {"a": "bad"}, frozenset({"a"}), "vague date", "ALLOWLIST"
+        )
+        # Unexpected entry fails
+        with pytest.raises(pytest.fail.Exception, match="unexpected"):
+            test_dates.assert_allowlist_exact(
+                {"a": "bad", "b": "worse"}, frozenset({"a"}), "vague date", "ALLOWLIST"
+            )
+        # Stale entry fails
+        with pytest.raises(pytest.fail.Exception, match="stale"):
+            test_dates.assert_allowlist_exact(
+                {}, frozenset({"a"}), "vague date", "ALLOWLIST"
+            )
+
+    def test_enrichment_allowlist_fails_on_unexpected_and_stale_entries(self):
+        sys.path.insert(0, str(ROOT / "tests"))
+        import test_enrichment  # noqa: E402
+
+        test_enrichment.assert_partial_enrichment_allowlist(
+            {"burgr-95"}, frozenset({"burgr-95"})
+        )
+        with pytest.raises(pytest.fail.Exception, match="unexpected"):
+            test_enrichment.assert_partial_enrichment_allowlist(
+                {"burgr-95", "new-broken"}, frozenset({"burgr-95"})
+            )
+        with pytest.raises(pytest.fail.Exception, match="stale"):
+            test_enrichment.assert_partial_enrichment_allowlist(
+                set(), frozenset({"burgr-95"})
+            )
+
+    def test_dates_month_contradiction_is_deterministic_across_hash_seeds(self):
+        script = (
+            "import sys; sys.path.insert(0, 'tests'); "
+            "import test_dates as td; "
+            "profiles = td.get_all_profiles(); "
+            "print(sorted(td.find_non_month_date_slugs(profiles).items())); "
+            "print(sorted(td.find_month_contradictions(profiles, max_shift=2).items()))"
+        )
+        outputs = []
+        for seed in ("1", "42", "999"):
+            env = {**os.environ, "PYTHONHASHSEED": seed}
+            res = subprocess.run(
+                [sys.executable, "-c", script],
+                cwd=ROOT,
+                env=env,
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            outputs.append(res.stdout)
+        assert outputs[0] == outputs[1] == outputs[2]
+
+    def test_youtube_validate_skips_disk_photo_check_when_photos_dir_missing(self, tmp_path, monkeypatch):
+        missing_dir = tmp_path / "no-race-photos"
+        monkeypatch.setattr(yv, "PHOTOS_DIR", missing_dir)
+        photos = [{
+            "type": "video-1",
+            "file": "frame.jpg",
+            "url": "/race-photos/demo-race/frame.jpg",
+            "alt": "Riders on gravel",
+            "credit": "YouTube",
+            "primary": True,
+        }]
+        # Non-disk schema checks still pass when PHOTOS_DIR is absent
+        assert yv.validate_photos("demo-race.json", "demo-race", photos) == []
+        # Non-disk errors are still caught even when PHOTOS_DIR is absent
+        bad_photos = [{**photos[0], "url": "/wrong-prefix/frame.jpg", "alt": "<script>x</script>"}]
+        errs = yv.validate_photos("demo-race.json", "demo-race", bad_photos)
+        assert any("url must start with" in e for e in errs)
+        assert any("alt text contains HTML" in e for e in errs)
+
+        # When PHOTOS_DIR exists, missing file on disk IS flagged
+        missing_dir.mkdir()
+        errs_with_dir = yv.validate_photos("demo-race.json", "demo-race", photos)
+        assert any("file not found on disk: frame.jpg" in e for e in errs_with_dir)
+
+    def test_dates_non_month_word_boundary(self):
+        if str(ROOT / "tests") not in sys.path:
+            sys.path.insert(0, str(ROOT / "tests"))
+        import test_dates  # noqa: E402
+
+        assert test_dates.find_non_month_date_slugs(
+            [("maybe-race.json", {"vitals": {"date": "Maybe next year"}})]
+        ) == {"maybe-race": "Maybe next year"}
+        assert test_dates.find_non_month_date_slugs(
+            [("may-race.json", {"vitals": {"date": "May 2026"}})]
+        ) == {}
+
+    def test_playwright_test_files_resolve_all_fixtures(self, tmp_path):
+        self_name = Path(__file__).name
+        pw_files = [
+            str(p.relative_to(ROOT))
+            for p in sorted((ROOT / "tests").glob("test_*.py"))
+            if p.name != self_name and "playwright" in p.read_text(encoding="utf-8")
+        ]
+        assert "tests/test_mobile_playwright.py" in pw_files
+
+        py_paths = [str(ROOT)]
+        try:
+            has_pw = importlib.util.find_spec("playwright.sync_api") is not None
+        except ModuleNotFoundError:
+            has_pw = False
+        if not has_pw:
+            pw_dir = tmp_path / "playwright"
+            pw_dir.mkdir()
+            (pw_dir / "__init__.py").write_text("", encoding="utf-8")
+            (pw_dir / "sync_api.py").write_text(
+                "class Error(Exception):\n    pass\n\ndef sync_playwright():\n    pass\n",
+                encoding="utf-8",
+            )
+            py_paths.insert(0, str(tmp_path))
+
+        existing_pypath = os.environ.get("PYTHONPATH")
+        if existing_pypath:
+            py_paths.append(existing_pypath)
+        env = {**os.environ, "PYTHONPATH": os.pathsep.join(py_paths)}
+
+        res = subprocess.run(
+            [sys.executable, "-m", "pytest", *pw_files, "--setup-plan", "-q"],
+            cwd=ROOT,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        combined = res.stdout + "\n" + res.stderr
+        assert res.returncode == 0, f"Playwright fixture setup failed:\n{combined}"
+        assert "not found" not in combined.lower(), f"Missing fixture reported:\n{combined}"

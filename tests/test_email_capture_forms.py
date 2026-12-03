@@ -60,8 +60,8 @@ def _block(js_text: str, start_marker: str, end_marker: str | None) -> str:
 
 class TestWorkerAcceptsRacePlanLadder:
     def test_known_sources_includes_race_plan_ladder(self):
-        """Worker KNOWN_SOURCES must include 'race_plan_ladder' — otherwise
-        every plan-ladder lead is rejected with 400 'Unknown source'."""
+        """Worker KNOWN_SOURCES must include 'race_plan_ladder' — so any
+        cached plan-ladder submissions are never rejected with 400."""
         if not WORKER_PATH.exists():
             pytest.skip("Worker file not found")
         worker_js = WORKER_PATH.read_text()
@@ -71,20 +71,6 @@ class TestWorkerAcceptsRacePlanLadder:
             "Worker KNOWN_SOURCES must include 'race_plan_ladder' — "
             "plan-ladder notify-me submissions will be rejected with 400 otherwise"
         )
-
-    def test_generator_and_worker_agree_on_plan_ladder_source(self):
-        """The plan-ladder form's hidden source field and the worker's
-        accepted-sources list must name the exact same string."""
-        gen_path = (
-            Path(__file__).resolve().parent.parent
-            / "wordpress"
-            / "generate_neo_brutalist.py"
-        )
-        gen_src = gen_path.read_text()
-        assert 'name="source" value="race_plan_ladder"' in gen_src
-        if not WORKER_PATH.exists():
-            pytest.skip("Worker file not found")
-        assert "'race_plan_ladder'" in WORKER_PATH.read_text()
 
 
 class TestNoFakeSuccessOnFormSubmit:

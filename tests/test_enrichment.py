@@ -22,6 +22,28 @@ SCORE_COMPONENTS = [
 # Previously 11 profiles had score mismatches — all reconciled.
 KNOWN_SCORE_MISMATCH_PROFILES = set()
 
+# Pre-existing incomplete enrichment (13/14 — missing biased_opinion_ratings.climate).
+# Must remain exact: any new partial enrichment or fixed profile must update this set.
+KNOWN_PARTIAL_ENRICHMENT_SLUGS = frozenset({"burgr-95"})
+
+
+def assert_partial_enrichment_allowlist(
+    partial_slugs: set[str],
+    allowlist: frozenset[str] = KNOWN_PARTIAL_ENRICHMENT_SLUGS,
+) -> None:
+    """Enforce exact match against KNOWN_PARTIAL_ENRICHMENT_SLUGS (fail on regressions or stale entries)."""
+    unexpected = sorted(partial_slugs - allowlist)
+    if unexpected:
+        pytest.fail(
+            f"{len(unexpected)} unexpected profile(s) with partial enrichment (7-13/14): {unexpected}"
+        )
+    stale = sorted(allowlist - partial_slugs)
+    if stale:
+        pytest.fail(
+            f"{len(stale)} stale entry(s) in KNOWN_PARTIAL_ENRICHMENT_SLUGS "
+            f"(now complete or removed — remove from allowlist): {stale}"
+        )
+
 
 def get_enriched_profiles():
     """Load profiles that have biased_opinion_ratings with explanations."""
@@ -76,13 +98,11 @@ class TestEnrichmentQuality:
             elif len(explained) < 14:
                 partial.append(slug)
 
-        if partial:
-            print(f"\nINFO: {len(partial)} profiles with partial enrichment (7/14) — "
-                  f"run batch_enrich.py to complete")
-
         if broken:
             pytest.fail(f"{len(broken)} profiles with broken enrichment (<7):\n" +
                         "\n".join(broken))
+
+        assert_partial_enrichment_allowlist(set(partial))
 
 
 class TestEnrichmentScoreAlignment:
@@ -142,6 +162,7 @@ class TestEnrichmentScoreAlignment:
                 still_mismatched.add(slug)
 
         fixed = KNOWN_SCORE_MISMATCH_PROFILES - still_mismatched
-        if fixed:
-            print(f"\nINFO: These profiles no longer have mismatches — "
-                  f"remove from KNOWN_SCORE_MISMATCH_PROFILES: {fixed}")
+        assert not fixed, (
+            f"These profiles no longer have mismatches — "
+            f"remove from KNOWN_SCORE_MISMATCH_PROFILES: {sorted(fixed)}"
+        )

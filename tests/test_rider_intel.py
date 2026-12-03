@@ -24,7 +24,7 @@ from generate_neo_brutalist import (
     _merge_youtube_quotes,
     build_course_route,
     build_logistics_section,
-    build_training,
+    build_training_intelligence,
     esc,
     normalize_race_data,
 )
@@ -430,13 +430,13 @@ class TestTrainingWithIntel:
 
     def test_training_includes_gear_mentions(self, race_with_intel):
         rd = normalize_race_data(race_with_intel)
-        html = build_training(rd)
+        html = build_training_intelligence(rd)
         assert '42mm' in html
         assert 'RIDERS REPORT' in html
 
     def test_training_without_intel_unchanged(self, race_without_intel):
         rd = normalize_race_data(race_without_intel)
-        html = build_training(rd)
+        html = build_training_intelligence(rd)
         assert 'RIDERS REPORT' not in html
 
 

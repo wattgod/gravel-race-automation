@@ -14,6 +14,7 @@ import pytest
 # Ensure wordpress/ is importable
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "wordpress"))
 
+import course_dossier as cd
 from generate_neo_brutalist import (
     ALL_DIMS,
     COUNTRY_CODES,
@@ -22,15 +23,16 @@ from generate_neo_brutalist import (
     FAQ_PRIORITY,
     FAQ_TEMPLATES,
     GOAL_CARD_COPY,
-    GOAL_CARD_STATE_JS,
     MONTH_NUMBERS,
     OPINION_DIMS,
     RACER_RATING_THRESHOLD,
+    RATED_BY_NAME,
     SITE_BASE_URL,
     TRAINING_PLANS_URL,
     US_STATES,
     _build_race_name_map,
     _editorialize_rating_explanation,
+    _hero_rider_cell,
     _rating_bumper,
     _safe_json_for_script,
     build_citations_section,
@@ -38,17 +40,12 @@ from generate_neo_brutalist import (
     build_course_route,
     build_email_capture,
     build_footer,
-    build_goal_card,
-    build_hero,
-    build_history,
+    build_history_card,
     build_inline_js,
     build_logistics_section,
     build_nav_header,
     build_news_section,
-    build_pullquote,
     build_racer_reviews,
-    build_radar_charts,
-    build_ratings,
     build_similar_races,
     build_sports_event_jsonld,
     build_seo_description,
@@ -56,9 +53,6 @@ from generate_neo_brutalist import (
     parse_event_dates,
     build_faq_jsonld,
     build_sticky_cta,
-    build_toc,
-    build_training,
-    build_verdict,
     build_visible_faq,
     build_webpage_jsonld,
     detect_country,
@@ -67,7 +61,6 @@ from generate_neo_brutalist import (
     linkify_alternatives,
     load_race_data,
     normalize_race_data,
-    score_bar_color,
     write_shared_assets,
 )
 
@@ -500,13 +493,17 @@ class TestNormalize:
 
 class TestHero:
     def test_hero_shows_real_score(self, normalized_data):
-        html = build_hero(normalized_data)
-        # Score innerHTML should be the actual number, not "0"
-        assert 'data-target="72">72</div>' in html
+        html = cd.build_hero(
+            normalized_data, [], None, [], _hero_rider_cell(normalized_data), RATED_BY_NAME
+        )
+        # Score should be the actual number, not "0"
+        assert 'data-target="72">72</b>' in html
 
     def test_hero_has_tier_label(self, normalized_data):
-        html = build_hero(normalized_data)
-        assert "TIER 2" in html
+        html = cd.build_hero(
+            normalized_data, [], None, [], _hero_rider_cell(normalized_data), RATED_BY_NAME
+        )
+        assert "Tier 2" in html
 
     def test_tagline_in_course_overview(self, normalized_data):
         """Tagline moved from hero to course overview section."""
@@ -515,7 +512,9 @@ class TestHero:
         assert "gg-overview-tagline" in html
 
     def test_hero_has_race_name(self, normalized_data):
-        html = build_hero(normalized_data)
+        html = cd.build_hero(
+            normalized_data, [], None, [], _hero_rider_cell(normalized_data), RATED_BY_NAME
+        )
         assert "Test Gravel 100" in html
 
 
@@ -864,11 +863,6 @@ class TestParseEventDates:
 # ── Sections ──────────────────────────────────────────────────
 
 class TestSections:
-    def test_toc_has_14_links_including_race_calculator(self):
-        html = build_toc()
-        assert html.count("<a ") == 14
-        assert 'href="#race-calculator" data-toc-target="race-calculator">Race Calculator</a>' in html
-
     def test_course_overview_has_map(self, normalized_data):
         html = build_course_overview(normalized_data)
         assert "ridewithgps.com" in html
@@ -897,40 +891,24 @@ class TestSections:
         assert "gg-difficulty-gauge" not in html
 
     def test_history_renders_real_content(self, normalized_data):
-        html = build_history(normalized_data)
+        html = build_history_card(normalized_data)
         assert "Founded by local cyclists" in html
 
     def test_history_suppresses_stub(self, stub_race_data):
         rd = normalize_race_data(stub_race_data)
-        html = build_history(rd)
+        html = build_history_card(rd)
         assert html == ""
 
     def test_history_suppresses_generic_founder(self, sample_race_data):
         sample_race_data["race"]["history"]["founder"] = "Kansas organizers"
         rd = normalize_race_data(sample_race_data)
-        html = build_history(rd)
+        html = build_history_card(rd)
         assert "Kansas organizers" not in html
 
     def test_course_route_has_zones(self, normalized_data):
         html = build_course_route(normalized_data)
         assert "gg-suffering-zone" in html
         assert "The Wall" in html
-
-    def test_ratings_has_click_to_explain_tiles(self, normalized_data):
-        html = build_ratings(normalized_data)
-        assert html.count('class="gg-rating-tile"') == 14
-        assert "gg-rating-explanation" in html
-        assert "gg-accordion" not in html
-
-    def test_ratings_lead_with_group_verdicts_not_first_criterion(self, normalized_data):
-        html = build_ratings(normalized_data)
-        assert "Course verdict" in html
-        assert "Rolling Kansas gravel through the Flint Hills." in html
-        assert "Editorial verdict" in html
-        assert "A solid Kansas gravel event." in html
-        assert 'aria-pressed="true"' not in html
-        assert html.count('class="gg-rating-explanation"') == 2
-        assert html.count('aria-live="polite" hidden') == 2
 
     def test_rating_bumper_keeps_short_opening_with_followup(self):
         assert _rating_bumper(
@@ -1026,73 +1004,15 @@ class TestSections:
                         violations.append(f"{path.stem}.{dim} has unresolved marker {refs}")
         assert not violations, "\n".join(violations[:30])
 
-    def test_ratings_has_tabbed_radar_charts(self, normalized_data):
-        html = build_ratings(normalized_data)
-        assert 'role="tablist"' in html
-        assert html.count("<svg") == 2
-        assert "gg-rating-panel-course" in html
-        assert "gg-rating-panel-editorial" in html
-
-    def test_verdict_has_race_skip(self, normalized_data):
-        html = build_verdict(normalized_data)
-        assert "Race This If" in html
-        assert "Skip This If" in html
-
     def test_verdict_linkifies_alternatives(self, normalized_data):
         index = [
             {"slug": "unbound-200", "name": "Unbound Gravel"},
             {"slug": "mid-south", "name": "Mid South"},
             {"slug": "gravel-worlds", "name": "Gravel Worlds"},
         ]
-        html = build_verdict(normalized_data, race_index=index)
+        alts = normalized_data["final_verdict"]["alternatives"]
+        html = cd.build_should(normalized_data, linkify_alternatives(alts, index))
         assert 'href="/race/mid-south/"' in html
-
-    def test_pullquote_renders(self, normalized_data):
-        html = build_pullquote(normalized_data)
-        assert "gg-pullquote" in html
-        assert "well-organized" in html
-
-    def test_pullquote_empty_summary(self, stub_race_data):
-        rd = normalize_race_data(stub_race_data)
-        html = build_pullquote(rd)
-        assert html == ""
-
-    def test_training_has_countdown(self, normalized_data):
-        html = build_training(normalized_data)
-        assert "gg-countdown" in html
-        assert "2026-06-15" in html
-
-    def test_countdown_shows_date_not_dashes(self, normalized_data):
-        html = build_training(normalized_data)
-        # The countdown span should show a real date, not dashes
-        assert "June 15, 2026" in html
-        assert 'id="gg-days-left">--' not in html
-
-    def test_source_blocked_training_does_not_sell_a_plan(self, sample_race_data):
-        sample_race_data["race"]["vitals"]["course_status"] = "source_blocked"
-        rd = normalize_race_data(sample_race_data)
-
-        html = build_training(rd)
-
-        assert "Course Details Pending" in html
-        assert "No race-specific plan is for sale yet" in html
-        assert ">BUILD MY PLAN" not in html
-        assert "questionnaire/?race=test-gravel-100" not in html
-        assert "/prep-kit/" not in html
-
-    def test_source_blocked_training_uses_race_specific_reason(self, sample_race_data):
-        sample_race_data["race"]["vitals"].update({
-            "course_status": "source_blocked",
-            "course_status_label": "NEXT EDITION PENDING",
-            "course_status_reason": "The completed course is known, but the next date is not.",
-        })
-        rd = normalize_race_data(sample_race_data)
-
-        html = build_training(rd)
-
-        assert "Next Edition Pending" in html
-        assert "The completed course is known, but the next date is not." in html
-        assert "BUILD MY PLAN" not in html
 
     def test_source_blocked_page_suppresses_plan_and_prep_ctas(self, sample_race_data):
         sample_race_data["race"]["vitals"]["course_status"] = "source_blocked"
@@ -1445,36 +1365,6 @@ class TestNavCrossGenerator:
         assert 'gg-site-header-dropdown' in html
 
 
-# ── Accordion & Radar ─────────────────────────────────────────
-
-class TestInteractiveRating:
-    def test_rating_has_14_criteria(self, normalized_data):
-        html = build_radar_charts(normalized_data["explanations"],
-                                  normalized_data["course_profile"],
-                                  normalized_data["opinion_total"])
-        assert html.count('class="gg-rating-tile"') == 14
-        assert html.count("gg-radar-hit") == 14
-
-    def test_radar_charts_render(self, normalized_data):
-        html = build_radar_charts(normalized_data["explanations"],
-                                  normalized_data["course_profile"],
-                                  normalized_data["opinion_total"])
-        assert html.count("<svg") == 2
-        assert 'role="tab"' in html
-        assert 'role="tabpanel"' in html
-
-    def test_radar_data_is_visible_without_javascript(self, normalized_data):
-        html = build_radar_charts(normalized_data["explanations"],
-                                  normalized_data["course_profile"],
-                                  normalized_data["opinion_total"])
-        assert html.count('class="gg-radar-polygon" fill-opacity="0.2"') == 2
-        assert 'stroke-dashoffset="1000"' not in html
-        assert 'class="gg-radar-dot" pointer-events="none" opacity="0"' not in html
-        js = build_inline_js()
-        assert "radarObs" not in js
-        assert "is-drawn" not in js
-
-
 class TestSharedAssets:
     def test_local_font_bundle_fills_missing_sibling_brand_repo(self, tmp_path):
         write_shared_assets(tmp_path)
@@ -1650,12 +1540,6 @@ class TestUtilities:
         assert esc("Flint & Hills") == "Flint &amp; Hills"
         assert esc(None) == ""
 
-    def test_score_bar_color(self):
-        from generate_neo_brutalist import COLORS
-        assert score_bar_color(5) == COLORS["teal"]
-        assert score_bar_color(4) == COLORS["gold"]
-        assert score_bar_color(1) == COLORS["tan"]
-
 
 # ── Racer Rating ─────────────────────────────────────────────
 
@@ -1702,18 +1586,20 @@ class TestRacerRating:
         return sample_race_data
 
     def test_hero_has_gg_score(self, race_with_ratings):
-        """Hero shows GG Score as masthead element (no dual panel)."""
+        """Hero shows GG Score as masthead element alongside Rider Score."""
         rd = normalize_race_data(race_with_ratings)
-        html = build_hero(rd)
-        assert "gg-hero-score" in html
-        assert "LAB SCORE" in html
-        assert "gg-hero-score-number" in html
+        html = cd.build_hero(rd, [], None, [], _hero_rider_cell(rd), RATED_BY_NAME)
+        assert "gg-cd-big" in html
+        assert "OF 100" in html
+        assert "gg-cd-rider" in html
+        assert "RIDER SCORE" in html
 
     def test_hero_has_vitals_line(self, sample_race_data):
-        """Hero shows vitals line (location, date, distance, elevation)."""
+        """Hero shows vitals line (location, date)."""
         rd = normalize_race_data(sample_race_data)
-        html = build_hero(rd)
-        assert "gg-hero-vitals" in html
+        html = cd.build_hero(rd, [], None, [], _hero_rider_cell(rd), RATED_BY_NAME)
+        assert "gg-cd-lab" in html
+        assert "Emporia, Kansas" in html
 
     def test_racer_reviews_section(self, race_with_ratings):
         rd = normalize_race_data(race_with_ratings)
@@ -1916,13 +1802,6 @@ class TestFunnelAttribution:
     """Sep 2026: the custom-plan offer link names its entry surface and the
     click handler reports the measured section, not 'unknown'."""
 
-    def test_offer_link_carries_entry_surface(self, sample_race_data):
-        from wordpress.generate_neo_brutalist import build_custom_plan_offer
-        rd = normalize_race_data(sample_race_data)
-        html = build_custom_plan_offer(rd)
-        assert "https://endurelabs.app/sign-up?" in html
-        assert "race=test-gravel-100" in html
-
     def test_cta_section_prefers_measured_section_name(self):
         src = (Path(__file__).parent.parent / "wordpress" / "generate_neo_brutalist.py").read_text()
         assert "this.closest('[data-measure-section], .gg-section, .gg-sticky-cta')" in src
@@ -1975,247 +1854,6 @@ class TestFunnelAttribution:
         w = Walker(); w.feed(html)
         assert w.seen_ctas >= 3
         assert w.orphans == [], f"CTAs outside any observed section: {w.orphans}"
-
-
-class TestGoalCard:
-    """The year-round race-page goal card (replaces the Oct 1 - Jan 31 goal
-    strip from PR #381): a small interactive card under the ratings spine
-    linking into /goals/. Which of the 4 time-window states shows is
-    computed in the browser from the race's real date, not at build time —
-    see TestGoalCardStateMath, which runs the literal shipped JS through
-    Node rather than re-implementing the date math in Python."""
-
-    def test_links_to_goals_page_with_race_attribution(self, normalized_data):
-        html = build_goal_card(normalized_data)
-        assert f"{SITE_BASE_URL}/goals/?src=race&race=test-gravel-100" in html
-
-    def test_hidden_by_default(self, normalized_data):
-        html = build_goal_card(normalized_data)
-        assert '<section class="gg-goal-card" id="goal-card" data-measure-section="goal-card" hidden>' in html
-
-    def test_state_is_computed_client_side_not_build_time(self, normalized_data):
-        """Race pages aren't rebuilt daily, so which window applies (and the
-        day count itself) is decided in the browser at view time, not baked
-        in at generation time — a build-time value would go stale the
-        moment the calendar turns."""
-        html = build_goal_card(normalized_data)
-        assert "ggGoalCardCompute(D.startISO, D.endISO, todayISO)" in html
-        assert "card.hidden = false" in html
-        assert '"2026-06-15"' not in html.split("<script>")[0]  # not pre-baked into a hidden state
-
-    def test_fires_goal_hero_click_on_button_tap(self, normalized_data):
-        # docs/ga4-key-events.md documents race_slug + goal_type on this event.
-        html = build_goal_card(normalized_data)
-        assert 'gtag("event", "goal_hero_click", { src: "race", race_slug: D.slug, goal_type: goalType })' in html
-
-    def test_fires_on_cta_click_too(self, normalized_data):
-        html = build_goal_card(normalized_data)
-        assert 'posterCta.addEventListener("click", function() {' in html
-        assert "fireClick(lastGoalType)" in html
-
-    def test_never_fires_on_load_or_a_timer(self, normalized_data):
-        # CLAUDE.md: never fire GA events on auto-play/timers, only manual
-        # interaction. The card computes its state once on load but must
-        # not send an event for that — only for a tap.
-        html = build_goal_card(normalized_data)
-        assert "setInterval" not in html
-        assert "setTimeout" not in html
-        # the only two places goal_hero_click can fire are the two click handlers
-        assert html.count("goal_hero_click") == 1  # inside fireClick(), called from both handlers
-
-    def test_today_uses_the_visitors_local_date_not_utc(self, normalized_data):
-        # sol review: UTC getters would flip the state a day early every
-        # evening for any visitor west of Greenwich (most of this site's
-        # US audience). Must use the plain (local) Date getters.
-        html = build_goal_card(normalized_data)
-        assert 'now.getFullYear() + "-"' in html
-        assert 'now.getMonth() + 1' in html
-        assert 'now.getDate()' in html
-        assert "now.getUTCFullYear()" not in html
-        assert "now.getUTCMonth()" not in html
-        assert "now.getUTCDate()" not in html
-
-    def test_post_state_poster_label_makes_no_date_claim(self, normalized_data):
-        # sol review: "BY {date}, I WILL ... again" is nonsense once the
-        # race is over and there's no confirmed next edition — the
-        # post-race states get their own, date-free label.
-        html = build_goal_card(normalized_data)
-        assert GOAL_CARD_COPY["poster_label_post"] in html
-        assert 'var labelTpl = isPost ? COPY.poster_label_post : COPY.poster_label;' in html
-
-    def test_static_data_is_embedded_with_the_script_safe_json_helper(self):
-        # sol review on the old strip: CLAUDE.md bans bare json.dumps() inside
-        # <script> tags (it doesn't escape "</", so a slug containing
-        # "</script>" could break out of the tag) — must go through
-        # _safe_json_for_script.
-        import inspect
-
-        from generate_neo_brutalist import build_goal_card
-        src = inspect.getsource(build_goal_card)
-        assert "_safe_json_for_script(static_data)" in src
-        assert "_safe_json_for_script(GOAL_CARD_COPY)" in src
-        assert "json.dumps(" not in src
-
-    def test_no_innerhtml(self, normalized_data):
-        html = build_goal_card(normalized_data)
-        assert "innerHTML" not in html
-
-    def test_buttons_are_real_buttons_not_divs(self, normalized_data):
-        """Keyboard accessibility: <button> elements are natively focusable
-        and Enter/Space-activated without extra JS."""
-        html = build_goal_card(normalized_data)
-        for goal in ("finish", "beat_time", "race_it", "same", "bigger"):
-            assert f'<button type="button" class="gg-goal-card-btn" data-goal="{goal}"' in html
-
-    def test_poster_has_aria_live(self, normalized_data):
-        html = build_goal_card(normalized_data)
-        assert 'id="gg-goal-card-poster-wrap" hidden aria-live="polite"' in html
-
-    def test_poster_canvas_sizes_to_the_goal_line_not_a_fixed_box(self, normalized_data):
-        # Matti, screenshot review: a fixed-height canvas left a big empty
-        # area below a short goal line. The poster is a one-line teaser, not
-        # the full multi-field poster at /goals/, so it should read as
-        # complete at whatever height the goal needs, not framed — shrink
-        # instead of filling the space with faint placeholder rows.
-        html = build_goal_card(normalized_data)
-        assert "canvas.height = H;" in html
-        assert "lines.length * 40" in html
-        # the old fixed-height version read canvas.height before drawing
-        assert "var W = canvas.width, H = canvas.height, pad = 28;" not in html
-
-    def test_card_is_not_mounted_on_the_course_dossier_page(self, normalized_data):
-        """Mock 6 (#675) has one plan ask, in "Your race"; the goal card is retired from the page."""
-        html = generate_page(normalized_data)
-        assert 'data-measure-section="goal-card"' not in html
-        assert 'data-measure-section="endure-plan"' in html
-
-    def test_suppressed_when_source_blocked(self, sample_race_data):
-        sample_race_data["race"]["vitals"]["course_status"] = "source_blocked"
-        rd = normalize_race_data(sample_race_data)
-        html = generate_page(rd, [])
-        assert 'data-measure-section="goal-card"' not in html
-
-    def test_suppressed_when_taking_a_break(self, sample_race_data):
-        sample_race_data["race"]["taking_a_break"] = {
-            "label": "Taking a break", "line": "Skipping 2026.",
-        }
-        rd = normalize_race_data(sample_race_data)
-        html = generate_page(rd, [])
-        assert 'data-measure-section="goal-card"' not in html
-
-    def test_hidden_entirely_when_date_is_tbd(self, sample_race_data):
-        sample_race_data["race"]["vitals"]["date_specific"] = "2026: TBD"
-        rd = normalize_race_data(sample_race_data)
-        assert build_goal_card(rd) == ""
-
-    def test_hidden_entirely_when_date_is_empty(self, sample_race_data):
-        sample_race_data["race"]["vitals"].pop("date_specific", None)
-        rd = normalize_race_data(sample_race_data)
-        assert build_goal_card(rd) == ""
-
-    def test_prep_kit_link_target(self, normalized_data):
-        html = build_goal_card(normalized_data)
-        assert 'href="/race/test-gravel-100/prep-kit/"' in html
-
-    def test_copy_dict_is_the_single_source_for_all_strings(self, normalized_data):
-        """Every headline/sub/button/goal-line string ships through
-        GOAL_CARD_COPY (embedded via _safe_json_for_script), not hand-typed
-        a second time elsewhere in the template — so a copy edit is a
-        one-dict edit."""
-        html = build_goal_card(normalized_data)
-        for state in ("far", "near", "week", "post"):
-            assert GOAL_CARD_COPY[state]["headline"] in html
-        for goal_type, line in GOAL_CARD_COPY["goal_lines"].items():
-            assert line in html
-
-    def test_freshness_line_shown_when_data_has_it(self, sample_race_data):
-        sample_race_data["race"]["research_metadata"] = {"last_verified": "2026-03-03"}
-        rd = normalize_race_data(sample_race_data)
-        html = build_goal_card(rd)
-        assert "Details last checked March 3, 2026" in html
-
-    def test_freshness_line_omitted_when_data_lacks_it(self, normalized_data):
-        # Never invent a checked date — most profiles don't have one.
-        html = build_goal_card(normalized_data)
-        assert "gg-goal-card-freshness" not in html
-
-    def test_hidden_attribute_css_overrides_are_not_lost(self):
-        """A real bug caught by screenshotting the far state: the buttons
-        container and prep-kit link each set an explicit CSS `display`
-        (flex / inline-block) for layout, which — without a [hidden]
-        override — beats the browser's default `[hidden] { display: none }`
-        rule and shows them even while their `hidden` attribute is true."""
-        from generate_neo_brutalist import APPROVED_TOP_CSS, get_page_css
-
-        css = get_page_css() + APPROVED_TOP_CSS
-        assert ".gg-goal-card-buttons[hidden]" in css
-        assert ".gg-goal-card-prep-link[hidden]" in css
-
-
-class TestGoalCardStateMath:
-    """The state math (which of the 4 windows, the day count, the weekday,
-    the display date) is the literal JS the browser runs — run through
-    Node with a frozen "today" rather than re-implemented in Python, so a
-    passing test actually pins the deployed logic."""
-
-    NODE = shutil.which("node")
-
-    @staticmethod
-    def _compute(start_iso, end_iso, today_iso):
-        script = (
-            GOAL_CARD_STATE_JS
-            + '\nconsole.log(JSON.stringify(ggGoalCardCompute('
-            + f'{json.dumps(start_iso)}, {json.dumps(end_iso)}, {json.dumps(today_iso)})));'
-        )
-        result = subprocess.run(
-            ["node", "-e", script], capture_output=True, text=True, check=True
-        )
-        return json.loads(result.stdout.strip())
-
-    @pytest.mark.skipif(NODE is None, reason="node not installed")
-    @pytest.mark.parametrize(
-        ("start_iso", "end_iso", "today_iso", "expected_state"),
-        [
-            ("2026-12-24", "2026-12-24", "2026-09-24", "far"),    # 91 days out
-            ("2026-12-23", "2026-12-23", "2026-09-24", "near"),   # 90 days out (boundary)
-            ("2026-10-02", "2026-10-02", "2026-09-24", "near"),   # 8 days out (boundary)
-            ("2026-10-01", "2026-10-01", "2026-09-24", "week"),   # 7 days out (boundary)
-            ("2026-09-24", "2026-09-24", "2026-09-24", "week"),   # race day itself
-            ("2026-09-23", "2026-09-23", "2026-09-24", "post"),   # 1 day ago (boundary)
-            ("2026-07-26", "2026-07-26", "2026-09-24", "post"),   # 60 days ago (boundary)
-            ("2026-07-25", "2026-07-25", "2026-09-24", "hidden"),  # 61 days ago (boundary)
-            ("not-a-date", "not-a-date", "2026-09-24", "hidden"),  # unparseable
-            # Multi-day event: started before today, ends after today — sol
-            # review caught this going to "post" ("was 3 days ago") on day 3
-            # of a 5-day event (Rift Valley Odyssey, Sep 21-25, checked Sep 24).
-            ("2026-09-21", "2026-09-25", "2026-09-24", "week"),
-            # Multi-day event ending exactly today: still running, not "post".
-            ("2026-09-20", "2026-09-24", "2026-09-24", "week"),
-            # Multi-day event that ended yesterday: post, counted from END
-            # date (1 day since it wrapped up), not from the start date.
-            ("2026-09-18", "2026-09-23", "2026-09-24", "post"),
-        ],
-    )
-    def test_state_boundaries(self, start_iso, end_iso, today_iso, expected_state):
-        assert self._compute(start_iso, end_iso, today_iso)["state"] == expected_state
-
-    @pytest.mark.skipif(NODE is None, reason="node not installed")
-    def test_multiday_post_days_counts_from_end_not_start(self):
-        result = self._compute("2026-09-18", "2026-09-23", "2026-09-24")
-        assert result["days"] == "1 day"  # 1 day since it ENDED, not 6 since it started
-
-    @pytest.mark.skipif(NODE is None, reason="node not installed")
-    def test_singular_day_is_not_pluralized(self):
-        assert self._compute("2026-09-23", "2026-09-23", "2026-09-24")["days"] == "1 day"
-
-    @pytest.mark.skipif(NODE is None, reason="node not installed")
-    def test_plural_days(self):
-        assert self._compute("2026-08-25", "2026-08-25", "2026-09-24")["days"] == "30 days"
-
-    @pytest.mark.skipif(NODE is None, reason="node not installed")
-    def test_weekday_is_the_races_weekday_not_todays(self):
-        # 2026-09-26 is a Saturday
-        assert self._compute("2026-09-26", "2026-09-26", "2026-09-24")["weekday"] == "Saturday"
 
 
 # ── GG×Glyph across the race page: action = chamfer, real buttons only ──

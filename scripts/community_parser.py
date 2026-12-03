@@ -363,7 +363,13 @@ def extract_terrain_features(text):
 
     for match in RE_PROPER_NOUN.finditer(text):
         name = match.group(0)
-        if name in SKIP or len(name) < 6:
+        if name in SKIP:
+            continue
+        words = name.split()
+        while words and words[0] in SKIP:
+            words.pop(0)
+        name = " ".join(words)
+        if len(words) < 2 or name in SKIP or len(name) < 6:
             continue
         features.add(name)
     return features

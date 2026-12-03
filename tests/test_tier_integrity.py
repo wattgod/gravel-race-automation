@@ -20,6 +20,7 @@ except ImportError:
         def fail(msg): raise AssertionError(msg)
 
 import json
+import sys
 from pathlib import Path
 
 
@@ -116,24 +117,23 @@ class TestScoreIntegrity:
                 "has_score_note": bool(score_note),
             })
 
-        # Filter to only fail on severe violations (deviation > 5 AND no score_note at all)
-        # Lesser violations are warnings
-        severe_violations = [v for v in violations if abs(v['deviation']) > 5 and not v['has_score_note']]
-
-        if severe_violations:
-            msg = f"\n\nFound {len(severe_violations)} races with SEVERE undocumented score deviation (>5 pts, no score_note):\n\n"
-            for v in severe_violations:
-                msg += f"  {v['file']:40} reported={v['reported']:3} calculated={v['calculated']:3} deviation={v['deviation']:+3}\n"
+        if violations:
+            severe_count = sum(
+                1 for v in violations if abs(v['deviation']) > 5 and not v['has_score_note']
+            )
+            msg = (
+                f"\n\nFound {len(violations)} races with undocumented score deviation "
+                f"(>{MAX_SCORE_DEVIATION} pts; {severe_count} severe >5 pts with no score_note):\n\n"
+            )
+            for v in violations:
+                note_status = "has score_note" if v['has_score_note'] else "NO score_note"
+                msg += (
+                    f"  {v['file']:40} reported={v['reported']:3} calculated={v['calculated']:3} "
+                    f"deviation={v['deviation']:+3} ({note_status})\n"
+                )
             msg += f"\nTo fix: Add score_note with 'overall +N' explaining the editorial adjustment.\n"
             msg += "Example: \"score_note\": \"Legendary status. Overall +9 for cultural significance.\"\n"
-            msg += f"\nAdditionally, {len(violations) - len(severe_violations)} races have minor undocumented deviations (warnings).\n"
             pytest.fail(msg)
-        elif violations:
-            # Just print warning, don't fail
-            print(f"\nWARNING: {len(violations)} races have undocumented score deviations (not failing test)")
-            for v in violations[:5]:  # Show first 5
-                note_status = "has score_note" if v['has_score_note'] else "NO score_note"
-                print(f"  {v['file']:40} deviation={v['deviation']:+3} ({note_status})")
 
 
 class TestTierIntegrity:
@@ -372,6 +372,7 @@ class TestCulturalImpact:
 if __name__ == "__main__":
     # Run tests manually if pytest not available
     print("Running tier integrity tests...\n")
+    failures = 0
 
     t = TestScoreIntegrity()
     try:
@@ -379,6 +380,7 @@ if __name__ == "__main__":
         print("✓ Score calculation accuracy: PASSED")
     except AssertionError as e:
         print(f"✗ Score calculation accuracy: FAILED{e}")
+        failures += 1
 
     t2 = TestTierIntegrity()
     try:
@@ -386,12 +388,14 @@ if __name__ == "__main__":
         print("✓ Tier matches score: PASSED")
     except AssertionError as e:
         print(f"✗ Tier matches score: FAILED{e}")
+        failures += 1
 
     try:
         t2.test_prestige_override_not_too_aggressive()
         print("✓ Prestige override not too aggressive: PASSED")
     except AssertionError as e:
         print(f"✗ Prestige override not too aggressive: FAILED{e}")
+        failures += 1
 
     t3 = TestComponentScores()
     try:
@@ -399,3 +403,6 @@ if __name__ == "__main__":
         print("✓ Component scores in range: PASSED")
     except AssertionError as e:
         print(f"✗ Component scores in range: FAILED{e}")
+        failures += 1
+
+    sys.exit(1 if failures else 0)

@@ -14,8 +14,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "wordpress"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import course_dossier as cd  # noqa: E402
 from generate_neo_brutalist import (  # noqa: E402
-    build_hero,
+    RATED_BY_NAME,
+    _hero_rider_cell,
     build_webpage_jsonld,
     generate_page,
     load_race_data,
@@ -45,7 +47,7 @@ def test_webpage_jsonld_has_person_author(revival):
 
 
 def test_hero_has_no_new_visible_elements(revival):
-    hero = build_hero(revival)
+    hero = cd.build_hero(revival, RACE_INDEX, None, [], _hero_rider_cell(revival), RATED_BY_NAME)
     assert "gg-hero-summary" not in hero
     assert "gg-hero-byline" not in hero
     assert 'id="changelog"' not in generate_page(revival, RACE_INDEX)

@@ -9,7 +9,7 @@ already correct (race-data/<slug>.json -> race.course_description.ridewithgps_id
 and fetches the actual track geometry for that route, projects it into a
 normalized SVG viewBox, and caches it to data/route-geometry/<slug>.json.
 
-The generator (wordpress/generate_race_page_v2.py) reads only this cache at
+The generator (wordpress/course_dossier.py via wordpress/generate_neo_brutalist.py) reads only this cache at
 page-build time — no live API calls happen during page generation, per the
 handoff's "deterministic rebuilds, no live API calls at generate time" rule.
 

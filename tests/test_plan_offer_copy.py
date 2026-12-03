@@ -78,15 +78,10 @@ def _per_race_plan_page():
 
 
 def _race_offer_blocks():
-    from generate_neo_brutalist import (build_custom_plan_offer, build_sticky_cta,
-                                        build_training, load_race_data)
+    from generate_neo_brutalist import generate_page, load_race_data
     rd = load_race_data(UNBOUND)
     rd.setdefault("slug", "unbound-200")
-    parts = []
-    for build in (lambda: build_training(rd), lambda: build_custom_plan_offer(rd),
-                  lambda: build_sticky_cta(rd["name"], rd["slug"])):
-        parts.append(build())
-    return "\n".join(parts)
+    return generate_page(rd, [])
 
 
 def _state_hub():

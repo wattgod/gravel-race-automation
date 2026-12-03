@@ -315,16 +315,15 @@ class TestExtractTerrainFeatures:
     def test_filters_sentence_starters(self):
         text = "The first section was However After Before the climb."
         features = extract_terrain_features(text)
-        # All of these are sentence starters or < 6 chars
-        for skip in ["The", "However After", "Before"]:
-            # "However After" might match as proper noun — it should be in SKIP
-            pass
+        assert features == set()
+        for skip in ["The", "However After Before", "Before"]:
+            assert skip not in features
 
     def test_short_names_filtered(self):
         text = "At Mt Hood we climbed."
         features = extract_terrain_features(text)
-        # "Mt Hood" is only 7 chars so it passes the >=6 check
-        # but depends on regex matching
+        assert all(len(f) >= 6 for f in features)
+        assert extract_terrain_features("Go Up the hill.") == set()
 
 
 # ============================================================

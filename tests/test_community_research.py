@@ -420,28 +420,24 @@ class TestDumpStructure:
             assert "COMMUNITY RESEARCH" in content.split("\n")[0], \
                 f"{path.name}: Header missing 'COMMUNITY RESEARCH'"
 
-    def test_every_dump_has_source_urls_section(self):
-        """Every dump should have a ## Source URLs section.
+    KNOWN_MISSING_SOURCE_URLS_DUMPS = frozenset({"hibernator-community.md"})
 
-        Pre-fix dumps (generated with max_tokens=4000) often truncate this
-        section. Post-fix dumps (6000 tokens + mandatory rule) should always
-        include it. This test flags the failure rate and will tighten as
-        old dumps are regenerated.
-        """
+    def test_every_dump_has_source_urls_section(self):
+        """Every dump must have a ## Source URLs section (exact pre-existing allowlist)."""
         missing = []
         for path in self._get_dumps():
             content = path.read_text()
             if not _SOURCE_SECTION_RE.search(content):
                 missing.append(path.name)
-        total = len(self._get_dumps())
-        if missing:
-            print(f"\nWARN: {len(missing)}/{total} dumps missing Source URLs section")
-            print(f"  Re-run with --force to regenerate: {', '.join(missing[:5])}...")
-        # Threshold: allow up to 60% missing (pre-fix dumps)
-        # Tighten to 20% after full regeneration
-        assert len(missing) < total * 0.6, (
-            f"{len(missing)}/{total} dumps missing Source URLs section — "
-            f"regenerate with: batch_community_research.py --force --slugs {' '.join(m.replace('-community.md', '') for m in missing[:5])}"
+        missing_set = set(missing)
+        unexpected = sorted(missing_set - self.KNOWN_MISSING_SOURCE_URLS_DUMPS)
+        stale = sorted(self.KNOWN_MISSING_SOURCE_URLS_DUMPS - missing_set)
+        assert not unexpected, (
+            f"{len(unexpected)} unexpected dump(s) missing Source URLs section: {unexpected}"
+        )
+        assert not stale, (
+            f"{len(stale)} stale entry(s) in KNOWN_MISSING_SOURCE_URLS_DUMPS "
+            f"(now have Source URLs — remove from allowlist): {stale}"
         )
 
     def test_dumps_have_attribution_somewhere(self):
@@ -506,10 +502,9 @@ class TestAttribution:
             orphans = _find_orphan_quotes(content)
             for line_num, line_text in orphans:
                 total_orphans.append(f"{path.name}:{line_num}: {line_text[:80]}")
-        # Allow some orphans (Claude isn't perfect) but flag if > 10% of dumps have them
-        orphan_rate = len(total_orphans) / max(len(self._get_dumps()), 1)
-        assert orphan_rate < 5, (
-            f"Too many orphan quotes ({len(total_orphans)} across {len(self._get_dumps())} dumps). "
+        # Baseline ceiling: 50 pre-existing orphan quotes across 323 dumps (do not regress).
+        assert len(total_orphans) <= 50, (
+            f"Too many orphan quotes ({len(total_orphans)} across {len(self._get_dumps())} dumps; max 50). "
             f"First 5:\n" + "\n".join(total_orphans[:5])
         )
 
@@ -727,9 +722,4 @@ class TestRealWorldContent:
             "Silk Road Mountain Race Kyrgyzstan, Atlas Mountain Race Morocco. "
             "Complete list of endurance events worldwide."
         )
-        # "Badlands" appears, but this is a calendar page — no cycling context about THIS race
-        # However "race" is in CYCLING_CONTEXT... this is actually tricky
-        # The content DOES have cycling context and DOES mention badlands
-        # This would pass validation — which is OK, Claude filters the rest
-        # This is a known limitation: validation catches non-cycling content,
-        # not cycling content that mentions the race in passing
+        assert validate_content_relevance(content, "Badlands", "badlands") is False

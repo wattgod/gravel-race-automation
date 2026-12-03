@@ -18,11 +18,11 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "wordpress"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import course_dossier as cd  # noqa: E402
 import generate_index as gi  # noqa: E402
 import verify_race_rankings as vrr  # noqa: E402
 from generate_neo_brutalist import (  # noqa: E402
     _location_tail,
-    build_hero,
     generate_page,
     build_seo_title,
     build_sports_event_jsonld,
@@ -90,7 +90,7 @@ def test_past_edition_page_shows_the_estimated_next_date(traka):
     rd = normalize_race_data(_with(traka, date_specific="2026: September 19"))
     shown = "Sep 18, 2027 (estimate)"
     assert rd["vitals"]["date"] == shown
-    assert shown in build_hero(rd)
+    assert shown in cd.build_hero(rd, [], None, [], "", "")
 
 
 def test_skipped_season_page_says_next_date_not_announced(traka):

@@ -607,18 +607,17 @@ class TestSeriesHubQualityGuards:
 
 
 class TestRaceProfileSeriesIntegration:
-    """Test that race profiles with series show badge and breadcrumb."""
+    """Test that race profiles with series show link and breadcrumb."""
 
     def test_series_badge_in_hero(self):
-        """BWR California should show series badge in hero."""
+        """BWR California should show series link in hero."""
         sys.path.insert(0, str(PROJECT_ROOT / "wordpress"))
-        from generate_neo_brutalist import load_race_data, build_hero
+        from generate_neo_brutalist import load_race_data
 
         rd = load_race_data(RACE_DIR / "bwr-california.json")
-        hero = build_hero(rd)
-        assert "gg-series-badge" in hero
-        assert "belgian-waffle-ride" in hero
-        assert "BELGIAN WAFFLE RIDE SERIES" in hero
+        hero = build_hero_safe(rd)
+        assert "/race/series/belgian-waffle-ride/" in hero
+        assert "Belgian Waffle Ride" in hero
 
     def test_series_in_breadcrumb(self):
         """BWR California breadcrumb should include series segment."""
@@ -638,20 +637,21 @@ class TestRaceProfileSeriesIntegration:
         rd = load_race_data(RACE_DIR / "mid-south.json")
         nav = build_nav_header(rd, [])
         assert "tier-" in nav
-        assert "gg-series-badge" not in build_hero_safe(rd)
+        assert "/race/series/" not in build_hero_safe(rd)
 
     def test_no_series_badge_on_non_series_race(self):
-        """Non-series race should not show series badge."""
+        """Non-series race should not show series link."""
         sys.path.insert(0, str(PROJECT_ROOT / "wordpress"))
-        from generate_neo_brutalist import load_race_data, build_hero
+        from generate_neo_brutalist import load_race_data
 
         rd = load_race_data(RACE_DIR / "mid-south.json")
-        hero = build_hero(rd)
-        assert "gg-series-badge" not in hero
+        hero = build_hero_safe(rd)
+        assert "/race/series/" not in hero
 
 
 def build_hero_safe(rd):
-    """Import and call build_hero safely."""
+    """Import and call Course Dossier build_hero safely."""
     sys.path.insert(0, str(PROJECT_ROOT / "wordpress"))
-    from generate_neo_brutalist import build_hero
-    return build_hero(rd)
+    import course_dossier as cd
+    from generate_neo_brutalist import RATED_BY_NAME, _hero_rider_cell
+    return cd.build_hero(rd, [], None, [], _hero_rider_cell(rd), RATED_BY_NAME)

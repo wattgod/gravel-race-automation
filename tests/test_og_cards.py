@@ -22,8 +22,9 @@ import og_topo  # noqa: E402
 import generate_og_images as race_og  # noqa: E402
 import generate_page_og as page_og  # noqa: E402
 import generate_homepage_og as home_og  # noqa: E402
+import course_dossier as cd  # noqa: E402
 import generate_course_og as course_og  # noqa: E402
-from generate_neo_brutalist import build_hero, load_race_data  # noqa: E402
+from generate_neo_brutalist import RATED_BY_NAME, _hero_rider_cell, load_race_data  # noqa: E402
 from generate_season_review import (  # noqa: E402
     VARIANTS, generate_season_review_page, og_image_name,
 )
@@ -47,7 +48,7 @@ def test_race_card_matches_page_hero():
     rd = load_race_data(UNBOUND)
     rd.setdefault("slug", "unbound-200")
     card = race_og.race_card_html(rd)
-    hero = build_hero(rd)
+    hero = cd.build_hero(rd, [], None, [], _hero_rider_cell(rd), RATED_BY_NAME)
     assert f'data-target="{rd["overall_score"]}"' in hero
     text = _text(card)
     assert f"LAB SCORE {rd['overall_score']}" in text

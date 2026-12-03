@@ -82,7 +82,7 @@ class TestSlopDetection:
 
         # Should have no slop issues (may have other issues depending on quality_gates)
         slop_issues = [i for i in issues if "slop" in i.lower()]
-        # If quality_gates flags these, that's OK — we're testing the gate works
+        assert slop_issues == []
 
 
 class TestFalseUncertainty:
@@ -202,10 +202,13 @@ class TestEdgeCases:
         enriched = {"prestige": "just a string, not a dict"}
         race = _make_race()
         passed, issues, fixed, kept = validate_enrichment("test-slug", enriched, race)
-        # Should not crash, should skip non-dict entries
+        assert passed is True
+        assert issues == []
+        assert kept == []
 
     def test_missing_explanation_key(self):
         enriched = {"prestige": {"score": 3}}  # No explanation key
         race = _make_race()
         passed, issues, fixed, kept = validate_enrichment("test-slug", enriched, race)
-        # Should flag as too short (empty string)
+        assert not passed
+        assert any("too short" in i for i in issues)

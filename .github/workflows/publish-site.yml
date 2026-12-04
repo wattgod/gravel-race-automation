@@ -1,8 +1,8 @@
-name: Publish Site
+name: Publish Site (Legacy SiteGround Rollback Only)
 
-# Auto-publishes on main pushes touching site data/templates/assets, and also
-# supports manual dispatch: regenerates every static page from main and pushes
-# it to SiteGround, the same steps as a laptop publish (Oct 2026).
+# Production hosting moved to Cloudflare Pages via wattgod/endure-brand-sites.
+# Automatic push deploys to SiteGround are retired; this workflow is kept for
+# manual emergency rollback (workflow_dispatch) only.
 #
 # Secrets (the same ones deploy-race-page.yml already uses):
 #   SSH_PRIVATE_KEY  contents of ~/.ssh/siteground_key
@@ -10,14 +10,6 @@ name: Publish Site
 #   GH_PAT           read access to wattgod/gravel-god-training-plans
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'race-data/**'
-      - 'wordpress/**'
-      - 'web/**'
-      - 'config/**'
-      - 'data/**'
   workflow_dispatch:
 
 permissions:

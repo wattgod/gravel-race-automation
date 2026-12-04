@@ -1,0 +1,294 @@
+{
+ "repo": "wattgod/xc-ski-labs",
+ "ref": "origin/main",
+ "commit": "b0aaa0e8e1f6e9f90bc9ea6a3b34ffff905963f9",
+ "records": {
+  "american-birkebeiner": {
+   "display_name": "American Birkebeiner",
+   "name": "American Birkebeiner",
+   "nordic_lab_rating.snow_reliability": "3",
+   "vitals.date_specific": "2027: February 27",
+   "vitals.discipline": "both",
+   "vitals.distance_km": "50",
+   "vitals.field_size": "10000",
+   "vitals.registration": "Opens in spring; early-bird pricing available"
+  },
+  "arctic-circle-race": {
+   "display_name": "Arctic Circle Race",
+   "name": "Arctic Circle Race",
+   "vitals.date_specific": "2027: April 2-4",
+   "vitals.discipline": "classic",
+   "vitals.distance_km": "160",
+   "vitals.field_size": "200",
+   "vitals.registration": "Application-based, requires demonstrated winter survival skills"
+  },
+  "birkebeinerrennet": {
+   "display_name": "Birkebeinerrennet",
+   "name": "Birkebeinerrennet",
+   "vitals.date_specific": "2027: March 20",
+   "vitals.discipline": "classic",
+   "vitals.distance_km": "54",
+   "vitals.field_size": "10000",
+   "vitals.registration": "Opens in spring; sells out quickly"
+  },
+  "boulder-mountain-tour": {
+   "display_name": "Boulder Mountain Tour",
+   "name": "Boulder Mountain Tour",
+   "vitals.date_specific": "2027: February 6",
+   "vitals.discipline": "both",
+   "vitals.distance_km": "34",
+   "vitals.field_size": "800",
+   "vitals.registration": "Online registration; fills quickly"
+  },
+  "canadian-birkebeiner": {
+   "display_name": "Canadian Birkebeiner",
+   "name": "Canadian Birkebeiner",
+   "vitals.date_specific": "2027: February 13",
+   "vitals.discipline": "classic",
+   "vitals.distance_km": "55",
+   "vitals.field_size": "1000",
+   "vitals.registration": "Online registration; opens autumn prior"
+  },
+  "city-of-lakes-loppet": {
+   "display_name": "City of Lakes Loppet",
+   "name": "City of Lakes Loppet",
+   "vitals.date_specific": "2027: February 6-7",
+   "vitals.discipline": "both",
+   "vitals.distance_km": "30",
+   "vitals.field_size": "2000",
+   "vitals.registration": "Online registration; opens autumn prior"
+  },
+  "craftsbury-marathon": {
+   "display_name": "Craftsbury Marathon",
+   "name": "Craftsbury Marathon",
+   "vitals.date_specific": "2026: January 31",
+   "vitals.discipline": "both",
+   "vitals.distance_km": "45",
+   "vitals.field_size": "400",
+   "vitals.registration": "Open registration"
+  },
+  "dolomitenlauf": {
+   "display_name": "Dolomitenlauf",
+   "name": "Dolomitenlauf",
+   "vitals.date_specific": "2027: January 23-24",
+   "vitals.discipline": "both",
+   "vitals.distance_km": "42",
+   "vitals.field_size": "2500",
+   "vitals.registration": "Open registration via online entry"
+  },
+  "engadin-la-diagonela": {
+   "display_name": "Engadin La Diagonela",
+   "name": "La Diagonela",
+   "vitals.date_specific": "2027: January 16",
+   "vitals.discipline": "classic",
+   "vitals.distance_km": "55",
+   "vitals.field_size": "2000",
+   "vitals.registration": "Opens in autumn"
+  },
+  "engadin-skimarathon": {
+   "display_name": "Engadin Skimarathon",
+   "name": "Engadin Skimarathon",
+   "nordic_lab_rating.snow_reliability": "5",
+   "vitals.date_specific": "2027: March 14",
+   "vitals.discipline": "both",
+   "vitals.distance_km": "42",
+   "vitals.field_size": "13500",
+   "vitals.registration": "Opens in spring; sells out within days"
+  },
+  "finlandia-hiihto": {
+   "display_name": "Finlandia-hiihto",
+   "name": "Finlandia-hiihto",
+   "vitals.date_specific": "2027: February 20",
+   "vitals.discipline": "both",
+   "vitals.distance_km": "62",
+   "vitals.field_size": "3000",
+   "vitals.registration": "Open registration, online entry"
+  },
+  "gatineau-loppet": {
+   "display_name": "Gatineau Loppet",
+   "name": "Gatineau Loppet",
+   "vitals.date_specific": "2027: February 20",
+   "vitals.discipline": "both",
+   "vitals.distance_km": "50",
+   "vitals.field_size": "2500",
+   "vitals.registration": "Open registration via online entry"
+  },
+  "great-ski-race": {
+   "display_name": "The Great Ski Race",
+   "name": "Great Ski Race",
+   "nordic_lab_rating.snow_reliability": "2",
+   "vitals.date_specific": "2027: March 7",
+   "vitals.discipline": "both",
+   "vitals.distance_km": "26",
+   "vitals.field_size": "1000",
+   "vitals.registration": "Opens in fall; typically sells out"
+  },
+  "holmenkollmarsjen": {
+   "display_name": "Holmenkollmarsjen",
+   "name": "Holmenkollmarsjen",
+   "vitals.date_specific": "2027: February 20",
+   "vitals.discipline": "classic",
+   "vitals.distance_km": "52",
+   "vitals.field_size": "1500",
+   "vitals.registration": "Online registration, Ski Classics Challengers entry"
+  },
+  "jizerska-50": {
+   "display_name": "Jizerská 50",
+   "name": "Jizerská 50",
+   "vitals.date_specific": "2027: February 14",
+   "vitals.discipline": "both",
+   "vitals.distance_km": "50",
+   "vitals.field_size": "6000",
+   "vitals.registration": "Opens in autumn; sells out"
+  },
+  "koasalauf": {
+   "display_name": "Koasalauf",
+   "name": "Koasalauf",
+   "vitals.date": "Late January",
+   "vitals.discipline": "classic",
+   "vitals.distance_km": "55",
+   "vitals.field_size": "2000",
+   "vitals.registration": "Online registration; no lottery required"
+  },
+  "konig-ludwig-lauf": {
+   "display_name": "König Ludwig Lauf",
+   "name": "König Ludwig Lauf",
+   "vitals.date_specific": "2027: February 6-7",
+   "vitals.discipline": "both",
+   "vitals.distance_km": "45",
+   "vitals.field_size": "3600",
+   "vitals.registration": "Open registration via online entry"
+  },
+  "marathon-du-grand-bec": {
+   "display_name": "Marathon du Grand Bec",
+   "name": "Marathon du Grand Bec",
+   "vitals.discipline": "skate"
+  },
+  "marcialonga": {
+   "display_name": "Marcialonga",
+   "name": "Marcialonga",
+   "vitals.date_specific": "2027: January 31",
+   "vitals.discipline": "classic",
+   "vitals.distance_km": "70",
+   "vitals.field_size": "7000",
+   "vitals.registration": "Lottery system; registration opens in summer"
+  },
+  "nattvasan": {
+   "display_name": "Nattvasan",
+   "name": "Nattvasan",
+   "vitals.date_specific": "2027: March 5",
+   "vitals.discipline": "both",
+   "vitals.distance_km": "90",
+   "vitals.field_size": "4000",
+   "vitals.registration": "Online registration, sells out quickly"
+  },
+  "niseko-ski-marathon": {
+   "display_name": "Niseko Ski Marathon",
+   "name": "Niseko Ski Marathon",
+   "vitals.date": "Early March",
+   "vitals.discipline": "classic",
+   "vitals.distance_km": "42",
+   "vitals.field_size": "700",
+   "vitals.registration": "Online; popular with international residents"
+  },
+  "oppet-spar": {
+   "display_name": "Öppet Spår",
+   "name": "Öppet Spår",
+   "vitals.date_specific": "2027: March 1",
+   "vitals.discipline": "classic",
+   "vitals.distance_km": "90",
+   "vitals.field_size": "8000",
+   "vitals.registration": "Via Vasaloppet organization, separate entry from main race"
+  },
+  "pepsi-challenge": {
+   "display_name": "Pepsi Challenge",
+   "name": "Pepsi Challenge",
+   "vitals.date_specific": "2027: March 6",
+   "vitals.discipline": "both",
+   "vitals.distance_km": "50",
+   "vitals.field_size": "500",
+   "vitals.registration": "Opens in fall; does not typically sell out"
+  },
+  "sapporo-ski-marathon": {
+   "display_name": "Sapporo Ski Marathon",
+   "name": "Sapporo Ski Marathon",
+   "vitals.date_specific": "2027: February 7",
+   "vitals.discipline": "classic",
+   "vitals.distance_km": "50",
+   "vitals.field_size": "2000",
+   "vitals.registration": "Online registration, open entry"
+  },
+  "skarverennet": {
+   "display_name": "Skarverennet",
+   "name": "Skarverennet",
+   "vitals.date_specific": "2027: April 17",
+   "vitals.discipline": "both",
+   "vitals.distance_km": "37",
+   "vitals.field_size": "12000",
+   "vitals.registration": "Opens in autumn; sells out rapidly"
+  },
+  "stowe-derby": {
+   "display_name": "Stowe Derby",
+   "name": "Stowe Derby",
+   "vitals.date_specific": "2027: February 28",
+   "vitals.discipline": "both",
+   "vitals.distance_km": "20",
+   "vitals.field_size": "500",
+   "vitals.registration": "Online registration; opens in December"
+  },
+  "summit-2-senja": {
+   "display_name": "Summit 2 Senja",
+   "name": "Grand Finale Summit 2 Senja",
+   "vitals.date_specific": "2027: April 4",
+   "vitals.discipline": "classic",
+   "vitals.distance_km": "60",
+   "vitals.field_size": "250",
+   "vitals.registration": "Qualification required — 1 Pro Tour event within winner's time +50% or 2 Challengers events"
+  },
+  "tjejvasan": {
+   "display_name": "Tjejvasan",
+   "name": "Tjejvasan",
+   "vitals.date_specific": "2027: February 27",
+   "vitals.discipline": "classic",
+   "vitals.distance_km": "30",
+   "vitals.field_size": "7850",
+   "vitals.registration": "Opens in autumn; sells out quickly"
+  },
+  "tour-of-anchorage": {
+   "display_name": "Tour of Anchorage",
+   "name": "Tour of Anchorage",
+   "vitals.date_specific": "2027: March 7",
+   "vitals.discipline": "both",
+   "vitals.distance_km": "50",
+   "vitals.field_size": "307",
+   "vitals.registration": "Open registration"
+  },
+  "transjurassienne": {
+   "display_name": "La Transjurassienne",
+   "name": "La Transjurassienne",
+   "vitals.date_specific": "2027: February 14",
+   "vitals.discipline": "both",
+   "vitals.distance_km": "68",
+   "vitals.field_size": "4000",
+   "vitals.registration": "Opens in autumn"
+  },
+  "vasaloppet": {
+   "display_name": "Vasaloppet",
+   "name": "Vasaloppet",
+   "vitals.date_specific": "2027: March 7",
+   "vitals.discipline": "classic",
+   "vitals.distance_km": "90",
+   "vitals.field_size": "16000",
+   "vitals.registration": "Lottery + qualification via feeder events; opens previous spring"
+  },
+  "vasaloppet-usa": {
+   "display_name": "Vasaloppet USA",
+   "name": "Vasaloppet USA",
+   "vitals.date_specific": "2027: February 13-14",
+   "vitals.discipline": "both",
+   "vitals.distance_km": "58",
+   "vitals.field_size": "3000",
+   "vitals.registration": "Online registration, typically opens in fall"
+  }
+ }
+}

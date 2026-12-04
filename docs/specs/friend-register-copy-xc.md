@@ -126,3 +126,23 @@ BODY:
 What worked, what did not? I'm always curious how skiers approach the summer.
 
 — Matti
+
+### xc_guide_2027 · day 2 · xc_guide_2027_followup   (DRAFT, wattgod/endurelabs#6449 slice B — `active: False`, nothing enrolls yet; sent after someone leaves their email on a 2027 guide; `guide_dates` is set only for the dates guide; XC's 2027 races are this winter; the reply draft is on hold, see docs/specs/guide-2027-reply-drafts.md)
+SUBJECT: which race this winter?
+BODY:
+{{#guide_dates}}
+{greeting} thanks for reading the 2027 race dates.
+
+Send me the race you're trying to get into and I'll tell you what I'd do with the weeks left before it.
+
+Which one is it?
+{{/guide_dates}}
+{{^guide_dates}}
+{greeting} thanks for reading the guide on picking a ski marathon for this winter.
+
+If it's between two, send both and I'll tell you which one I'd ski.
+
+Have you picked one yet?
+{{/guide_dates}}
+
+— Matti

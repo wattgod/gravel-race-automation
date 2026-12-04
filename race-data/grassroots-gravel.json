@@ -11,7 +11,7 @@
       "location_badge": "PUEBLO, CO",
       "county": "Pueblo County",
       "date": "Early October annually",
-      "date_specific": "2026: October 9-10",
+      "date_specific": "2027: October 9",
       "terrain_types": [
         "Colorado rolling",
         "Local event",
@@ -117,6 +117,10 @@
       "reputation": "Local Colorado event."
     },
     "editions": [
+      {
+        "year": 2026,
+        "date": "2026-10-09"
+      },
       {
         "year": 2025,
         "date": "2025-10-11",
@@ -396,6 +400,11 @@
         "url": "https://cosracing.wildapricot.org/news/13418845",
         "category": "community",
         "label": "cosracing.wildapricot.org: 13418845"
+      },
+      {
+        "url": "https://www.grassrootsgravel.com/",
+        "category": "official",
+        "label": "Official site: 2027 date"
       }
     ],
     "results": {

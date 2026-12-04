@@ -11,7 +11,7 @@
       "location_badge": "SINGEN, GERMANY",
       "county": "Baden-Württemberg",
       "date": "Early July annually",
-      "date_specific": "2026: July 5",
+      "date_specific": "2027: July 4",
       "terrain_types": [
         "German countryside",
         "Rolling gravel",
@@ -115,6 +115,10 @@
       "reputation": "Regional German event."
     },
     "editions": [
+      {
+        "year": 2026,
+        "date": "2026-07-05"
+      },
       {
         "year": 2025,
         "date": "2025-07-06",
@@ -375,6 +379,11 @@
         "category": "official",
         "label": "UCI Gravel World Series — Hegau Gravel Race: 108 km, 1,950 m climbing (July 2026)",
         "accessed": "2026-11-05"
+      },
+      {
+        "url": "https://ucigravelworldseries.com/en/singen/",
+        "category": "official",
+        "label": "Official site: 2027 date"
       }
     ],
     "results": {

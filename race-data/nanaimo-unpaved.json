@@ -10,8 +10,8 @@
       "location": "Nanaimo, British Columbia, Canada",
       "location_badge": "NANAIMO, BC",
       "county": "Nanaimo Regional District",
-      "date": "Last held June 15, 2025",
-      "date_specific": "2025: June 15 (not on the 2026 series calendar)",
+      "date": "Late March annually",
+      "date_specific": "2027: March 21",
       "course_status": "source_blocked",
       "pack_status": "unavailable",
       "course_status_label": "NO CURRENT EDITION",
@@ -446,6 +446,12 @@
           }
         }
       }
-    }
+    },
+    "editions": [
+      {
+        "year": 2025,
+        "date": "2025-06-15"
+      }
+    ]
   }
 }

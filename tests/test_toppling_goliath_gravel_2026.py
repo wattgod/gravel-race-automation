@@ -21,7 +21,7 @@ def test_toppling_goliath_is_current_graded_and_plan_ready() -> None:
     vitals = race["vitals"]
     rating = race["gravel_god_rating"]
 
-    assert vitals["date_specific"] == "2026: October 10"
+    assert vitals["date_specific"] == "2027: June 12"
     assert vitals["distance_mi"] == 62
     assert vitals["elevation_ft"] == 3500
     assert vitals["start_time"] == "100 km 7:30 AM; 50 km 8:00 AM"

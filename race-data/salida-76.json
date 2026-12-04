@@ -15,7 +15,7 @@
       "location_badge": "SALIDA, CO",
       "county": "Chaffee County",
       "date": "Mid-September annually",
-      "date_specific": "2026: September 19 (SATURDAY, CONFIRMED — salida76.com; single race day within Salida Bike Fest weekend)",
+      "date_specific": "2027: September 18",
       "terrain_types": [
         "Arkansas River valley gravel",
         "Colorado high country",
@@ -123,6 +123,10 @@
       "reputation": "Community nonprofit race anchoring the Salida Bike Fest weekend."
     },
     "editions": [
+      {
+        "year": 2026,
+        "date": "2026-09-19"
+      },
       {
         "year": 2025,
         "date": "2025-09-13",
@@ -371,6 +375,11 @@
         "url": "https://www.uncovercolorado.com/things-to-do-in-salida-co/",
         "category": "other",
         "label": "Uncovercolorado"
+      },
+      {
+        "url": "https://salida76.com",
+        "category": "official",
+        "label": "Official site: 2027 date"
       }
     ],
     "tire_recommendations": {

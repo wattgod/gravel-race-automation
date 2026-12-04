@@ -11,7 +11,7 @@
       "location_badge": "LOWELL, MICHIGAN",
       "county": "Kent County",
       "date": "Late October annually",
-      "date_specific": "2026: October 24",
+      "date_specific": "2027: October 30",
       "terrain_types": [
         "Gravel roads",
         "Rural Michigan",
@@ -116,6 +116,10 @@
       "reputation": "Small regional Michigan event."
     },
     "editions": [
+      {
+        "year": 2026,
+        "date": "2026-10-24"
+      },
       {
         "year": 2025,
         "date": "2025-10-25",
@@ -370,6 +374,11 @@
         "url": "https://www.youtube.com/watch?v=kXnLUXU6LHM",
         "category": "community",
         "label": "youtube.com: Watch"
+      },
+      {
+        "url": "https://lowellclassic.com",
+        "category": "official",
+        "label": "Official site: 2027 date"
       }
     ],
     "tire_recommendations": {

@@ -15,7 +15,7 @@
       "location_badge": "TEQUISQUIAPAN, MEXICO",
       "county": "Tequisquiapan Municipality, Querétaro",
       "date": "Late November annually",
-      "date_specific": "2026: November 21-22 (race day Sunday, November 22; CONFIRMED — belgianwaffleride.bike)",
+      "date_specific": "2027: November 21",
       "course_status": "2026 distances published; no route file or climbing figure published; 2027 routes not yet announced",
       "terrain_types": [
         "Fast gravel roads",
@@ -128,6 +128,10 @@
       "reputation": "Billed as the largest gravel race in Mexico, and the last stop on the BWR calendar."
     },
     "editions": [
+      {
+        "year": 2026,
+        "date": "2026-11-21"
+      },
       {
         "year": 2025,
         "date": "2025-11-22",
@@ -325,6 +329,11 @@
         "url": "https://en.wikipedia.org/wiki/Tequisquiapan",
         "category": "reference",
         "label": "Wikipedia: Tequisquiapan at 1,880 m; an hour from Querétaro city, two hours from Mexico City; wine and cheese route"
+      },
+      {
+        "url": "https://www.belgianwaffleride.bike/",
+        "category": "official",
+        "label": "Official site: 2027 date"
       }
     ],
     "results": {

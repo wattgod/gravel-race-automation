@@ -394,13 +394,11 @@ class TestWorkflowWiringPhase3A:
         assert isinstance(wf, dict)
         assert "jobs" in wf
 
-    def test_publish_site_auto_deploys_on_main_push(self):
+    def test_publish_site_retired_to_manual_rollback_dispatch(self):
         wf = yaml.safe_load((ROOT / ".github" / "workflows" / "publish-site.yml").read_text(encoding="utf-8"))
         triggers = wf[True]
-        assert "push" in triggers and "workflow_dispatch" in triggers
-        assert "main" in triggers["push"]["branches"]
-        paths = set(triggers["push"]["paths"])
-        assert {"race-data/**", "wordpress/**", "web/**", "config/**", "data/**"} <= paths
+        assert "push" not in triggers
+        assert "workflow_dispatch" in triggers
         assert wf["concurrency"]["group"] == "publish-site"
         assert wf["concurrency"]["cancel-in-progress"] is False
 

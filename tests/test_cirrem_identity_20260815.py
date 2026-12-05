@@ -55,6 +55,8 @@ def test_cirrem_is_the_cumming_iowa_winter_race():
     assert race["vitals"]["course_status"] != "source_blocked"
     assert race["eligibility"]["status"] == "active"
     assert "Saturday, February 27, 2027" in race["eligibility"]["status_note"]
+    stale = ("announce the next edition", "publishes its next edition", "No 2027 date")
+    assert not [phrase for phrase in stale if phrase in json.dumps(race)]
     assert race["research_metadata"]["research_strength"]["scored_at"] == "2026-08-15"
 
 

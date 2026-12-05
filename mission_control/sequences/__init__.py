@@ -40,6 +40,12 @@ from mission_control.sequences.goal_2027 import (
     ATHLETE_REVIEW as athlete_review,
 )
 
+from mission_control.sequences.guide_2027 import (
+    GG as guide_2027,
+    ROAD as road_guide_2027,
+    XC as xc_guide_2027,
+)
+
 DEFAULT_BRAND = "gravelgod"
 
 SEQUENCES: dict[str, dict] = {
@@ -77,6 +83,9 @@ SEQUENCES: dict[str, dict] = {
     xc_athlete_exit["id"]: xc_athlete_exit,
     plan_debrief["id"]: plan_debrief,
     road_plan_debrief["id"]: road_plan_debrief,
+    guide_2027["id"]: guide_2027,
+    road_guide_2027["id"]: road_guide_2027,
+    xc_guide_2027["id"]: xc_guide_2027,
 }
 
 

@@ -215,3 +215,23 @@ BODY:
 What held up, what did not? If the day came apart — pacing, fueling, the back half — tell me what happened.
 
 — Matti
+
+### road_guide_2027 · day 2 · road_guide_2027_followup   (DRAFT, wattgod/endurelabs#6449 slice B — `active: False`, nothing enrolls yet; sent after someone leaves their email on a 2027 guide; `guide_dates` is set only for the dates guide; Endure is offered in the reply, docs/specs/guide-2027-reply-drafts.md)
+SUBJECT: which event?
+BODY:
+{{#guide_dates}}
+{greeting} thanks for reading the 2027 ballot and registration dates.
+
+Send me the event you are trying to enter. I will tell you what the weeks before it are good for.
+
+Which one is it?
+{{/guide_dates}}
+{{^guide_dates}}
+{greeting} thanks for reading the guide on picking a 2027 event.
+
+If it is down to two, send both. I will tell you which one I would pick.
+
+Have you picked one yet?
+{{/guide_dates}}
+
+— Matti

@@ -67,6 +67,27 @@ def test_200_is_clean(monkeypatch):
     assert status == 200 and not challenged
 
 
+# ── Cloudflare email-protection rewrite (#785) ───────────────────────────────
+def test_cdn_cgi_email_protection_is_skipped():
+    """Cloudflare rewrites `mailto:` hrefs server-side into
+    `/cdn-cgi/l/email-protection#<hash>` before the crawler ever sees them —
+    that path only resolves through Cloudflare's edge JS in a real browser,
+    so it must never be queued as a dead-link candidate."""
+    assert check_links.normalize_url(
+        "/cdn-cgi/l/email-protection#7f4a5e...") is None
+    assert check_links.normalize_url(
+        "https://gravelgodcycling.com/cdn-cgi/l/email-protection#7f4a5e...") is None
+
+
+def test_rewritten_mailto_link_never_queued_by_extractor():
+    html = ('<a href="/cdn-cgi/l/email-protection#7f4a5e...">'
+            'coach@gravelgodcycling.com</a>')
+    extractor = check_links.LinkExtractor("https://gravelgodcycling.com/")
+    extractor.feed(html)
+    assert extractor.urls == set()
+    assert extractor.cta_urls == set()
+
+
 # ── Retry budget ─────────────────────────────────────────────────────────────
 def test_retry_backoff_consumes_budget(monkeypatch):
     sleeps: list[float] = []

@@ -153,7 +153,7 @@ class TestDynamicEndureEligibility:
             if raw_sup:
                 suppressed_slugs.append(path.stem)
         assert "unravel-gravel-va" in suppressed_slugs
-        assert len(suppressed_slugs) == 55
+        assert len(suppressed_slugs) == 54
 
         # Specifically verify unravel-gravel-va (eligibility.status == "unknown") renders fallback
         rd_unravel = gnb.load_race_data(ROOT / "race-data" / "unravel-gravel-va.json")

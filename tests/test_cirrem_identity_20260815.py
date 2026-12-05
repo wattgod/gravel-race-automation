@@ -51,10 +51,10 @@ def test_cirrem_is_the_cumming_iowa_winter_race():
     assert race["vitals"]["county"] == "Madison County"
     assert race["vitals"]["distance_mi"] == 62
     assert race["vitals"]["elevation_ft"] is None
-    assert race["vitals"]["date_specific"] == "2026: February 28"
-    assert race["vitals"]["course_status"] == "source_blocked"
+    assert race["vitals"]["date_specific"] == "2027: February 27"
+    assert race["vitals"]["course_status"] != "source_blocked"
     assert race["eligibility"]["status"] == "active"
-    assert "not announced a 2027 date" in race["eligibility"]["status_note"]
+    assert "Saturday, February 27, 2027" in race["eligibility"]["status_note"]
     assert race["research_metadata"]["research_strength"]["scored_at"] == "2026-08-15"
 
 
@@ -98,21 +98,23 @@ def test_cirrem_generated_catalog_and_page_use_corrected_identity():
     assert "Cumming, Iowa" in html
     assert "Roubaix, Illinois" not in html
     assert '"startDate":"2026-02-28"' not in html
-    assert "calendar.google.com/calendar/render" not in html
+    assert '2027-02-27' in html
+    assert "dates=20270227/20270228" in html
     assert 'data-date="2026-02-28"' not in html
 
     plan_html = generate_training_plan_page(_race(), load_pack("cirrem"))
-    assert "NEXT DATE NOT ANNOUNCED" in plan_html
+    assert "NEXT DATE NOT ANNOUNCED" not in plan_html
     assert 'data-race-date="2026-02-28"' not in plan_html
     assert "2026: February 28" not in plan_html
     assert "questionnaire/?race=cirrem" not in plan_html
 
     rss = (ROOT / "web" / "feed" / "races.xml").read_text()
     cirrem_item = rss.split("<title>CIRREM", 1)[1].split("</item>", 1)[0]
-    assert "No 2027 date announced; last held February 28, 2026" in cirrem_item
+    assert "February 27" in cirrem_item
+    assert "No 2027 date announced" not in cirrem_item
     assert "Location: Cumming, Iowa" in cirrem_item
 
     standalone_jsonld = json.loads(
         (ROOT / "web" / "jsonld" / "cirrem.jsonld").read_text()
     )
-    assert "startDate" not in standalone_jsonld
+    assert standalone_jsonld["startDate"] == "2027-02-27"

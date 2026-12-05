@@ -4,7 +4,9 @@
   "name": "Castellon Gravel Race",
   "description": "Spanish Castellon gravel challenge.",
   "sport": "Gravel Cycling",
-  "startDate": "2026-02-22",
+  "startDate": "2027-02-20",
+  "endDate": "2027-02-21",
+  "eventStatus": "https://schema.org/EventScheduled",
   "location": {
     "@type": "Place",
     "name": "Castellon, Spain",

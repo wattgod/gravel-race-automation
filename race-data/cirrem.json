@@ -10,11 +10,9 @@
       "location": "Cumming, Iowa",
       "location_badge": "CUMMING, IOWA",
       "county": "Madison County",
-      "date": "No 2027 date announced; last held February 28, 2026",
-      "date_specific": "2026: February 28",
-      "course_status": "source_blocked",
-      "course_status_label": "NEXT DATE NOT ANNOUNCED",
-      "course_status_reason": "The organizer has not published a 2027 date, registration cycle, or edition-specific route.",
+      "date": "Late February annually",
+      "date_specific": "2027: February 27",
+      "course_status": "2027 date and race-day schedule confirmed; no 2027 registration details or route published",
       "terrain_types": [
         "Hilly gravel roads",
         "Open rural roads",
@@ -22,8 +20,8 @@
         "Madison County"
       ],
       "field_size": "Not published for the next edition",
-      "start_time": "2026: 10:00 AM",
-      "registration": "No 2027 registration cycle has been announced",
+      "start_time": "2027: 10:00 AM",
+      "registration": "2027 registration details not yet published",
       "prize_purse": "Category awards; no cash purse published",
       "aid_stations": "A checkpoint roughly halfway; otherwise self-supported",
       "cutoff_time": "No official cutoff published; riders who abandon must arrange their own transport",
@@ -86,7 +84,7 @@
         "Simple start and finish at Cumming Tap"
       ],
       "weaknesses": [
-        "No 2027 date or registration cycle yet",
+        "No 2027 registration details yet",
         "Self-supported format",
         "Roads remain open to traffic",
         "Weather can make the surface hazardous",
@@ -127,6 +125,7 @@
     "editions": [
       {
         "year": 2026,
+        "date": "2026-02-28",
         "edition": 18,
         "source": "https://cirrem.com/"
       },
@@ -158,7 +157,7 @@
       "race_name": "CIRREM",
       "race_distance": "100 kilometers (about 62 miles)",
       "race_elevation": "Varies; the organizer does not publish an elevation total",
-      "race_date": "No 2027 date announced; last held February 28, 2026",
+      "race_date": "February 27, 2027",
       "race_location": "Cumming, Iowa",
       "race_terrain": "Hilly Madison County gravel on open rural roads",
       "race_weather": "Late-winter cold, wind, snow, ice, rain, or thawing mud",
@@ -191,9 +190,9 @@
     ],
     "eligibility": {
       "status": "active",
-      "verified": "2026-08-15",
+      "verified": "2026-12-04",
       "source": "https://cirrem.com/",
-      "status_note": "CIRREM held its 18th edition on February 28, 2026 and publishes official 2026 results. The organizer has not announced a 2027 date or registration cycle, so the race remains active in the database but is not ready for a date-specific training-plan ladder."
+      "status_note": "CIRREM held its 18th edition on February 28, 2026 and publishes official 2026 results. The organizer has set the 2027 edition for Saturday, February 27, 2027, with a 10:00 AM start; registration details are not yet published."
     },
     "research_metadata": {
       "data_confidence": "high",
@@ -344,7 +343,7 @@
       {
         "url": "https://cirrem.com/",
         "category": "official",
-        "label": "CIRREM official site — 2026 date, location, schedule, categories, and 100K format"
+        "label": "CIRREM official site — 2027 date, location, schedule, categories, and 100K format"
       },
       {
         "url": "https://ridewithgps.com/routes/53919197",

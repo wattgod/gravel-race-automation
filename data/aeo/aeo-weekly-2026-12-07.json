@@ -1,0 +1,560 @@
+{
+  "brands": {
+    "gravelgod": {
+      "ga4": {
+        "current_window": {
+          "chatgpt.com": 6
+        },
+        "prior_window": {
+          "chatgpt.com": 5,
+          "gemini.google.com": 2
+        },
+        "referral_regex": "(?i)(chatgpt|openai|perplexity|claude|anthropic|copilot|gemini|bard|poe\\.com|you\\.com|phind|kagi)",
+        "referral_regex_version": 1,
+        "status": "ok"
+      },
+      "llms_serving": {
+        "first_line": "",
+        "marker": "# Gravel God Race Database",
+        "status": "displaced"
+      },
+      "logs": {
+        "compressed_bytes": 1130336,
+        "days": {
+          "2026-11-30": {
+            "search_index": 138,
+            "status_buckets": {
+              "2xx": 32,
+              "3xx": 6,
+              "4xx": 0,
+              "5xx": 0
+            },
+            "training_crawl": 298,
+            "user_fetch": 29
+          },
+          "2026-12-01": {
+            "search_index": 108,
+            "status_buckets": {
+              "2xx": 27,
+              "3xx": 3,
+              "4xx": 0,
+              "5xx": 0
+            },
+            "training_crawl": 255,
+            "user_fetch": 124
+          },
+          "2026-12-02": {
+            "search_index": 66,
+            "status_buckets": {
+              "2xx": 32,
+              "3xx": 2,
+              "4xx": 0,
+              "5xx": 0
+            },
+            "training_crawl": 160,
+            "user_fetch": 49
+          },
+          "2026-12-03": {
+            "search_index": 1,
+            "status_buckets": {
+              "2xx": 8,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 0
+            },
+            "training_crawl": 0,
+            "user_fetch": 0
+          },
+          "2026-12-04": {
+            "search_index": 0,
+            "status_buckets": {
+              "2xx": 0,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 0
+            },
+            "training_crawl": 0,
+            "user_fetch": 0
+          },
+          "2026-12-05": {
+            "search_index": 0,
+            "status_buckets": {
+              "2xx": 0,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 0
+            },
+            "training_crawl": 0,
+            "user_fetch": 0
+          },
+          "2026-12-06": {
+            "search_index": 0,
+            "status_buckets": {
+              "2xx": 0,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 0
+            },
+            "training_crawl": 0,
+            "user_fetch": 0
+          }
+        },
+        "missing_log_dates": [],
+        "status": "ok",
+        "status_buckets": {
+          "2xx": 99,
+          "3xx": 11,
+          "4xx": 0,
+          "5xx": 0
+        }
+      },
+      "top_user_fetch_paths": [
+        {
+          "hits": 26,
+          "path": "/"
+        },
+        {
+          "hits": 12,
+          "path": "/robots.txt"
+        },
+        {
+          "hits": 4,
+          "path": "/gravel-races/"
+        },
+        {
+          "hits": 4,
+          "path": "/tire/continental-terra-speed-40/"
+        },
+        {
+          "hits": 2,
+          "path": "/questionnaire/"
+        },
+        {
+          "hits": 2,
+          "path": "/race/calendar/2027/"
+        },
+        {
+          "hits": 2,
+          "path": "/race/edition-zero/"
+        },
+        {
+          "hits": 2,
+          "path": "/race/essential-gravel/"
+        },
+        {
+          "hits": 2,
+          "path": "/race/seven/"
+        },
+        {
+          "hits": 2,
+          "path": "/tire/pirelli-cinturato-gravel-m/"
+        }
+      ]
+    },
+    "roadie": {
+      "ga4": {
+        "current_window": {},
+        "prior_window": {
+          "chatgpt.com": 1,
+          "gemini.google.com": 1
+        },
+        "referral_regex": "(?i)(chatgpt|openai|perplexity|claude|anthropic|copilot|gemini|bard|poe\\.com|you\\.com|phind|kagi)",
+        "referral_regex_version": 1,
+        "status": "ok"
+      },
+      "llms_serving": {
+        "first_line": "",
+        "marker": "# Roadie Labs Race Database",
+        "status": "displaced"
+      },
+      "logs": {
+        "compressed_bytes": 417921,
+        "days": {
+          "2026-11-30": {
+            "search_index": 31,
+            "status_buckets": {
+              "2xx": 39,
+              "3xx": 0,
+              "4xx": 3,
+              "5xx": 0
+            },
+            "training_crawl": 204,
+            "user_fetch": 13
+          },
+          "2026-12-01": {
+            "search_index": 24,
+            "status_buckets": {
+              "2xx": 82,
+              "3xx": 278,
+              "4xx": 0,
+              "5xx": 1
+            },
+            "training_crawl": 214,
+            "user_fetch": 13
+          },
+          "2026-12-02": {
+            "search_index": 35,
+            "status_buckets": {
+              "2xx": 41,
+              "3xx": 122,
+              "4xx": 0,
+              "5xx": 0
+            },
+            "training_crawl": 428,
+            "user_fetch": 7
+          },
+          "2026-12-03": {
+            "search_index": 0,
+            "status_buckets": {
+              "2xx": 0,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 0
+            },
+            "training_crawl": 0,
+            "user_fetch": 0
+          },
+          "2026-12-04": {
+            "search_index": 0,
+            "status_buckets": {
+              "2xx": 0,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 0
+            },
+            "training_crawl": 0,
+            "user_fetch": 0
+          },
+          "2026-12-05": {
+            "search_index": 0,
+            "status_buckets": {
+              "2xx": 0,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 0
+            },
+            "training_crawl": 0,
+            "user_fetch": 0
+          }
+        },
+        "missing_log_dates": [
+          "2026-12-06"
+        ],
+        "status": "ok",
+        "status_buckets": {
+          "2xx": 162,
+          "3xx": 400,
+          "4xx": 3,
+          "5xx": 1
+        }
+      },
+      "top_user_fetch_paths": [
+        {
+          "hits": 5,
+          "path": "/"
+        },
+        {
+          "hits": 3,
+          "path": "/robots.txt"
+        },
+        {
+          "hits": 2,
+          "path": "/race/deccan-cliffhanger/"
+        },
+        {
+          "hits": 2,
+          "path": "/race/gran-fondo-medellin/"
+        },
+        {
+          "hits": 2,
+          "path": "/race/k2-road-ride/"
+        },
+        {
+          "hits": 2,
+          "path": "/race/paris-roubaix-challenge/"
+        },
+        {
+          "hits": 1,
+          "path": "/race/best-road-races-china/"
+        },
+        {
+          "hits": 1,
+          "path": "/race/best-road-races-new-zealand/"
+        },
+        {
+          "hits": 1,
+          "path": "/race/bordeaux-paris-ultra-cycling/"
+        },
+        {
+          "hits": 1,
+          "path": "/race/douro-gran-fondo/"
+        }
+      ]
+    },
+    "xcski": {
+      "ga4": {
+        "status": "not_configured"
+      },
+      "llms_serving": {
+        "first_line": "",
+        "marker": "# XC Ski Labs Race Database",
+        "status": "displaced"
+      },
+      "logs": {
+        "compressed_bytes": 91206,
+        "days": {
+          "2026-11-30": {
+            "search_index": 5,
+            "status_buckets": {
+              "2xx": 14,
+              "3xx": 1,
+              "4xx": 0,
+              "5xx": 0
+            },
+            "training_crawl": 66,
+            "user_fetch": 8
+          },
+          "2026-12-01": {
+            "search_index": 4,
+            "status_buckets": {
+              "2xx": 18,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 0
+            },
+            "training_crawl": 69,
+            "user_fetch": 10
+          },
+          "2026-12-02": {
+            "search_index": 10,
+            "status_buckets": {
+              "2xx": 18,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 0
+            },
+            "training_crawl": 32,
+            "user_fetch": 1
+          },
+          "2026-12-03": {
+            "search_index": 0,
+            "status_buckets": {
+              "2xx": 1,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 0
+            },
+            "training_crawl": 0,
+            "user_fetch": 0
+          },
+          "2026-12-04": {
+            "search_index": 0,
+            "status_buckets": {
+              "2xx": 2,
+              "3xx": 5,
+              "4xx": 0,
+              "5xx": 0
+            },
+            "training_crawl": 0,
+            "user_fetch": 0
+          },
+          "2026-12-05": {
+            "search_index": 0,
+            "status_buckets": {
+              "2xx": 0,
+              "3xx": 0,
+              "4xx": 0,
+              "5xx": 0
+            },
+            "training_crawl": 0,
+            "user_fetch": 0
+          }
+        },
+        "missing_log_dates": [
+          "2026-12-06"
+        ],
+        "status": "ok",
+        "status_buckets": {
+          "2xx": 53,
+          "3xx": 6,
+          "4xx": 0,
+          "5xx": 0
+        }
+      },
+      "top_user_fetch_paths": [
+        {
+          "hits": 6,
+          "path": "/"
+        },
+        {
+          "hits": 3,
+          "path": "/questionnaire/"
+        },
+        {
+          "hits": 2,
+          "path": "/training-plans/"
+        },
+        {
+          "hits": 1,
+          "path": "/coaching/"
+        },
+        {
+          "hits": 1,
+          "path": "/consulting/"
+        },
+        {
+          "hits": 1,
+          "path": "/course/"
+        },
+        {
+          "hits": 1,
+          "path": "/race/american-birkebeiner/"
+        },
+        {
+          "hits": 1,
+          "path": "/race/american-birkebeiner/prep-kit/"
+        },
+        {
+          "hits": 1,
+          "path": "/race/stafettvasan/"
+        },
+        {
+          "hits": 1,
+          "path": "/race/transjurassienne/"
+        }
+      ]
+    }
+  },
+  "current_window": {
+    "end": "2026-12-06",
+    "start": "2026-11-30"
+  },
+  "generated_at_utc": "2026-12-07T10:33:20.457227Z",
+  "prior_window": {
+    "end": "2026-11-29",
+    "start": "2026-11-23"
+  },
+  "schema_version": 1,
+  "taxonomy_version": 1,
+  "unknown_agent_candidates": [
+    {
+      "brands": {
+        "gravelgod": 1555,
+        "roadie": 392,
+        "xcski": 301
+      },
+      "count": 2248,
+      "user_agent": "KeenableBot/1.0"
+    },
+    {
+      "brands": {
+        "gravelgod": 31,
+        "roadie": 232
+      },
+      "count": 263,
+      "user_agent": "CCBot/2.0"
+    },
+    {
+      "brands": {
+        "gravelgod": 188,
+        "roadie": 42,
+        "xcski": 7
+      },
+      "count": 237,
+      "user_agent": "ExaSearchBot/1.0"
+    },
+    {
+      "brands": {
+        "gravelgod": 88
+      },
+      "count": 88,
+      "user_agent": "SarvamBot/1.0"
+    },
+    {
+      "brands": {
+        "gravelgod": 74,
+        "roadie": 9
+      },
+      "count": 83,
+      "user_agent": "ClueWeb-Crawler/1.0"
+    },
+    {
+      "brands": {
+        "gravelgod": 52,
+        "roadie": 8,
+        "xcski": 2
+      },
+      "count": 62,
+      "user_agent": "unknown-agent"
+    },
+    {
+      "brands": {
+        "gravelgod": 33,
+        "roadie": 5,
+        "xcski": 9
+      },
+      "count": 47,
+      "user_agent": "DuckAssistBot/1.2"
+    },
+    {
+      "brands": {
+        "gravelgod": 35,
+        "roadie": 2
+      },
+      "count": 37,
+      "user_agent": "AzureAI-SearchBot/1.0"
+    },
+    {
+      "brands": {
+        "gravelgod": 35
+      },
+      "count": 35,
+      "user_agent": "ShapBot/0.1.0"
+    },
+    {
+      "brands": {
+        "gravelgod": 19,
+        "roadie": 15
+      },
+      "count": 34,
+      "user_agent": "ExaSearchBot-Images/1.0"
+    },
+    {
+      "brands": {
+        "gravelgod": 11,
+        "roadie": 11
+      },
+      "count": 22,
+      "user_agent": "Bravebot/1.0"
+    },
+    {
+      "brands": {
+        "roadie": 22
+      },
+      "count": 22,
+      "user_agent": "SEOJuice-SearchBot/1.0"
+    },
+    {
+      "brands": {
+        "gravelgod": 19
+      },
+      "count": 19,
+      "user_agent": "Reflectionbot/1.0"
+    },
+    {
+      "brands": {
+        "roadie": 16,
+        "xcski": 2
+      },
+      "count": 18,
+      "user_agent": "Crawler"
+    },
+    {
+      "brands": {
+        "gravelgod": 14
+      },
+      "count": 14,
+      "user_agent": "ImageDumpBot/2.0"
+    }
+  ]
+}

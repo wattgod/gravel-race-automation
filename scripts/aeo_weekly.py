@@ -56,19 +56,21 @@ BRANDS = {
         "domain": "gravelgodcycling.com",
         "env_prefix": "",
         "ga4_property_env": "GG_GA4_PROPERTY_ID",
-        "llms_marker": "# Gravel God Race Database",
+        # Cloudflare Pages cutover (wattgod/endure-brand-sites, #805) replaced
+        # the SiteGround-era llms.txt with a new header; updated to match.
+        "llms_marker": "# Gravel God Cycling",
     },
     "roadie": {
         "domain": "roadielabs.com",
         "env_prefix": "RL_",
         "ga4_property_env": "RL_GA4_PROPERTY_ID",
-        "llms_marker": "# Roadie Labs Race Database",
+        "llms_marker": "# Roadie Labs",
     },
     "xcski": {
         "domain": "xcskilabs.com",
         "env_prefix": "XC_",
         "ga4_property_env": None,
-        "llms_marker": "# XC Ski Labs Race Database",
+        "llms_marker": "# XC Ski Labs",
     },
 }
 

@@ -73,13 +73,18 @@ Output ONLY valid JSON, no markdown code blocks, no explanation. The JSON should
 
     print(f"Generating JSON from {input_path}...")
     
+    model = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5")
     response = client.messages.create(
-        model="claude-sonnet-4-5-20250929",
-        max_tokens=4000,
+        model=model,
+        max_tokens=5000,
+        output_config={"effort": "low"},
         messages=[{"role": "user", "content": prompt}]
     )
     
-    json_text = response.content[0].text.strip()
+    json_text = next(
+        (b.text for b in response.content if getattr(b, "type", None) == "text"),
+        response.content[0].text,
+    ).strip()
     
     # Clean up if wrapped in code blocks
     if json_text.startswith("```"):

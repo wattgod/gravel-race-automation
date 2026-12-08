@@ -15,6 +15,10 @@ on:
     - cron: "0 6 * * *"   # 06:00 UTC nightly
   workflow_dispatch:
 
+concurrency:
+  group: immune-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
 jobs:
   immune:
     runs-on: ubuntu-latest

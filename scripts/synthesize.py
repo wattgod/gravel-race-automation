@@ -163,11 +163,13 @@ Write in Matti voice throughout. Dry, direct, no hype. If it feels sweaty, cut i
     max_retries = 3
     retry_delay = 60
     
+    model = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5")
     for attempt in range(max_retries):
         try:
             response = client.messages.create(
-                model="claude-sonnet-4-5-20250929",
-                max_tokens=3000,  # Reduced to avoid rate limits
+                model=model,
+                max_tokens=4000,
+                output_config={"effort": "low"},
                 messages=[{"role": "user", "content": prompt}]
             )
             break  # Success
@@ -179,7 +181,10 @@ Write in Matti voice throughout. Dry, direct, no hype. If it feels sweaty, cut i
             else:
                 raise  # Re-raise on final attempt
     
-    brief_content = response.content[0].text
+    brief_content = next(
+        (b.text for b in response.content if getattr(b, "type", None) == "text"),
+        response.content[0].text,
+    )
     
     # Basic quality check
     if len(brief_content) < 500:
@@ -195,7 +200,7 @@ Write in Matti voice throughout. Dry, direct, no hype. If it feels sweaty, cut i
     output = f"""---
 generated_at: {datetime.now().isoformat()}
 source: {input_path}
-model: claude-sonnet-4-5-20250929
+model: {model}
 ---
 
 {brief_content}

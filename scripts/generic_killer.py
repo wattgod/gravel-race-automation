@@ -112,9 +112,11 @@ def rewrite_with_claude(prompt: str) -> str | None:
         print("ERROR: ANTHROPIC_API_KEY not set")
         return None
 
+    model = os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5")
     body = json.dumps({
-        "model": "claude-sonnet-4-5-20250929",
-        "max_tokens": 300,
+        "model": model,
+        "max_tokens": 1400,
+        "output_config": {"effort": "low"},
         "messages": [{"role": "user", "content": prompt}],
     })
 
@@ -131,7 +133,12 @@ def rewrite_with_claude(prompt: str) -> str | None:
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
             result = json.loads(resp.read())
-            return result["content"][0]["text"].strip()
+            content = result.get("content", [])
+            text = next(
+                (b["text"] for b in content if b.get("type") == "text"),
+                content[0]["text"],
+            )
+            return text.strip()
     except Exception as e:
         print(f"  API error: {e}")
         return None

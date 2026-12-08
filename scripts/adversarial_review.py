@@ -58,7 +58,10 @@ If problems found: list each with:
 Be ruthless. Better to flag a false positive than miss real slop."""
 
 
-def review_race_json(json_path: str, model: str = "claude-haiku-4-20250414") -> dict:
+DEFAULT_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5")
+
+
+def review_race_json(json_path: str, model: str = DEFAULT_MODEL) -> dict:
     """Send race JSON through adversarial LLM review."""
     data = json.loads(Path(json_path).read_text())
 
@@ -73,16 +76,25 @@ def review_race_json(json_path: str, model: str = "claude-haiku-4-20250414") -> 
 
     response = client.messages.create(
         model=model,
-        max_tokens=2000,
+        max_tokens=3000,
+        output_config={"effort": "low"},
+        system=[{
+            "type": "text",
+            "text": HOSTILE_EDITOR_PROMPT,
+            "cache_control": {"type": "ephemeral"},
+        }],
         messages=[
             {
                 "role": "user",
-                "content": f"{HOSTILE_EDITOR_PROMPT}\n\n---\n\n{race_content}",
+                "content": race_content,
             }
         ],
     )
 
-    review_text = response.content[0].text.strip()
+    review_text = next(
+        (b.text for b in response.content if getattr(b, "type", None) == "text"),
+        response.content[0].text,
+    ).strip()
     is_clean = review_text.upper().startswith("CLEAN")
 
     return {
@@ -120,7 +132,7 @@ Rules:
 """
 
 
-def batch_review(directory: str, model: str = "claude-haiku-4-20250414") -> List[dict]:
+def batch_review(directory: str, model: str = DEFAULT_MODEL) -> List[dict]:
     """Review all JSON files in a directory."""
     results = []
     json_files = sorted(Path(directory).glob("*.json"))
@@ -152,8 +164,8 @@ if __name__ == "__main__":
     )
     parser.add_argument("--file", help="Single JSON file to review")
     parser.add_argument("--dir", help="Directory of JSON files to batch review")
-    parser.add_argument("--model", default="claude-haiku-4-20250414",
-                        help="Model to use (default: claude-haiku-4-20250414)")
+    parser.add_argument("--model", default=DEFAULT_MODEL,
+                        help=f"Model to use (default: {DEFAULT_MODEL})")
     parser.add_argument("--fix", action="store_true",
                         help="Generate fix prompt for issues found")
     parser.add_argument("--json-output", action="store_true",

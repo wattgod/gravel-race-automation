@@ -28,6 +28,7 @@ Usage:
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -55,7 +56,7 @@ REPORT_FILE = VERIFY_DIR / "last_run_report.json"
 REVIEW_QUEUE_FILE = VERIFY_DIR / "review_queue.json"
 INDEX_FILE = PROJECT_ROOT / "web" / "race-index.json"
 
-MODEL = "claude-haiku-4-5"
+MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5")
 MAX_SEARCHES_PER_RACE = 4
 
 # Fields agents verify, with auto-fix tolerance (relative unless noted).
@@ -206,7 +207,10 @@ def verify_race(client, slug):
             "max_uses": MAX_SEARCHES_PER_RACE,
             "blocked_domains": sorted(vg.SELF_DOMAINS),
         }],
-        output_config={"format": {"type": "json_schema", "schema": VERIFY_SCHEMA}},
+        output_config={
+            "effort": "low",
+            "format": {"type": "json_schema", "schema": VERIFY_SCHEMA},
+        },
         messages=[{"role": "user", "content": build_prompt(race)}],
     )
 

@@ -2,21 +2,21 @@
   "next_edition_date": null,
   "distance_mi": 29,
   "elevation_ft": null,
-  "registration_status": "closed",
+  "registration_status": "open",
   "registration_cost": null,
   "field_size": null,
-  "start_time": "8:30 AM",
+  "start_time": "10:00 AM",
   "official_site_confirmed": true,
   "location": "Boulder, CO",
   "aid_stations": null,
   "cutoff_time": null,
   "distances_offered": [
-    "6.6 miles",
-    "29 miles",
-    "58 miles",
-    "87 miles"
+    "6.6 mi",
+    "29 mi",
+    "58 mi",
+    "87 mi"
   ],
   "source_url_title": null,
   "extraction_model": "thinkingmachines/inkling-2-mini",
-  "extraction_cost_usd": 0.002856
+  "extraction_cost_usd": 0.00107016
 }

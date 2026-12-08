@@ -8,13 +8,13 @@
   "start_time": null,
   "official_site_confirmed": true,
   "location": "Massa Marittima, Tuscany, Italy",
-  "aid_stations": "2 feed stops",
+  "aid_stations": null,
   "cutoff_time": null,
   "distances_offered": [
-    "~100 km (~62 mi) Grinduro",
-    "Grindurito (shorter)"
+    "~62 mi",
+    "Grindurito"
   ],
   "source_url_title": "Italy - Grinduro",
   "extraction_model": "thinkingmachines/inkling-2-mini",
-  "extraction_cost_usd": 0.00135045
+  "extraction_cost_usd": 0.00111624
 }

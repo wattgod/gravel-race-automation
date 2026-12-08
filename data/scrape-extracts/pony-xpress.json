@@ -8,15 +8,15 @@
   "start_time": "9:00 AM",
   "official_site_confirmed": true,
   "location": "Cokedale, Colorado",
-  "aid_stations": 3,
+  "aid_stations": "3 (miles 25, 50, 75)",
   "cutoff_time": null,
   "distances_offered": [
-    "160K/100mile",
-    "85K/50mile",
-    "48K/30mile"
+    "100 mi",
+    "50 mi",
+    "30 mi"
   ],
   "source_url_title": "Race Details — Colorado Gravel Grinder Championships",
   "unverified_date": "2027-05-04",
   "extraction_model": "thinkingmachines/inkling-2-mini",
-  "extraction_cost_usd": 0.003200025
+  "extraction_cost_usd": 0.00254352
 }

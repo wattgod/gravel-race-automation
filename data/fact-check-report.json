@@ -101,8 +101,15 @@
   },
   {
     "slug": "d2r2",
-    "fields": {},
-    "summary": "NO_DATA"
+    "fields": {
+      "date_specific": {
+        "classification": "STALE_DATE",
+        "detail": "profile=2026: August 22 (SATURDAY, CONFIRMED — franklinlandtrust.org/d2r2/; 2027 not yet announced), scraped=2027-08-28",
+        "profile": "2026: August 22 (SATURDAY, CONFIRMED — franklinlandtrust.org/d2r2/; 2027 not yet announced)",
+        "scraped": "2027-08-28"
+      }
+    },
+    "summary": "STALE_DATE"
   },
   {
     "slug": "dirty-reiver",
@@ -118,13 +125,13 @@
     "slug": "falling-leaves-lahti",
     "fields": {
       "date_specific": {
-        "classification": "STALE_DATE",
-        "detail": "profile=2026: September 12 (Saturday); no 2027 Falling Leaves date published, scraped=2027-09-11",
-        "profile": "2026: September 12 (Saturday); no 2027 Falling Leaves date published",
+        "classification": "CONFIRM",
+        "detail": "profile=2027: September 11, scraped=2027-09-11",
+        "profile": "2027: September 11",
         "scraped": "2027-09-11"
       }
     },
-    "summary": "STALE_DATE"
+    "summary": "CONFIRM"
   },
   {
     "slug": "farmers-daughter",
@@ -179,9 +186,9 @@
     "fields": {
       "distance_mi": {
         "classification": "CONFIRM",
-        "detail": "profile=80.0, scraped=80.0, diff=0.0mi",
+        "detail": "profile=80.0, scraped=79.0, diff=1.0mi",
         "profile": 80,
-        "scraped": 80
+        "scraped": 79
       },
       "elevation_ft": {
         "classification": "CONFIRM",
@@ -228,15 +235,8 @@
   },
   {
     "slug": "grinduro",
-    "fields": {
-      "registration": {
-        "classification": "ENRICHABLE",
-        "detail": "scraped=coming_soon",
-        "profile": null,
-        "scraped": "coming_soon"
-      }
-    },
-    "summary": "ENRICHABLE"
+    "fields": {},
+    "summary": "NO_DATA"
   },
   {
     "slug": "grinduro-california",
@@ -299,15 +299,8 @@
   },
   {
     "slug": "hysk-gravel-classic-yakurai",
-    "fields": {
-      "start_time": {
-        "classification": "ENRICHABLE",
-        "detail": "scraped=06:30 AM",
-        "profile": null,
-        "scraped": "06:30 AM"
-      }
-    },
-    "summary": "ENRICHABLE"
+    "fields": {},
+    "summary": "NO_DATA"
   },
   {
     "slug": "jeroboam",
@@ -317,15 +310,9 @@
         "detail": "profile=186.0, scraped=186.0, diff=0.0mi",
         "profile": 186,
         "scraped": 186
-      },
-      "registration": {
-        "classification": "ENRICHABLE",
-        "detail": "scraped=open",
-        "profile": null,
-        "scraped": "open"
       }
     },
-    "summary": "ENRICHABLE"
+    "summary": "CONFIRM"
   },
   {
     "slug": "just-gravel",
@@ -349,8 +336,15 @@
   },
   {
     "slug": "ned-gravel",
-    "fields": {},
-    "summary": "NO_DATA"
+    "fields": {
+      "date_specific": {
+        "classification": "STALE_DATE",
+        "detail": "profile=2026: July 12 (Sunday, CONFIRMED — nedgravel.com; completed); 2027: July 11 (Sunday, PATTERN ESTIMATE — second Sunday of July, per 2026 date; official 2027 date not yet announced), scraped=2027-07-11",
+        "profile": "2026: July 12 (Sunday, CONFIRMED — nedgravel.com; completed); 2027: July 11 (Sunday, PATTERN ESTIMATE — second Sunday of July, per 2026 date; official 2027 date not yet announced)",
+        "scraped": "2027-07-11"
+      }
+    },
+    "summary": "STALE_DATE"
   },
   {
     "slug": "niseko-gravel",
@@ -414,7 +408,42 @@
     "summary": "CONFIRM"
   },
   {
+    "slug": "ruby-roubaix",
+    "fields": {
+      "distance_mi": {
+        "classification": "CONFIRM",
+        "detail": "profile=62.0, scraped=62.0, diff=0.0mi",
+        "profile": 62,
+        "scraped": 62
+      },
+      "elevation_ft": {
+        "classification": "CONFIRM",
+        "detail": "profile=4365.0, scraped=4365.0, diff=0ft",
+        "profile": 4365,
+        "scraped": 4365
+      }
+    },
+    "summary": "CONFIRM"
+  },
+  {
+    "slug": "santa-fe-century-gravelon",
+    "fields": {
+      "distance_mi": {
+        "classification": "CONFIRM",
+        "detail": "profile=54.0, scraped=54.0, diff=0.0mi",
+        "profile": 54,
+        "scraped": 54
+      }
+    },
+    "summary": "CONFIRM"
+  },
+  {
     "slug": "sea-otter-gravel",
+    "fields": {},
+    "summary": "NO_DATA"
+  },
+  {
+    "slug": "serenissima-gravel",
     "fields": {},
     "summary": "NO_DATA"
   },
@@ -422,6 +451,18 @@
     "slug": "seven",
     "fields": {},
     "summary": "NO_DATA"
+  },
+  {
+    "slug": "spring-valley-100",
+    "fields": {
+      "distance_mi": {
+        "classification": "CONFIRM",
+        "detail": "profile=102.0, scraped=100.0, diff=2.0mi",
+        "profile": 102,
+        "scraped": 100
+      }
+    },
+    "summary": "CONFIRM"
   },
   {
     "slug": "steamboat-gravel",
@@ -439,6 +480,11 @@
       }
     },
     "summary": "CONFIRM"
+  },
+  {
+    "slug": "the-insayner",
+    "fields": {},
+    "summary": "NO_DATA"
   },
   {
     "slug": "torino-nice-rally",
@@ -461,19 +507,13 @@
         "scraped": 98400
       },
       "date_specific": {
-        "classification": "STALE_DATE",
-        "detail": "profile=TBD — official event window is 28 May through 6 June 2027; exact race start date is not yet separated from accreditation, scraped=2027-05-28",
-        "profile": "TBD — official event window is 28 May through 6 June 2027; exact race start date is not yet separated from accreditation",
+        "classification": "CONFIRM",
+        "detail": "profile=2027: May 28, scraped=2027-05-28",
+        "profile": "2027: May 28",
         "scraped": "2027-05-28"
-      },
-      "registration": {
-        "classification": "ENRICHABLE",
-        "detail": "scraped=open",
-        "profile": null,
-        "scraped": "open"
       }
     },
-    "summary": "STALE_DATE"
+    "summary": "CONFIRM"
   },
   {
     "slug": "transcontinental-race",
@@ -491,13 +531,13 @@
     "slug": "unbound-100",
     "fields": {
       "date_specific": {
-        "classification": "STALE_DATE",
-        "detail": "profile=2026: May 30 (SATURDAY, CONFIRMED, ~103mi/4,373ft per that year's route — unboundgravel.com/results); 2027 dates within the June 3-6, 2027 event weekend not yet announced, per unboundgravel.com ('2027 routes are in the works'), scraped=2027-06-05",
-        "profile": "2026: May 30 (SATURDAY, CONFIRMED, ~103mi/4,373ft per that year's route — unboundgravel.com/results); 2027 dates within the June 3-6, 2027 event weekend not yet announced, per unboundgravel.com ('2027 routes are in the works')",
+        "classification": "CONFIRM",
+        "detail": "profile=2027: June 5, scraped=2027-06-05",
+        "profile": "2027: June 5",
         "scraped": "2027-06-05"
       }
     },
-    "summary": "STALE_DATE"
+    "summary": "CONFIRM"
   },
   {
     "slug": "unbound-200",
@@ -506,6 +546,18 @@
   },
   {
     "slug": "vermont-overland",
+    "fields": {
+      "date_specific": {
+        "classification": "STALE_DATE",
+        "detail": "profile=2026: August 15; 2027 date not yet announced, scraped=2027-08-21",
+        "profile": "2026: August 15; 2027 date not yet announced",
+        "scraped": "2027-08-21"
+      }
+    },
+    "summary": "STALE_DATE"
+  },
+  {
+    "slug": "wollombi-gravel-fest",
     "fields": {},
     "summary": "NO_DATA"
   },
@@ -523,6 +575,18 @@
         "detail": "profile=10000.0, scraped=10000.0, diff=0ft",
         "profile": 10000,
         "scraped": 10000
+      }
+    },
+    "summary": "CONFIRM"
+  },
+  {
+    "slug": "wyscig-niepolomice",
+    "fields": {
+      "distance_mi": {
+        "classification": "CONFIRM",
+        "detail": "profile=61.5, scraped=62.0, diff=0.5mi",
+        "profile": 61.5,
+        "scraped": 62
       }
     },
     "summary": "CONFIRM"

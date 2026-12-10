@@ -1,5 +1,5 @@
 {
- "generated_from_eligibility": "2026-12-01",
+ "generated_from_eligibility": "2026-12-10",
  "engine_sha256": "b57400ca2ae0fb8b339d1aeb608b16f20411f4f11d3fcdc8ade36e5e19dc06f7",
  "races": {
   "114-gravel-race": {
@@ -46,13 +46,8 @@
    "status": "no bundle"
   },
   "bear-howard-gravel": {
-   "status": "flagged",
-   "flags": [
-    {
-     "kind": "edition",
-     "text": "Ride with GPS route, last updated 2024; edition not confirmed"
-    }
-   ]
+   "status": "eligible",
+   "flags": []
   },
   "beaver-dam-gravel-grinder": {
    "status": "held"
@@ -139,7 +134,8 @@
    "status": "no bundle"
   },
   "bwr-north-carolina": {
-   "status": "no bundle"
+   "status": "eligible",
+   "flags": []
   },
   "camp-michaux-gravel-grinder": {
    "status": "eligible",
@@ -152,7 +148,8 @@
    "status": "no bundle"
   },
   "cedar-blitz": {
-   "status": "held"
+   "status": "flagged",
+   "flags": []
   },
   "cheaha-challenge": {
    "status": "no bundle"
@@ -179,7 +176,7 @@
    "status": "no bundle"
   },
   "clarkes-gambit": {
-   "status": "no bundle"
+   "status": "held"
   },
   "coast-to-coast": {
    "status": "no bundle"
@@ -212,13 +209,8 @@
    "status": "held"
   },
   "crusher-in-the-tushar": {
-   "status": "flagged",
-   "flags": [
-    {
-     "kind": "edition",
-     "text": "Ride with GPS route, last updated 2021; edition not confirmed"
-    }
-   ]
+   "status": "eligible",
+   "flags": []
   },
   "crystal-bear": {
    "status": "no bundle"
@@ -309,7 +301,7 @@
    "status": "no bundle"
   },
   "farmers-daughter": {
-   "status": "flagged",
+   "status": "eligible",
    "flags": []
   },
   "fast-fitty": {
@@ -356,13 +348,8 @@
    "status": "no bundle"
   },
   "glengarry-games-gravel-run": {
-   "status": "flagged",
-   "flags": [
-    {
-     "kind": "edition",
-     "text": "Ride with GPS route, last updated 2025; edition not confirmed"
-    }
-   ]
+   "status": "eligible",
+   "flags": []
   },
   "glenwood-gravel": {
    "status": "flagged",
@@ -463,13 +450,8 @@
    "status": "no bundle"
   },
   "gravel-unravel-bon-jon-pass-out": {
-   "status": "flagged",
-   "flags": [
-    {
-     "kind": "edition",
-     "text": "Ride with GPS route, last updated 2026; edition not confirmed"
-    }
-   ]
+   "status": "eligible",
+   "flags": []
   },
   "gravel-unravel-why-not-chee": {
    "status": "no bundle"
@@ -490,13 +472,8 @@
    "status": "no bundle"
   },
   "gray-duck-grit": {
-   "status": "flagged",
-   "flags": [
-    {
-     "kind": "edition",
-     "text": "Ride with GPS route, last updated 2026; edition not confirmed"
-    }
-   ]
+   "status": "eligible",
+   "flags": []
   },
   "great-otway-gravel-grind": {
    "status": "no bundle"
@@ -599,12 +576,7 @@
   },
   "hysk-gravel-classic-yakurai": {
    "status": "flagged",
-   "flags": [
-    {
-     "kind": "edition",
-     "text": "Ride with GPS route, last updated 2026; edition not confirmed"
-    }
-   ]
+   "flags": []
   },
   "iceman-cometh": {
    "status": "held"
@@ -675,13 +647,8 @@
    "status": "no bundle"
   },
   "leadville-100": {
-   "status": "flagged",
-   "flags": [
-    {
-     "kind": "edition",
-     "text": "Ride with GPS route, last updated 2026; edition not confirmed"
-    }
-   ]
+   "status": "eligible",
+   "flags": []
   },
   "little-apple-100": {
    "status": "no bundle"
@@ -894,12 +861,7 @@
   },
   "raid-rockingham": {
    "status": "flagged",
-   "flags": [
-    {
-     "kind": "edition",
-     "text": "Ride with GPS route, last updated 2023; edition not confirmed"
-    }
-   ]
+   "flags": []
   },
   "rasputitsa": {
    "status": "no bundle"
@@ -998,13 +960,8 @@
    "status": "no bundle"
   },
   "spirit-world-100": {
-   "status": "flagged",
-   "flags": [
-    {
-     "kind": "edition",
-     "text": "Ride with GPS route, last updated 2025; edition not confirmed"
-    }
-   ]
+   "status": "eligible",
+   "flags": []
   },
   "spotted-horse-ultra": {
    "status": "no bundle"

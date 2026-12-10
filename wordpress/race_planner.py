@@ -179,7 +179,7 @@ def outlook_head_tags(inline: bool = False) -> str:
 
 
 def build_finish_outlook(config: dict | None, *, embedded: bool = False) -> str:
-    if (not config or config["visitor_sets_effort"] or not re.fullmatch(r"\d{4} route", config["edition_short"])):
+    if not config or not re.fullmatch(r"\d{4} route", config["edition_short"]):
         return ""
     runtime = {key: config[key] for key in (
         "course_url", "engine_url", "core_url", "worker_url", "visitor_sets_effort", "brackets"
@@ -203,6 +203,7 @@ def build_finish_outlook(config: dict | None, *, embedded: bool = False) -> str:
         config=json.dumps(runtime, separators=(",", ":")).replace("<", r"\u003c"),
         edition=_esc(config["edition_short"]), race=_esc(config["race"]),
         target=_esc(config["target_line"]), weather=_esc(config["weather_line"]), signup=signup,
+        effort_field=EFFORT_FIELD if config["visitor_sets_effort"] else "",
         planner_href=f'/race/{config["slug"]}/#finish-time' if embedded else "#finish-time",
     )
 
@@ -309,6 +310,12 @@ def _course_summary(slug: str) -> dict:
 # The visitor_sets_effort flag, in the page's words: no default effort is
 # modelled for this course, so the visitor types the one they will ride.
 EFFORT_FLAG_NOTE = "no default effort for this course: type the effort you plan to ride"
+
+
+# Shown in the hero only on those courses; empty until the rider types an effort, so no time is shown before then.
+EFFORT_FIELD = ('<label class="gg-sim-field gg-sim-field--if"><span class="gg-sim-fl">Race effort</span>'
+                '<span class="gg-sim-in"><input name="if" inputmode="decimal" autocomplete="off" '
+                'aria-label="Effort you plan to ride, as intensity factor"><em>IF</em></span></label>\n')
 
 
 def _edition_line(summary: dict, flags: list[dict]) -> str:

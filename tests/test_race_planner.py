@@ -654,11 +654,25 @@ def test_finish_outlook_shares_the_published_course_and_engine(tmp_path):
     assert "The 2027 route isn&#x27;t published yet." in embed
 
 
-def test_finish_outlook_leaves_unreviewed_courses_and_unconfirmed_editions_alone():
+def test_finish_outlook_leaves_unconfirmed_editions_and_flagged_effort_alone():
     cfg = config(page("unbound-200"))
-    assert not race_planner.build_finish_outlook({**cfg, "slug": "unbound-100"})
+    assert race_planner.build_finish_outlook({**cfg, "slug": "unbound-100"})
     assert not race_planner.build_finish_outlook({**cfg, "edition_short": "route edition not confirmed"})
     assert not race_planner.build_finish_outlook({**cfg, "visitor_sets_effort": True})
+
+
+def test_every_checked_course_gets_the_finish_outlook_above_its_profile():
+    shown = checked = 0
+    for slug in json.loads(race_planner.STATUS_PATH.read_text())["races"]:
+        rd = load_race_data(ROOT / "race-data" / f"{slug}.json")
+        cfg = race_planner.planner_config(rd, False)
+        if not cfg:
+            continue
+        ok = not cfg["visitor_sets_effort"] and re.fullmatch(r"\d{4} route", cfg["edition_short"])
+        checked += bool(ok)
+        shown += bool(race_planner.build_finish_outlook(cfg))
+        assert bool(race_planner.build_finish_outlook(cfg)) == bool(ok), slug
+    assert checked > 1 and shown == checked
 
 
 def test_planner_config_gates_outlook_signup_on_show_offer():

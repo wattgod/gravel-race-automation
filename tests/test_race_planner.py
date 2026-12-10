@@ -654,11 +654,25 @@ def test_finish_outlook_shares_the_published_course_and_engine(tmp_path):
     assert "The 2027 route isn&#x27;t published yet." in embed
 
 
-def test_finish_outlook_leaves_unconfirmed_editions_and_flagged_effort_alone():
+def test_finish_outlook_leaves_unconfirmed_editions_alone():
     cfg = config(page("unbound-200"))
     assert race_planner.build_finish_outlook({**cfg, "slug": "unbound-100"})
     assert not race_planner.build_finish_outlook({**cfg, "edition_short": "route edition not confirmed"})
-    assert not race_planner.build_finish_outlook({**cfg, "visitor_sets_effort": True})
+
+
+def test_finish_outlook_asks_for_effort_only_where_no_default_is_modelled():
+    """Outside 3-9 h there is no default effort: the hero asks for one and shows no time until it is typed."""
+    cfg = config(page("unbound-200"))
+    plain = race_planner.build_finish_outlook(cfg)
+    asks = race_planner.build_finish_outlook({**cfg, "visitor_sets_effort": True})
+    assert 'name="if"' not in plain
+    field = re.search(r'<input name="if"[^>]*>', asks).group(0)
+    assert "value=" not in field and "placeholder" not in field  # no effort is suggested
+    runtime = json.loads(re.search(r'class="gg-sim-config">(.*?)</script>', asks).group(1))
+    assert runtime["visitor_sets_effort"] is True
+    js = race_planner.OUTLOOK_JS.read_text()
+    assert "if (cfg.visitor_sets_effort && IF == null) return { ask: true };" in js
+    assert "rider(inp.ftp, inp.kg, inp.IF)" in js
 
 
 def test_every_checked_course_gets_the_finish_outlook_above_its_profile():
@@ -668,7 +682,7 @@ def test_every_checked_course_gets_the_finish_outlook_above_its_profile():
         cfg = race_planner.planner_config(rd, False)
         if not cfg:
             continue
-        ok = not cfg["visitor_sets_effort"] and re.fullmatch(r"\d{4} route", cfg["edition_short"])
+        ok = re.fullmatch(r"\d{4} route", cfg["edition_short"])
         checked += bool(ok)
         shown += bool(race_planner.build_finish_outlook(cfg))
         assert bool(race_planner.build_finish_outlook(cfg)) == bool(ok), slug

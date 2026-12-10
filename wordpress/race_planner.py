@@ -48,8 +48,10 @@ UI_JS = JS_DIR / "gg-planner.js"
 OUTLOOK_JS = JS_DIR / "gg-finish-outlook.js"
 OUTLOOK_CSS = JS_DIR / "gg-finish-outlook.css"
 OUTLOOK_TEMPLATE = JS_DIR / "gg-finish-outlook.html"
-# Launch one course at a time after checking its public route and effort model.
-OUTLOOK_RACES = frozenset({"unbound-200"})
+# The finish-time simulator runs above the profile on every race whose course passes the
+# checks in build_finish_outlook (published route edition, effort model not flagged).
+# The embeddable copy, used off the race page, is still Unbound only.
+EMBED_RACES = frozenset({"unbound-200"})
 
 ASSET_DIR = "planner"            # under the race output's assets/
 ASSET_URL = "/race/assets/planner"
@@ -177,8 +179,7 @@ def outlook_head_tags(inline: bool = False) -> str:
 
 
 def build_finish_outlook(config: dict | None, *, embedded: bool = False) -> str:
-    if (not config or config["slug"] not in OUTLOOK_RACES
-            or config["visitor_sets_effort"] or not re.fullmatch(r"\d{4} route", config["edition_short"])):
+    if (not config or config["visitor_sets_effort"] or not re.fullmatch(r"\d{4} route", config["edition_short"])):
         return ""
     runtime = {key: config[key] for key in (
         "course_url", "engine_url", "core_url", "worker_url", "visitor_sets_effort", "brackets"
@@ -207,7 +208,7 @@ def build_finish_outlook(config: dict | None, *, embedded: bool = False) -> str:
 
 
 def write_finish_outlook_embed(output_dir: Path, rd: dict) -> None:
-    if rd["slug"] not in OUTLOOK_RACES:
+    if rd["slug"] not in EMBED_RACES:
         return
     config = planner_config(rd, False)
     widget = build_finish_outlook(config, embedded=True)
@@ -245,8 +246,7 @@ def write_planner_assets(output_dir: Path, slugs) -> list[str]:
     files = {_hashed(src): src.read_bytes() for src in (ENGINE_JS, CORE_JS, WORKER_JS, UI_JS)}
     files.update({_hashed(course_path(s)): course_path(s).read_bytes() for s in shown})
     files[_css_name()] = get_race_planner_css().encode("utf-8")
-    if OUTLOOK_RACES.intersection(shown):
-        files.update({_hashed(src): src.read_bytes() for src in (OUTLOOK_JS, OUTLOOK_CSS)})
+    files.update({_hashed(src): src.read_bytes() for src in (OUTLOOK_JS, OUTLOOK_CSS)})
     for name, data in files.items():
         stem, suffix = name.split(".", 1)[0], Path(name).suffix
         for old in dst.glob(f"{stem}.*{suffix}"):

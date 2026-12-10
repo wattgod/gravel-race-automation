@@ -50,6 +50,11 @@ DIM_SHORT = {
 }
 
 
+
+def _own(name: str) -> str:
+    """'The Mid South' after 'Your' or 'My' reads 'Your Mid South'."""
+    return name[4:] if name.startswith('The ') else name
+
 def esc(text) -> str:
     if text is None:
         return ''
@@ -484,7 +489,7 @@ def build_yours_card(rd: dict, *, planner_route: str | None, plan_href: str | No
     section_name = "endure-plan" if endure else ("endure-fallback" if (fallback_href and not plan_href) else "custom-plan")
     section = f' data-measure-section="{section_name}"' if (plan_href or fallback_href) else ''
     return f'''<div class="gg-cd-card gg-cd-yours" id="plan"{section}>
-    <div class="gg-cd-lab">Your {esc(rd['name'])}</div>
+    <div class="gg-cd-lab">Your {esc(_own(rd['name']))}</div>
     {''.join(parts)}
   </div>'''
 
@@ -506,7 +511,7 @@ def build_route_bar(stops: list[tuple[str, str, str]], plan_label: str | None) -
         left = 4 + (92 * i / (n - 1) if n > 1 else 46)
         links.append(f'<a href="#{esc(anchor)}" style="left:{left:.1f}%" data-cd-stop="{esc(anchor)}">'
                      f'<i></i><span>{esc(label)}</span>{f"<small>{esc(count)}</small>" if count else ""}</a>')
-    cta = (f'<a class="gg-cd-cta" href="#plan" data-cta="route_bar_plan">My {esc(plan_label)} plan</a>'
+    cta = (f'<a class="gg-cd-cta" href="#plan" data-cta="route_bar_plan">My {esc(_own(plan_label))} plan</a>'
            if plan_label else '')
     return f'''<nav class="gg-cd-route" aria-label="On this page" data-measure-section="route-bar">
   <span class="gg-cd-count">{n} SECTIONS</span>

@@ -611,13 +611,14 @@ PAGE_CACHE = RESEARCH_DIR / ".pages"  # gitignored page text, so a re-check spen
 _MONTH_WORD = (r"(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?"
                r"|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)")
 _CLAIM_DATE = re.compile(r"\b" + _MONTH_WORD + r"\.?\s+(\d{1,2})(?:\s*[–-]\s*(\d{1,2}))?\b(?:,\s*(\d{4}))?")
-_CLAIM_DIST = re.compile(r"(?<![\d.,])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(km|mi|m)\b")
-_PAGE_NUM = re.compile(r"(?<![\d.,])(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)\s*"
-                       r"(kilometers|kilometres|km|k|miles|mi|meters|metres|m|feet|ft)\b", re.I)
-_UNIT = {"km": ("dist", 1.0), "k": ("dist", 1.0), "kilometers": ("dist", 1.0), "kilometres": ("dist", 1.0),
-         "mi": ("dist", 1.609344), "miles": ("dist", 1.609344),
-         "m": ("climb", 1.0), "meters": ("climb", 1.0), "metres": ("climb", 1.0),
-         "ft": ("climb", 0.3048), "feet": ("climb", 0.3048)}
+_CLAIM_DIST = re.compile(r"(?<![\d.,])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(km|miles|mi|feet|ft|m)\b")
+_PAGE_NUM = re.compile(r"(?<![\d.,])(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)\s*-?\s*"
+                       r"(kilometers?|kilometres?|km|k|miles?|mi|meters?|metres?|m|feet|foot|ft)\b", re.I)
+_UNIT = {"km": ("dist", 1.0), "k": ("dist", 1.0), "kilometer": ("dist", 1.0), "kilometers": ("dist", 1.0),
+         "kilometre": ("dist", 1.0), "kilometres": ("dist", 1.0),
+         "mi": ("dist", 1.609344), "mile": ("dist", 1.609344), "miles": ("dist", 1.609344),
+         "m": ("climb", 1.0), "meter": ("climb", 1.0), "meters": ("climb", 1.0), "metre": ("climb", 1.0),
+         "metres": ("climb", 1.0), "ft": ("climb", 0.3048), "foot": ("climb", 0.3048), "feet": ("climb", 0.3048)}
 
 
 def _external(url: str) -> bool:
@@ -686,6 +687,7 @@ def _page_number(raw: str) -> float:
 
 def page_says(claim: dict, text: str) -> str:
     """The stretch of page text that states the claim, or "" when the page doesn't."""
+    text = re.sub(r"[*_\\]", " ", text)  # Markdown emphasis and escapes: "_5-7 february_" reads as words
     if claim["kind"] == "date":
         m, d = claim["month"], claim["day"]
         mon, day = _month_re(m), rf"0?{d}(?:st|nd|rd|th)?"
@@ -860,8 +862,9 @@ def leads(since: date, until: date, *, max_cost: float | None) -> tuple[list[dic
                 when = _hit_date(row["date"]) if row["date"] else None
                 if when and not since <= when <= until:
                     continue
-                blob = f"{row['title']} {row['snippet']}".lower()
-                slug = next((s for n, s in names.items() if n.lower() in blob), "")
+                blob = f"{row['title']} {row['snippet']}"
+                slug = next((s for n, s in names.items()
+                             if re.search(r"(?<!\w)%s(?!\w)" % re.escape(n), blob, re.I)), "")
                 found.append(row | {"race": slug, "date": when.isoformat() if when else ""})
     found.sort(key=lambda r: r["date"], reverse=True)  # newest first, undated last
     found.sort(key=lambda r: not r["race"])  # races we cover first

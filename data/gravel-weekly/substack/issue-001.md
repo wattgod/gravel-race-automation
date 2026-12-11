@@ -15,6 +15,12 @@ Life Time retired the Tushar, Battenkill got its UCI race back, and the 2027 cal
 - Life Time retired [Crusher in the Tushar](https://gravelgodcycling.com/race/crusher-in-the-tushar/). Cycling West reported it on Nov 5, from Life Time's email to past riders, and forest fires had already cancelled 2024 and 2026 ([cyclingwest.com](https://www.cyclingwest.com/news/crusher-in-the-tushar-cancelled-permanently-by-life-time/)). So July 12, 2025 was the last one, and nobody on the start line knew it ([2025 results](https://www.cyclingwest.com/racing/gravel-racing/sarah-sturm-and-zach-calton-top-2025-crusher-in-the-tushar-report-results-and-photos/)).
 - [TransRockies Gravel Royale](https://gravelgodcycling.com/race/transrockies-gravel-royale/) ran its final edition in August 2025. ([cyclingmagazine.ca](https://cyclingmagazine.ca/gravel/final-gravel-royale-crowns-overall-champions-in-style/))
 
+## New for 2027
+
+- The [UCI Gravel World Championships](https://gravelgodcycling.com/race/uci-gravel-worlds/) go to France's Haute-Savoie. Elite men race Aug 26 over 130 km with 3,800 m of climbing, elite women Aug 27 over 110 km with 3,400 m. Three laps out of Pré-la-Joux, right by the Swiss border. That's a mountain race with gravel on it. ([cyclingnews.com](https://cyclingnews.com/pro-cycling/racing/a-truly-mountainous-route-revealed-for-2027-uci-gravel-world-championships-in-haute-savoie))
+- Sunlight Gravel is new: Sat July 31, 2027 at Sunlight Mountain Resort near Glenwood Springs, Colorado, from TransRockies, the crew behind Gravel Royale. Three routes from 29 to 87 miles, and the long one climbs nearly 11,000 ft. ([cyclingwest.com](https://cyclingwest.com/gravel-biking/sunlight-gravel-to-debut-near-glenwood-springs-in-july-2027))
+- [BWR Utah](https://gravelgodcycling.com/race/bwr-cedar-city/) and Borderlands Gravel, in Douglas on the Arizona-Mexico border, join the UCI Gravel World Series in 2027. With [Highlands Gravel](https://gravelgodcycling.com/race/highlands-gravel-classic/) back on it, that's three US stops. ([velo.outsideonline.com](https://velo.outsideonline.com/gravel/uci-announces-borderlands-gravel))
+
 ## 2027 dates, locked
 
 - [CIRREM](https://gravelgodcycling.com/race/cirrem/): Sat Feb 27. Iowa, February, 100k. Bring the good gloves. ([cirrem.com](https://cirrem.com/))

@@ -98,13 +98,19 @@ def one_claim(fact: str) -> dict:
     ("Sep 5", "GRANADA / ALMERIA, SPAIN 05.SEP.2027"),
     ("Feb 5–7", "SANTA VALL (Spain) 5-7 february 2027"),
     ("Jun 25–27", "STEAMBOAT SPRINGS, CO June 25-27, 2027"),
-    ("Oct 16", "100M | 50M OCT 16, 2027"),
+    ("Oct 16", "100M \\| 50M **OCT 16, 2027** [LEARN MORE]"),
+    ("Feb 5–7", "[SANTA VALL (Spain)\\\n    \\\n    _5-7 february 2027_](https://www.santavall.com/)"),
+    ("Sep 11", "THE RIVER (Belgium)\\\n    _11 september_](https://therivergravel.com/)"),
     ("Sep 17–18", "Montana: September 17 - 18, 2027"),
     ("Aug 28", "race day 2027-08-28"),
     ("800 km", "THE WILDEST GRAVEL CHALLENGE 800km +16.000m"),
     ("16,000 m of climbing", "800km +16.000m across"),
     ("99 km", "Distance 99.1 km"),
     ("99 km", "61.6 mi, 4,500 ft"),
+    ("87 miles", "from the 29-mile Ascent to the 87-mile Summit"),
+    ("nearly 11,000 ft of climbing", "packs nearly 11,000 feet of climbing"),
+    ("130 km", "on a 130km (80.5-mile) alpine route"),
+    ("3,800 m", "adding up to 3,800 metres (12,400 feet) of climbing"),
 ])
 def test_page_says_reads_dates_and_distances_the_ways_sites_write_them(fact, page):
     assert gw.page_says(one_claim(fact), page)
@@ -174,6 +180,13 @@ def test_a_page_that_answers_404_counts_as_not_loaded(monid, desk, monkeypatch):
     assert gw.load_research(issue)["pages"]["https://a.org/"]["error"] == "the page answered HTTP 404"
 
 
+def test_charge_reads_monids_micro_dollar_billing():
+    run = {"status": "COMPLETED", "billing": {"reportedCost": {"currency": "USD", "value": 1000, "unit": "MICRO_DOLLAR"}}}
+    assert monid_cli.charged_usd(run, 0.5) == 0.001
+    assert monid_cli.charged_usd({"cost": {"value": 0.2}}, 0.5) == 0.2
+    assert monid_cli.charged_usd({"status": "COMPLETED"}, 0.5) == 0.5
+
+
 def test_http_status_and_search_dates_come_out_of_nested_output():
     assert monid_cli.http_status({"data": {"markdown": "x", "metadata": {"statusCode": 403}}}) == 403
     assert monid_cli.http_status({"markdown": "x"}) == 0
@@ -238,16 +251,18 @@ def test_missing_cli_and_unset_endpoints_say_what_to_do(monkeypatch, tmp_path):
 
 def test_leads_keep_window_news_tag_our_races_and_drop_strava(monid, desk, monkeypatch):
     set_reply, _ = monid
-    monkeypatch.setattr(gw, "race_names", lambda: {"Unbound Gravel": "unbound-200"})
+    monkeypatch.setattr(gw, "race_names", lambda: {"Unbound Gravel": "unbound-200", "NED Gravel": "ned-gravel"})
     set_reply(search={"gravel race cancelled": [
         {"url": "https://news.example/unbound", "title": "Unbound Gravel moves its date", "date": "2026-12-14"},
         {"url": "https://news.example/old", "title": "Unbound Gravel 2025 recap", "date": "2026-10-01"},
         {"url": "https://www.strava.com/clubs/x", "title": "Club ride", "date": "2026-12-14"},
         {"url": "https://gravelgodcycling.com/race/x/", "title": "Our page", "date": "2026-12-14"},
         {"url": "https://news.example/new-race", "title": "A new race in Ohio", "date": "2 days ago"},
+        {"url": "https://news.example/uci", "title": "The UCI announced gravel dates", "date": "2026-12-13"},
     ]})
     found, spent = gw.leads(date(2026, 12, 12), date(2026, 12, 18), max_cost=None)
     assert [(r["url"], r["race"]) for r in found] == [("https://news.example/unbound", "unbound-200"),
+                                                    ("https://news.example/uci", ""),
                                                     ("https://news.example/new-race", "")]
     assert spent == 0.01
 

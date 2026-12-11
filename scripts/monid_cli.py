@@ -113,6 +113,20 @@ def load_endpoints(path: Path) -> dict:
     return cfg
 
 
+def charged_usd(run: object, listed: float) -> float:
+    """What a finished run cost: Monid's reported charge (micro-dollars) when present, else the listed price."""
+    if not isinstance(run, dict):
+        return listed
+    cost = run.get("cost")
+    if isinstance(cost, dict) and "value" in cost:
+        return float(cost["value"])
+    reported = (run.get("billing") or {}).get("reportedCost") or {}
+    if "value" in reported:
+        value = float(reported["value"])
+        return value / 1_000_000 if reported.get("unit") == "MICRO_DOLLAR" else value
+    return listed
+
+
 class Budget:
     """A spend cap for one command. Each run reserves its listed price first and
     settles to what Monid charged, so parallel runs can't overshoot the cap."""
@@ -140,8 +154,7 @@ class Budget:
             with self._lock:  # nothing ran, or it failed before a charge we can see
                 self.spent -= price
             raise
-        cost = data.get("cost") if isinstance(data, dict) else None
-        charged = float(cost.get("value", price) if isinstance(cost, dict) else cost if cost is not None else price)
+        charged = charged_usd(data, price)
         status = str(data.get("status") or "COMPLETED") if isinstance(data, dict) else "COMPLETED"
         with self._lock:
             self.spent += charged - price

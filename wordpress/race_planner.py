@@ -318,12 +318,22 @@ EFFORT_FIELD = ('<label class="gg-sim-field gg-sim-field--if"><span class="gg-si
                 'aria-label="Effort you plan to ride, as intensity factor"><em>IF</em></span></label>\n')
 
 
+def _is_rwgps(route_url: str) -> bool:
+    """Ride with GPS route, or the organizer's own GPX file (bbs-race-dataset gpx_url, 2026-12-11)."""
+    return "ridewithgps.com/" in (route_url or "")
+
+
+def _route_source(route_url: str) -> str:
+    """Where the course came from, in the page's words."""
+    return "the race's public Ride with GPS route" if _is_rwgps(route_url) else "the organizer's published GPX file"
+
+
 def _edition_line(summary: dict, flags: list[dict]) -> str:
-    """'2025 route' or the flag text when the edition is not confirmed."""
+    """'2025 route (Ride with GPS)', '2025 route (organizer GPX)', or the flag text when the edition is not confirmed."""
     for flag in flags:
         if flag["kind"] == "edition":
             return flag["text"]
-    return f"{summary['edition_year']} route (Ride with GPS)"
+    return f"{summary['edition_year']} route ({'Ride with GPS' if _is_rwgps(summary['route_url']) else 'organizer GPX'})"
 
 
 def _target_line(summary: dict, flags: list[dict]) -> str:
@@ -380,6 +390,7 @@ def planner_config(rd: dict, show_offer: bool) -> dict | None:
         "discipline": discipline,
         "race": str(rd.get("name") or slug),
         "route_url": _route_link(rd, summary["route_url"]),
+        "route_source": _route_source(summary["route_url"]),
         "status": entry["status"],
         "course_url": f"{ASSET_URL}/{_hashed(course_path(slug))}",
         "worker_url": f"{ASSET_URL}/{names['worker']}",

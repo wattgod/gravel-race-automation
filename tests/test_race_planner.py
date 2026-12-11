@@ -697,3 +697,16 @@ def test_planner_config_gates_outlook_signup_on_show_offer():
     cfg_shown = race_planner.planner_config(rd, show_offer=True)
     assert cfg_shown["offer"] is not None
     assert cfg_shown["outlook_signup"].startswith("https://endurelabs.app/sign-up?")
+
+
+def test_gpx_course_names_its_source_where_ride_with_gps_courses_do():
+    """An organizer GPX course (bbs-race-dataset gpx_url) says so; it is never called a Ride with GPS route."""
+    gpx = {"edition_year": 2026, "route_url": "https://organizer.example/2026-Course-LC.gpx"}
+    rwgps = {"edition_year": 2026, "route_url": "https://ridewithgps.com/routes/123"}
+    assert race_planner._edition_line(gpx, []) == "2026 route (organizer GPX)"
+    assert race_planner._edition_line(rwgps, []) == "2026 route (Ride with GPS)"
+    assert race_planner._route_source(gpx["route_url"]) == "the organizer's published GPX file"
+    assert race_planner._route_source(rwgps["route_url"]) == "the race's public Ride with GPS route"
+    flag = [{"kind": "edition", "text": "Organizer GPX file, dated 2025; edition not confirmed"}]
+    assert race_planner._edition_line(gpx, flag) == flag[0]["text"]
+    assert "cfg.route_source" in (race_planner.JS_DIR / "gg-planner.js").read_text()

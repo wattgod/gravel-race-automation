@@ -801,7 +801,7 @@ def _cache_file(url: str) -> Path:
     return PAGE_CACHE / (hashlib.sha256(url.encode()).hexdigest()[:20] + ".txt")
 
 
-def fetch_pages(urls: list[str], budget, endpoint: dict, workers: int = 8) -> dict[str, str]:
+def fetch_pages(urls: list[str], budget, endpoint: dict, workers: int = 16) -> dict[str, str]:
     """Page text for each URL through Monid, in parallel; "" plus the error for a page that fails."""
     from concurrent.futures import ThreadPoolExecutor
     from monid_cli import MonidError, all_text, http_status
@@ -1020,7 +1020,7 @@ def scan(since: date, until: date, *, max_cost: float | None, transcripts: int |
             return src, [], f"{exc.code}: {exc.message}"[:200]
 
     rows, coverage, seen = [], [], set()
-    with ThreadPoolExecutor(8) as pool:
+    with ThreadPoolExecutor(len(sources)) as pool:  # one wave: the slow social reads take ~15 s each
         for src, recs, error in pool.map(one, sources):
             match = re.compile(src["match"], re.I) if src.get("match") else None
             kept = 0

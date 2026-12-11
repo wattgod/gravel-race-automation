@@ -1,5 +1,38 @@
 # Gravel Weekly issue store
 
+## Substack issues (the live path, since issue #1 in December 2026)
+
+Gravel Weekly publishes on Substack in Matti's publication Slow, Mid, 38s
+(gravelgodcycling.substack.com), in a section named Gravel Weekly. Each issue is
+built from the race database's own sourced changes, not from a news scraper.
+
+1. Every Thursday, `Gravel Weekly Substack Draft` runs
+   `scripts/gravel_weekly.py draft`. It diffs `race-data/` and `data/planner/`
+   from the day after the last saved issue's window through yesterday, keeps
+   only changes that carry a source (a citation added with the change, an
+   edition record, an inline `CONFIRMED — site` note, or the official site the
+   fact refresh read), and posts the draft as a `gravel-weekly-draft` GitHub
+   issue. Changes without a source are listed there, held back.
+2. Matti (or an agent with him) writes the headline, subtitle and take, cuts
+   the list to what's worth reading, checks each line against its link, and
+   saves it as `substack/issue-NNN.md` with `status: draft`.
+3. Matti says yes to that issue. Set `status: approved`, then run
+   `python3 scripts/gravel_weekly.py html substack/issue-NNN.md`: it refuses an
+   issue with an unsourced bullet, a placeholder, a Strava link or no CTA, and
+   otherwise writes a page with Copy title / Copy subtitle / Copy body buttons
+   for the Substack editor.
+4. After publishing, set `status: published` and `substack_url:`. The next
+   draft starts the day after this issue's `window`.
+
+`tests/test_gravel_weekly_substack.py` checks every saved issue is ready for
+Substack and passes the no-AI-slop audit, and that windows neither overlap nor
+leave gaps.
+
+The rest of this file documents the earlier control-plane pipeline, which never
+published an issue. Its staging workflow is manual-only now.
+
+## Control-plane pipeline (archived)
+
 Prepared review drafts live locally in ignored `drafts/YYYY-MM-DD.json`.
 Approved issue snapshots live in `issues/YYYY-MM-DD.json` and use
 `gravel-weekly-issue/v1` from the race-intelligence control plane.

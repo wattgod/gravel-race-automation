@@ -163,6 +163,26 @@ def test_a_source_that_fails_to_load_blocks_the_issue(monid, desk):
     assert "not on its source page: a.org: Feb 27" in missing
 
 
+def test_a_page_that_answers_404_counts_as_not_loaded(monid, desk, monkeypatch):
+    set_reply, _ = monid
+    issue = desk("- [A](https://gravelgodcycling.com/race/a/): Feb 27. ([a.org](https://a.org/))\n")
+    set_reply(pages={"https://a.org/": "Not found. Try February 27."})
+    monkeypatch.setattr(monid_cli, "all_text", lambda output: "Not found. Try February 27.")
+    monkeypatch.setattr(monid_cli, "http_status", lambda output: 404)
+    _, missing = gw.verify(issue, max_cost=None, refresh=False, seen=[])
+    assert "source didn't load: https://a.org/" in missing
+    assert gw.load_research(issue)["pages"]["https://a.org/"]["error"] == "the page answered HTTP 404"
+
+
+def test_http_status_and_search_dates_come_out_of_nested_output():
+    assert monid_cli.http_status({"data": {"markdown": "x", "metadata": {"statusCode": 403}}}) == 403
+    assert monid_cli.http_status({"markdown": "x"}) == 0
+    rows = monid_cli.result_rows({"results": [{"title": "T", "url": "https://n.example/a",
+                                               "snippet": "s", "published_at": "2026-12-03T10:00:00Z"}]})
+    assert rows == [{"url": "https://n.example/a", "title": "T", "snippet": "s", "date": "2026-12-03T10:00:00Z"}]
+    assert gw._hit_date(rows[0]["date"]) == date(2026, 12, 3)
+
+
 def test_verify_wont_start_when_the_pages_cost_more_than_the_cap(monid, desk):
     set_reply, calls = monid
     issue = desk("- [A](https://gravelgodcycling.com/race/a/): Feb 27. ([a.org](https://a.org/))\n"

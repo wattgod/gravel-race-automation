@@ -1,9 +1,30 @@
 {
   "cli": "npm install -g @monid-ai/cli@0.2.0",
-  "page": {"provider": "", "endpoint": "", "body": {"url": "{url}"}, "price_usd": null},
-  "search": {"provider": "", "endpoint": "", "body": {"query": "{query}"}, "price_usd": null},
-  "verify_max_usd": 1.0,
-  "leads_max_usd": 0.5,
+  "page": {
+    "provider": "firecrawl",
+    "endpoint": "/scrape",
+    "body": {
+      "url": "{url}",
+      "formats": [
+        "markdown"
+      ],
+      "onlyMainContent": false
+    },
+    "price_usd": 0.001
+  },
+  "search": {
+    "provider": "keenable",
+    "endpoint": "/v1/search",
+    "body": {
+      "query": "{query}",
+      "published_after": "{since}",
+      "published_before": "{until}",
+      "max_results": 10
+    },
+    "price_usd": 0.004
+  },
+  "verify_max_usd": 0.25,
+  "leads_max_usd": 0.1,
   "lead_queries": [
     "gravel race cancelled",
     "gravel race final edition",

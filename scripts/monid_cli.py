@@ -70,6 +70,20 @@ def all_text(obj) -> str:
     return ""
 
 
+def http_status(obj) -> int:
+    """The source's own HTTP status when the output reports one (a 404 page still costs a run)."""
+    if isinstance(obj, dict):
+        for key in ("statusCode", "status_code", "httpStatus"):
+            if isinstance(obj.get(key), int):
+                return obj[key]
+        values = obj.values()
+    elif isinstance(obj, list):
+        values = obj
+    else:
+        return 0
+    return next((code for code in map(http_status, values) if code), 0)
+
+
 def result_rows(obj) -> list[dict]:
     """Search hits in a run's output: every object carrying a URL and a title."""
     rows = []
@@ -82,8 +96,8 @@ def result_rows(obj) -> list[dict]:
         if isinstance(url, str) and url.startswith("http") and isinstance(title, str):
             rows.append({"url": url, "title": title.strip(),
                          "snippet": str(obj.get("snippet") or obj.get("description") or obj.get("content") or "")[:400],
-                         "date": str(obj.get("date") or obj.get("publishedDate") or obj.get("published_date")
-                                     or obj.get("age") or "")})
+                         "date": str(obj.get("published_at") or obj.get("published_date") or obj.get("publishedDate")
+                                     or obj.get("date") or obj.get("age") or "")})
         else:
             for v in obj.values():
                 rows += result_rows(v)

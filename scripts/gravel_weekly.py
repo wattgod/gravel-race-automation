@@ -735,14 +735,17 @@ def _cache_file(url: str) -> Path:
 def fetch_pages(urls: list[str], budget, endpoint: dict, workers: int = 8) -> dict[str, str]:
     """Page text for each URL through Monid, in parallel; "" plus the error for a page that fails."""
     from concurrent.futures import ThreadPoolExecutor
-    from monid_cli import MonidError, all_text, fill
+    from monid_cli import MonidError, all_text, fill, http_status
 
     def one(url):
         try:
-            text = all_text(budget.run(endpoint, fill(endpoint["body"], url=url)))
-            return url, text, "" if text.strip() else "the page came back empty"
+            output = budget.run(endpoint, fill(endpoint["body"], url=url))
         except MonidError as exc:
             return url, "", str(exc)
+        code, text = http_status(output), all_text(output)
+        if code >= 400:
+            return url, "", f"the page answered HTTP {code}"
+        return url, text, "" if text.strip() else "the page came back empty"
 
     PAGE_CACHE.mkdir(parents=True, exist_ok=True)
     errors = {}

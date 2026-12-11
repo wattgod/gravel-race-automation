@@ -11,6 +11,7 @@ review and never reaches the draft.
     python3 scripts/gravel_weekly.py draft               # next issue, window since the last one
     python3 scripts/gravel_weekly.py draft --since 2026-11-05 --until 2026-12-11
     python3 scripts/gravel_weekly.py html data/gravel-weekly/substack/issue-001.md
+    python3 scripts/gravel_weekly.py check data/gravel-weekly/substack/issue-001.md   # every link, in parallel
 
 `draft` prints Markdown (or writes it with --out). `html` turns an issue file
 into a page to open, select all, copy and paste into the Substack editor.
@@ -596,6 +597,24 @@ def unsourced_lines(text: str) -> list[str]:
     return [line for line in text.splitlines() if line.startswith("- ") and "](http" not in line]
 
 
+def check_links(issue_text: str, workers: int = 16) -> list[tuple[str, str]]:
+    """Fetch every link in an issue at once; (url, problem) for each that fails."""
+    from concurrent.futures import ThreadPoolExecutor
+    from urllib.request import Request, urlopen
+
+    urls = sorted({m.group(2) for m in _INLINE_LINK.finditer(issue_text)})
+
+    def fetch(url):
+        try:
+            with urlopen(Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=20) as resp:
+                return url, "" if resp.status < 400 else f"HTTP {resp.status}"
+        except Exception as exc:  # noqa: BLE001 - report, never raise
+            return url, str(getattr(exc, "code", "") or exc)[:80]
+
+    with ThreadPoolExecutor(workers) as pool:
+        return [(u, why) for u, why in pool.map(fetch, urls) if why]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -608,7 +627,15 @@ def main(argv: list[str] | None = None) -> int:
     h = sub.add_parser("html", help="render an issue file as a page to paste into Substack")
     h.add_argument("issue", type=Path)
     h.add_argument("--out", type=Path)
+    c = sub.add_parser("check", help="fetch every link in an issue in parallel; list the broken ones")
+    c.add_argument("issue", type=Path)
     args = parser.parse_args(argv)
+
+    if args.cmd == "check":
+        broken = check_links(args.issue.read_text())
+        for url, why in broken:
+            print(f"{why}\t{url}" + ("\t(refuses scripts: open it by hand)" if why in ("401", "403", "429") else ""))
+        return 1 if any(why not in ("401", "403", "429") for _, why in broken) else 0
 
     if args.cmd == "html":
         text = args.issue.read_text()

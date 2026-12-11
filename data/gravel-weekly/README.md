@@ -21,6 +21,9 @@ built from the race database's own sourced changes, not from a news scraper.
    issue with an unsourced bullet, a placeholder, a Strava link or no CTA, and
    otherwise writes a page with Copy title / Copy subtitle / Copy body buttons
    for the Substack editor.
+   Before asking for the yes, `python3 scripts/gravel_weekly.py check
+   substack/issue-NNN.md` fetches every link at once (about 5 s) and lists
+   dead ones; sites that refuse scripts (403) are named for a by-hand look.
 4. After publishing, set `status: published` and `substack_url:`. The next
    draft starts the day after this issue's `window`.
 

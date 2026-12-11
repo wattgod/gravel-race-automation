@@ -319,7 +319,7 @@ EFFORT_FIELD = ('<label class="gg-sim-field gg-sim-field--if"><span class="gg-si
 
 
 def _is_rwgps(route_url: str) -> bool:
-    """Ride with GPS route, or the organizer's own GPX file (bbs-race-dataset gpx_url, 2026-12-11)."""
+    """Ride with GPS route, or the organizer's own GPX file (gpx_url, 2026-12-11)."""
     return "ridewithgps.com/" in (route_url or "")
 
 

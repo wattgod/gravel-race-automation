@@ -612,12 +612,17 @@ def test_tiles_overlap_by_a_pixel_with_normal_blending():
 
 @pytest.mark.parametrize("slug", SHOWN)
 def test_planner_links_only_the_route_the_race_still_lists(slug):
-    """A route dropped from the race profile (e.g. gone private) is not linked."""
+    """A route dropped from the race profile (e.g. gone private) is not linked.
+
+    An organizer GPX course links the organizer's own file, the one it was built from."""
     rd = load_race_data(ROOT / "race-data" / f"{slug}.json")
     rid = ((rd.get("race") or {}).get("course_description") or {}).get("ridewithgps_id")
     html = page(slug)
     cfg = config(html)
-    if rid is None:
+    source = race_planner._course_summary(slug)["route_url"]
+    if not race_planner._is_rwgps(source):
+        assert cfg["route_url"] == source and source.lower().split("?")[0].endswith(".gpx")
+    elif rid is None:
         assert cfg["route_url"] is None
         assert "ridewithgps.com/routes/" not in html.split('id="finish-time"', 1)[1].split("</section>", 1)[0]
     else:

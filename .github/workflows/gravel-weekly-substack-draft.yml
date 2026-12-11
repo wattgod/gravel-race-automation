@@ -47,13 +47,15 @@ jobs:
           python3 scripts/gravel_weekly.py draft --until "$until" \
             --out artifacts/gravel-weekly/draft.md --facts artifacts/gravel-weekly/facts.json
           echo "UNTIL_DAY=$until" >> "$GITHUB_ENV"
-      - name: Check every fact and search for news with Monid
+      - name: Scan the culture, check every fact and search for news with Monid
         if: env.HAS_MONID == 'true'
         env:
           MONID_API_KEY: ${{ secrets.MONID_API_KEY }}
         run: |
           npm install -g @monid-ai/cli@0.2.0
           monid keys add -k "$MONID_API_KEY" -l ci > /dev/null
+          python3 scripts/gravel_weekly.py scan --until "$UNTIL_DAY" \
+            --out artifacts/gravel-weekly/scan.json > artifacts/gravel-weekly/scan.md || true
           python3 scripts/gravel_weekly.py verify artifacts/gravel-weekly/draft.md \
             --report artifacts/gravel-weekly/verify.md || true
           python3 scripts/gravel_weekly.py leads --until "$UNTIL_DAY" \
@@ -68,12 +70,17 @@ jobs:
           draft = (out / "draft.md").read_text()
           number = next(l.split(":", 1)[1].strip() for l in draft.splitlines() if l.startswith("issue:"))
           held = facts["held"]
-          lines = [draft, ""]
+          lines = []
           if os.environ["HAS_MONID"] != "true":
               lines += ["No Monid research this week: the MONID_API_KEY secret isn't set.", ""]
-          for name, title in (("verify.md", "Checked against the source pages"), ("leads.md", "Web leads")):
+          for name, title in (("scan.md", "What gravel talked about"), ("leads.md", "Web leads")):
               if (out / name).exists() and (out / name).read_text().strip():
                   lines += [f"## {title}", "", (out / name).read_text().strip(), ""]
+          lines += ["## Race database changes, for The Record", ""]
+          for name in ("verify.md",):
+              if (out / name).exists() and (out / name).read_text().strip():
+                  lines += [(out / name).read_text().strip(), ""]
+          lines += ["<details><summary>The changes as a draft</summary>", "", draft, "", "</details>", ""]
           lines += ["<details><summary>"
                     f"{len(facts['items'])} sourced changes, {len(held)} held back without a source"
                     "</summary>", ""]
@@ -85,7 +92,9 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: gravel-weekly-substack-draft
-          path: artifacts/gravel-weekly/
+          path: |
+            artifacts/gravel-weekly/
+            data/gravel-weekly/substack/research/.transcripts/
           retention-days: 30
       - name: Post the draft for review
         env:

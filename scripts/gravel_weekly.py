@@ -1,24 +1,21 @@
 #!/usr/bin/env python3
-"""Gravel Weekly: a sourced Substack draft built from race-database changes.
+"""Gravel Weekly: a weekly Substack issue about gravel culture, every fact sourced.
 
-The race database already changes every week with sourced facts: 2027 dates
-read off official sites, retirements, new organizer routes, new finish-time
-simulators, results. This script diffs `race-data/` and `data/planner/`
-between two days of git history, keeps only the changes that carry a source,
-and writes a paste-ready draft. Anything without a source is listed for
-review and never reaches the draft.
-
-    python3 scripts/gravel_weekly.py draft               # next issue, window since the last one
-    python3 scripts/gravel_weekly.py draft --since 2026-11-05 --until 2026-12-11
-    python3 scripts/gravel_weekly.py html data/gravel-weekly/substack/issue-001.md
+    python3 scripts/gravel_weekly.py scan                # what gravel talked about in the past 7 days
+    python3 scripts/gravel_weekly.py leads --since 2026-12-04 --until 2026-12-10
+    python3 scripts/gravel_weekly.py draft               # race-database changes, for The Record
     python3 scripts/gravel_weekly.py verify data/gravel-weekly/substack/issue-001.md
-    python3 scripts/gravel_weekly.py leads --since 2026-11-05 --until 2026-12-11
+    python3 scripts/gravel_weekly.py html data/gravel-weekly/substack/issue-001.md
 
-`draft` prints Markdown (or writes it with --out). `verify` reads every source
-page through Monid (scripts/monid_cli.py) and checks each date and distance in
-the issue against the page text. `leads` runs Monid web searches for race news
-the database doesn't have yet. `html` turns a verified issue into a page to
-open, copy and paste into the Substack editor. Nothing here publishes: Matti
+`scan` reads YouTube, Reddit, X, Instagram, TikTok and the gravel press through
+Monid's free endpoints (sources in data/gravel-weekly/monid.json) and saves the
+captions of the top videos so quotes can link to their moment. `leads` searches
+the web for race news the database doesn't have yet. `draft` diffs `race-data/`
+and `data/planner/` between two days of git history and keeps only changes that
+carry a source. `verify` reads every source page through Monid
+(scripts/monid_cli.py), free first, and checks each date and distance against
+the page it cites. `html` turns a verified issue into a page in the Gravel
+Weekly look, to copy into the Substack editor. Nothing here publishes: Matti
 says yes to an issue, then it is pasted.
 """
 from __future__ import annotations
@@ -533,26 +530,96 @@ def split_issue(issue_text: str) -> tuple[dict, str, str, str]:
     return meta, title, subtitle, "\n".join(rest).strip("\n")
 
 
+def _departments(parts: list[str]) -> tuple[list[tuple[str, str]], list[str]]:
+    """Wrap each '## ' department in its own section, so the page reads as an issue, not a list."""
+    out, names, open_ = [], [], False
+    for part in parts:
+        if part.startswith("<h2>") or part == "<hr>":
+            if open_:
+                out.append("</section>")
+                open_ = False
+        if part.startswith("<h2>"):
+            label = re.sub(r"<[^>]+>", "", part[4:-5])
+            slug = re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")
+            names.append((slug, label))
+            out.append(f'<section class="dept dept--{slug}" id="{slug}">')
+            open_ = True
+        out.append(part)
+    if open_:
+        out.append("</section>")
+    return names, out
+
+
+PAGE_CSS = """
+body{margin:0;background:var(--gg-color-warm-paper);color:var(--gg-color-near-black);font-family:var(--gg-font-data)}
+main{max-width:760px;margin:0 auto;padding:32px 20px 80px}
+.mast{border:var(--gg-border-heavy);background:var(--gg-color-white)}
+.mast-top{display:flex;justify-content:space-between;gap:12px;padding:6px 14px;border-bottom:var(--gg-border-standard);
+ font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.mast h1{margin:0;padding:14px 14px 18px;font-size:clamp(3rem,13vw,6.4rem);font-weight:900;line-height:.8;
+ letter-spacing:-.07em;text-transform:uppercase}
+.mast h1 span{color:var(--gg-color-teal)}
+nav.contents{margin-top:18px;border:var(--gg-border-heavy);background:var(--gg-color-near-black)}
+nav.contents ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:0;padding:0;list-style:none}
+nav.contents a{display:flex;gap:8px;align-items:baseline;padding:10px 12px;color:var(--gg-color-warm-paper);
+ text-decoration:none;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+nav.contents a b{color:var(--gg-color-gold);font-size:22px;font-weight:900}
+nav.contents a:hover,nav.contents a:focus-visible{background:var(--gg-color-teal)}
+.copy{margin-top:18px}
+.copy>button{display:block;margin:0 0 6px auto;padding:4px 10px;border:var(--gg-border-standard);
+ background:var(--gg-color-gold);color:var(--gg-color-white);font:700 11px var(--gg-font-data);letter-spacing:.1em;
+ text-transform:uppercase;cursor:pointer}
+.title{padding:22px;border:var(--gg-border-heavy);background:var(--gg-color-white);
+ font-family:var(--gg-font-editorial);font-size:clamp(2rem,6vw,3.4rem);font-weight:700;line-height:1;letter-spacing:-.01em}
+.subtitle{padding:18px 22px;border:var(--gg-border-heavy);background:var(--gg-color-white);
+ font-family:var(--gg-font-editorial);font-size:20px;line-height:1.45;color:var(--gg-color-primary-brown)}
+.body{font-family:var(--gg-font-editorial);font-size:18px;line-height:1.6}
+.dept{margin-top:18px;padding:20px 22px;border:var(--gg-border-heavy);background:var(--gg-color-white)}
+.dept h2{display:inline-block;margin:0 0 6px;padding:3px 8px;background:var(--gg-color-teal);color:var(--gg-color-white);
+ font:900 12px var(--gg-font-data);letter-spacing:.14em;text-transform:uppercase}
+.dept--the-current-thing{border-width:6px}
+.dept--the-current-thing p:first-of-type{font-size:22px;line-height:1.4}
+.dept--the-take{background:var(--gg-color-sand)}
+.dept--the-take h2{background:var(--gg-color-near-black)}
+.dept--the-take p{font-size:20px;font-weight:700;line-height:1.5}
+.dept--the-record{font-size:16px}
+.dept ul{margin:6px 0 0;padding-left:20px}.dept li{margin:8px 0}
+.body hr{margin:30px 0 0;border:0;border-top:var(--gg-border-heavy)}
+.body>p{margin:14px 0 0;padding:16px 22px;background:var(--gg-color-near-black);color:var(--gg-color-warm-paper)}
+.body>p a{color:var(--gg-color-light-gold)}
+a{color:var(--gg-color-dark-teal)}
+"""
+
+
 def render_html(issue_text: str) -> str:
-    """A page with title, subtitle and body, each a click away from the clipboard."""
-    _, title, subtitle, body = split_issue(issue_text)
+    """The issue in the Gravel Weekly look, with title, subtitle and body each one click from the clipboard."""
+    import sys as _sys
+    _sys.path.insert(0, str(ROOT / "wordpress"))
+    from brand_tokens import get_font_face_css, get_tokens_css
+
+    meta, title, subtitle, body = split_issue(issue_text)
     esc = htmllib.escape
-    block = lambda key, inner: (f'<section><button data-copy="{key}">Copy {key}</button>'
-                                f'<div id="{key}" class="{key}">{inner}</div></section>')
+    names, parts = _departments(_blocks(body))
+    issued = date.fromisoformat(str(meta.get("date"))) if meta.get("date") else None
+    contents = "".join(f'<li><a href="#{slug}"><b>{i}</b>{esc(label)}</a></li>'
+                       for i, (slug, label) in enumerate(names, 1))
+    copy = lambda key, inner: (f'<div class="copy"><button data-copy="{key}">Copy {key}</button>'
+                               f'<div id="{key}" class="{key}">{inner}</div></div>')
     return ("<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
-            f"<title>{esc(title or NAME)}</title>"
-            "<style>body{max-width:680px;margin:40px auto;padding:0 20px;font:18px/1.6 Georgia,serif;color:#1a1a1a}"
-            "section{position:relative;margin:0 0 28px;padding-top:34px;border-top:1px solid #ddd}"
-            "button{position:absolute;top:6px;right:0;font:13px system-ui,sans-serif;padding:4px 10px;cursor:pointer}"
-            ".title{font-size:30px;font-weight:700;line-height:1.2}.subtitle{font-size:20px;color:#555}"
-            "h2{font-size:20px;margin-top:28px}a{color:#8a5a2b}li{margin:6px 0}</style></head><body>\n"
-            + block("title", esc(title)) + "\n" + block("subtitle", esc(subtitle)) + "\n"
-            + block("body", "\n".join(_blocks(body))) +
+            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+            f"<title>{esc(title or NAME)}</title><style>{get_font_face_css(SITE + '/race/assets/fonts')}"
+            f"{get_tokens_css()}{PAGE_CSS}</style></head><body><main>\n"
+            f'<header class="mast"><div class="mast-top"><span>Issue #{int(meta.get("issue") or 0):03d}</span>'
+            f'<span>{issued.strftime("%B %-d, %Y") if issued else ""}</span><span>By Gravel God</span></div>'
+            '<h1>Gravel <span>Weekly</span></h1></header>\n'
+            f'<nav class="contents" aria-label="In this issue"><ol>{contents}</ol></nav>\n'
+            + copy("title", esc(title)) + "\n" + copy("subtitle", esc(subtitle)) + "\n"
+            + copy("body", "\n".join(parts)) +
             "\n<script>document.querySelectorAll('button[data-copy]').forEach(function(b){b.onclick=function(){"
             "var el=document.getElementById(b.dataset.copy),r=document.createRange();r.selectNodeContents(el);"
             "var s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');s.removeAllRanges();"
             "b.textContent='Copied';setTimeout(function(){b.textContent='Copy '+b.dataset.copy},1500)}})</script>"
-            "\n</body></html>\n")
+            "\n</main></body></html>\n")
 
 
 def problems(issue_text: str) -> list[str]:
@@ -737,13 +804,19 @@ def _cache_file(url: str) -> Path:
 def fetch_pages(urls: list[str], budget, endpoint: dict, workers: int = 8) -> dict[str, str]:
     """Page text for each URL through Monid, in parallel; "" plus the error for a page that fails."""
     from concurrent.futures import ThreadPoolExecutor
-    from monid_cli import MonidError, all_text, fill, http_status
+    from monid_cli import MonidError, all_text, http_status
 
     def one(url):
         try:
-            output = budget.run(endpoint, fill(endpoint["body"], url=url))
+            output = budget.request(endpoint, {"url": url})
         except MonidError as exc:
             return url, "", str(exc)
+        inner = output.get("data", output) if isinstance(output, dict) else output
+        if isinstance(inner, dict) and "results" in inner and "errors" in inner:  # a batch reader
+            text = "\n".join(str(r.get("text") or "") for r in inner["results"] if isinstance(r, dict))
+            if not text.strip():
+                return url, "", f"the page didn't load: {str(inner['errors'])[:150]}"
+            return url, text, ""
         code, text = http_status(output), all_text(output)
         if code >= 400:
             return url, "", f"the page answered HTTP {code}"
@@ -778,11 +851,19 @@ def verify(issue: Path, *, max_cost: float | None, refresh: bool, seen: list[str
         cfg = load_endpoints(MONID_CONFIG)
         budget = Budget(cfg["verify_max_usd"] if max_cost is None else max_cost)
         estimate = budget.estimate(cfg["page"], len(todo))
-        if estimate > budget.max_usd:
-            raise SystemExit(f"reading {len(todo)} pages costs up to ${estimate:.2f}, over the "
-                             f"${budget.max_usd:.2f} cap: pass --max-cost")
-        print(f"# reading {len(todo)} pages through Monid, up to ${estimate:.2f}", file=sys.stderr)
-        for url, error in fetch_pages(todo, budget, cfg["page"]).items():
+        if cfg.get("page_free"):  # most pages read free; the cap stops paid retries one by one
+            print(f"# reading {len(todo)} pages through Monid: free first, then the paid reader "
+                  f"(${float(cfg['page']['price_usd']):.3f} a page) for any it can't load, "
+                  f"capped at ${budget.max_usd:.3f}", file=sys.stderr)
+        elif estimate > budget.max_usd:
+            raise SystemExit(f"reading {len(todo)} pages costs up to ${estimate:.3f}, over the "
+                             f"${budget.max_usd:.3f} cap: pass --max-cost")
+        else:
+            print(f"# reading {len(todo)} pages through Monid, up to ${estimate:.3f}", file=sys.stderr)
+        failed = fetch_pages(todo, budget, cfg["page_free"]) if cfg.get("page_free") else {u: "" for u in todo}
+        if failed:  # what the free reader couldn't load goes to the paid one, which gets past bot walls
+            failed = fetch_pages(list(failed), budget, cfg["page"])
+        for url, error in failed.items():
             research["pages"][url] = {"ok": False, "error": error[:200], "checked": today}
         spent = budget.spent
     for url in sources(text):
@@ -832,7 +913,7 @@ def _hit_date(raw: str):
 def leads(since: date, until: date, *, max_cost: float | None) -> tuple[list[dict], float]:
     """Race news from Monid web searches that falls in the window: what the database hasn't caught yet."""
     from concurrent.futures import ThreadPoolExecutor
-    from monid_cli import Budget, MonidError, fill, load_endpoints, result_rows
+    from monid_cli import Budget, MonidError, load_endpoints, result_rows
 
     cfg = load_endpoints(MONID_CONFIG)
     budget = Budget(cfg["leads_max_usd"] if max_cost is None else max_cost)
@@ -845,8 +926,7 @@ def leads(since: date, until: date, *, max_cost: float | None) -> tuple[list[dic
 
     def one(query):
         try:
-            return result_rows(budget.run(cfg["search"], fill(cfg["search"]["body"], query=query,
-                                                             since=since.isoformat(), until=until.isoformat())))
+            return result_rows(budget.request(cfg["search"], _window(since, until) | {"query": query}))
         except MonidError as exc:
             print(f"# search failed: {query}: {exc}", file=sys.stderr)
             return []
@@ -869,6 +949,146 @@ def leads(since: date, until: date, *, max_cost: float | None) -> tuple[list[dic
     found.sort(key=lambda r: r["date"], reverse=True)  # newest first, undated last
     found.sort(key=lambda r: not r["race"])  # races we cover first
     return found, budget.spent
+
+
+def _window(since: date, until: date) -> dict:
+    """Template values for a date window; day_after is for searches whose upper bound is exclusive."""
+    return {"since": since.isoformat(), "until": until.isoformat(),
+            "day_after": (until + timedelta(days=1)).isoformat()}
+
+
+PLATFORM = {"youtube_channel": "YouTube", "youtube_search": "YouTube", "reddit_sub": "Reddit",
+            "reddit_search": "Reddit", "x_search": "X", "instagram": "Instagram", "tiktok_search": "TikTok",
+            "news_search": "Press"}
+
+
+def _who(rec: dict) -> str:
+    for key in ("channel", "author", "publisher", "subreddit", "site_name"):
+        value = rec.get(key)
+        if isinstance(value, dict):
+            value = value.get("name") or value.get("displayName") or value.get("handle")
+        if value:
+            return str(value)
+    return ""
+
+
+def _count(value) -> int:
+    return int(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else 0
+
+
+def _video_id(url: str) -> str:
+    m = re.search(r"(?:v=|youtu\.be/|shorts/)([\w-]{11})", url)
+    return m.group(1) if m else ""
+
+
+def _transcript_text(out) -> str:
+    """Timed caption lines, '[m:ss] text', so a quote can link to its moment."""
+    segments = out.get("segments") if isinstance(out, dict) else None
+    if not segments:
+        return str((out or {}).get("text") or "") if isinstance(out, dict) else ""
+    return "\n".join(f"[{int(s.get('startMs', 0)) // 60000}:{int(s.get('startMs', 0)) // 1000 % 60:02d}] "
+                     f"{' '.join(str(s.get('text') or '').split())}" for s in segments)
+
+
+def scan(since: date, until: date, *, max_cost: float | None, transcripts: int | None = None) -> dict:
+    """What gravel people posted, watched and argued about in the window, from the sources in
+    monid.json's culture block. Engagement only orders the list; it is never the story."""
+    from concurrent.futures import ThreadPoolExecutor
+    from monid_cli import Budget, MonidError, records
+
+    cfg = json.loads(MONID_CONFIG.read_text()).get("culture") or {}
+    endpoints, sources = cfg.get("endpoints") or {}, cfg.get("sources") or []
+    if not sources:
+        raise SystemExit(f"no culture sources in {MONID_CONFIG}")
+    budget = Budget(cfg.get("max_usd", 0) if max_cost is None else max_cost)
+    want = cfg.get("transcripts", 3) if transcripts is None else transcripts
+    estimate = 0.0
+    for src in sources:
+        estimate += float(endpoints[src["kind"]]["price_usd"])
+    if want:
+        estimate += float(endpoints["youtube_transcript"]["price_usd"]) * want
+    if estimate > budget.max_usd + 1e-9:
+        raise SystemExit(f"{len(sources)} sources cost up to ${estimate:.4f}, over the ${budget.max_usd:.2f} "
+                         "cap: pass --max-cost")
+    print(f"# {len(sources)} culture sources through Monid, up to ${estimate:.2f}", file=sys.stderr)
+    values = _window(since, until)
+
+    def one(src):
+        try:
+            return src, records(budget.request(endpoints[src["kind"]], values | {"target": src["target"]})), ""
+        except MonidError as exc:
+            return src, [], f"{exc.code}: {exc.message}"[:200]
+
+    rows, coverage, seen = [], [], set()
+    with ThreadPoolExecutor(8) as pool:
+        for src, recs, error in pool.map(one, sources):
+            match = re.compile(src["match"], re.I) if src.get("match") else None
+            kept = 0
+            for rec in recs:
+                url = str(rec.get("url") or rec.get("link"))
+                text = " ".join(str(rec.get("text") or rec.get("snippet") or "").split())
+                title = " ".join(str(rec.get("title") or text).split())[:200]
+                when = _hit_date(str(rec.get("postedAt") or rec.get("date") or rec.get("published_at") or ""))
+                if (url in seen or url.startswith(SITE) or not usable_source(url)
+                        or (when and not since <= when <= until)
+                        or (match and not match.search(f"{title} {text}"))):
+                    continue
+                seen.add(url)
+                kept += 1
+                rows.append({"platform": PLATFORM[src["kind"]], "source": src["label"], "who": _who(rec),
+                             "title": title, "text": text[:500], "url": url,
+                             "date": when.isoformat() if when else "", "views": _count(rec.get("views")),
+                             "likes": _count(rec.get("likes")), "comments": _count(rec.get("comments")),
+                             "transcript": "", "_captions": bool(src.get("transcripts"))})
+            coverage.append({"source": src["label"], "kind": src["kind"], "kept": kept, "error": error})
+    rows.sort(key=lambda r: (r["comments"], r["likes"], r["views"]), reverse=True)
+
+    picks = [r for r in rows if r["platform"] == "YouTube" and r["_captions"] and _video_id(r["url"])][:want]
+
+    def caption(row):
+        try:
+            out = budget.request(endpoints["youtube_transcript"], values | {"target": row["url"]})
+        except MonidError as exc:
+            print(f"# no transcript for {row['url']}: {exc}", file=sys.stderr)
+            return
+        text = _transcript_text(out)
+        if text:
+            folder = RESEARCH_DIR / ".transcripts"  # gitignored: captions are the channel's, never published
+            folder.mkdir(parents=True, exist_ok=True)
+            path = folder / f"{_video_id(row['url'])}.txt"
+            path.write_text(f"{row['title']}\n{row['url']}\n\n{text}\n")
+            row["transcript"] = str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
+
+    with ThreadPoolExecutor(4) as pool:
+        list(pool.map(caption, picks))
+    for row in rows:
+        row.pop("_captions")
+    return {**values, "spent_usd": round(budget.spent, 4), "rows": rows, "coverage": coverage}
+
+
+def scan_markdown(result: dict, per_platform: int = 10) -> str:
+    ok = sum(not c["error"] for c in result["coverage"])
+    lines = [f"Culture scan, {result['since']} to {result['until']}: {len(result['rows'])} posts from {ok} of "
+             f"{len(result['coverage'])} sources (${result['spent_usd']:.2f}). Each one needs its own link "
+             "before it goes in an issue."]
+    for platform in dict.fromkeys(PLATFORM.values()):
+        rows = [r for r in result["rows"] if r["platform"] == platform][:per_platform]
+        if not rows:
+            continue
+        lines += ["", f"## {platform}"]
+        for r in rows:
+            bits = [r["who"] or r["source"]]
+            if r["date"]:
+                bits.append(r["date"])
+            bits += [f"{r[k]:,} {k}" for k in ("views", "likes", "comments") if r[k]]
+            if r["transcript"]:
+                bits.append(f"transcript `{r['transcript']}`")
+            title = r["title"].replace("[", "(").replace("]", ")")
+            lines.append(f"- [{title}]({r['url']}) · " + " · ".join(bits))
+    failed = [c for c in result["coverage"] if c["error"]]
+    if failed:
+        lines += ["", "## Sources that failed"] + [f"- {c['source']}: {c['error']}" for c in failed]
+    return "\n".join(lines) + "\n"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -895,12 +1115,19 @@ def main(argv: list[str] | None = None) -> int:
     ld.add_argument("--until", type=date.fromisoformat, default=date.today())
     ld.add_argument("--max-cost", type=float, help="spend cap in USD (default: leads_max_usd in monid.json)")
     ld.add_argument("--out", type=Path, help="write the leads as JSON here")
+    sc = sub.add_parser("scan", help="what gravel people posted and argued about in the window: "
+                                     "YouTube, Reddit, X, Instagram, TikTok and the gravel press")
+    sc.add_argument("--since", type=date.fromisoformat)
+    sc.add_argument("--until", type=date.fromisoformat, default=date.today())
+    sc.add_argument("--max-cost", type=float, help="spend cap in USD (default: culture.max_usd in monid.json)")
+    sc.add_argument("--transcripts", type=int, help="captions to save for the top videos (default in monid.json)")
+    sc.add_argument("--out", type=Path, help="write the scan as JSON here")
     args = parser.parse_args(argv)
 
-    if args.cmd in ("verify", "leads"):
+    if args.cmd in ("verify", "leads", "scan"):
         from monid_cli import MonidError
         try:
-            return _verify(args) if args.cmd == "verify" else _leads(args)
+            return {"verify": _verify, "leads": _leads, "scan": _scan}[args.cmd](args)
         except MonidError as exc:
             print(exc, file=sys.stderr)
             return 2
@@ -967,6 +1194,15 @@ def _leads(args) -> int:
     if args.out:
         args.out.write_text(json.dumps({"since": since.isoformat(), "until": args.until.isoformat(),
                                         "spent_usd": spent, "leads": found}, indent=2, ensure_ascii=False) + "\n")
+    return 0
+
+
+def _scan(args) -> int:
+    since = args.since or args.until - timedelta(days=6)
+    result = scan(since, args.until, max_cost=args.max_cost, transcripts=args.transcripts)
+    print(scan_markdown(result), end="")
+    if args.out:
+        args.out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
     return 0
 
 

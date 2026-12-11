@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import threading
 from pathlib import Path
@@ -24,6 +25,7 @@ class MonidError(RuntimeError):
     def __init__(self, code: str, message: str):
         super().__init__(f"{code}: {message}")
         self.code = code
+        self.message = message
 
 
 def call(*args: str, timeout: int = 200) -> dict:
@@ -54,8 +56,11 @@ def fill(template, **values):
         return {k: fill(v, **values) for k, v in template.items()}
     if isinstance(template, list):
         return [fill(v, **values) for v in template]
-    if isinstance(template, str) and template.startswith("{") and template.endswith("}"):
-        return values.get(template[1:-1], template)
+    if isinstance(template, str):
+        whole = re.fullmatch(r"\{(\w+)\}", template)
+        if whole:  # a whole-string placeholder keeps the value's type
+            return values.get(whole.group(1), template)
+        return re.sub(r"\{(\w+)\}", lambda m: str(values.get(m.group(1), m.group(0))), template)
     return template
 
 
@@ -104,6 +109,23 @@ def result_rows(obj) -> list[dict]:
     return rows
 
 
+def records(obj) -> list[dict]:
+    """Every object in a run's output that carries an http URL and a title or text:
+    search hits, posts and videos alike. Returned as Monid gave them."""
+    found = []
+    if isinstance(obj, list):
+        for v in obj:
+            found += records(v)
+    elif isinstance(obj, dict):
+        url = obj.get("url") or obj.get("link")
+        if isinstance(url, str) and url.startswith("http") and (obj.get("title") or obj.get("text")):
+            found.append(obj)
+        else:
+            for v in obj.values():
+                found += records(v)
+    return found
+
+
 def load_endpoints(path: Path) -> dict:
     cfg = json.loads(path.read_text())
     for name in ("search", "page"):
@@ -140,7 +162,13 @@ class Budget:
     def estimate(self, endpoint: dict, calls: int) -> float:
         return round(float(endpoint["price_usd"]) * calls, 4)
 
-    def run(self, endpoint: dict, body: dict, wait: int = 120) -> object:
+    def request(self, endpoint: dict, values: dict, wait: int = 120) -> object:
+        """Run an endpoint whose "body" and/or "query" templates are filled from values."""
+        body = fill(endpoint["body"], **values) if "body" in endpoint else None
+        query = fill(endpoint["query"], **values) if "query" in endpoint else None
+        return self.run(endpoint, body, wait, query=query)
+
+    def run(self, endpoint: dict, body: dict | None, wait: int = 120, query: dict | None = None) -> object:
         price = float(endpoint["price_usd"])
         with self._lock:
             if self.spent + price > self.max_usd + 1e-9:
@@ -148,8 +176,12 @@ class Budget:
                                                 f"(${self.spent:.2f} spent)")
             self.spent += price
         try:
-            data = call("run", "-p", endpoint["provider"], "-e", endpoint["endpoint"],
-                        "-i", json.dumps(body), "-w", str(wait), timeout=wait + 30)
+            args = ["run", "-p", endpoint["provider"], "-e", endpoint["endpoint"]]
+            if body is not None:
+                args += ["-i", json.dumps(body)]
+            if query is not None:
+                args += ["--query", json.dumps(query)]
+            data = call(*args, "-w", str(wait), timeout=wait + 30)
         except MonidError:
             with self._lock:  # nothing ran, or it failed before a charge we can see
                 self.spent -= price

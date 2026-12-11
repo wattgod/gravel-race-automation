@@ -34,6 +34,7 @@ data/gravel-weekly/drafts/
 # Paste pages for Substack, rebuilt by scripts/gravel_weekly.py html
 data/gravel-weekly/substack/*.html
 data/gravel-weekly/substack/research/.pages/
+data/gravel-weekly/substack/research/.transcripts/
 # Human-approved snapshots remain local until an explicit sealing action moves
 # an immutable copy into data/gravel-weekly/issues/.
 data/gravel-weekly/approved/

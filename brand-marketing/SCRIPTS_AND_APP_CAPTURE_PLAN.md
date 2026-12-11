@@ -49,7 +49,7 @@ Real Endure mobile + web app footage spliced into raw UGC converts dramatically 
 ### Script G3 (20s): *"$899 of Duct-Taped Apps vs. One Living System"*
 - **Hook (`0–3s`):** *"TrainingPeaks. Fuelin. TrainHeroic. WKO. You're paying $900 a year for four apps that don't even know you slept four hours."*
 - **Core (`3–15s`):** Real Endure web/mobile screens showing **Training + Strength + Nutrition + Analytics** unified → `M` reschedules today's hard gravel intervals + lifts + recovery carbs in one chat → tied straight into Gravel God's Unbound/Mid South/BWR course planner.
-- **Close (`15–20s`):** *"One living system. $199 a year. 14 days free at `gravelgodcycling.com`."*
+- **Close (`15–20s`):** *"One living system. Twenty-four bucks a month. 14 days free at `gravelgodcycling.com`."*
 
 ---
 

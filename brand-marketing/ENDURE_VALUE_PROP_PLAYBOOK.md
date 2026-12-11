@@ -35,7 +35,7 @@ Industry-leading race intelligence         +     Training + Strength + Nutrition
 | TrainHeroic (strength programming) | $180/yr | Included + synced to ride/ski days |
 | WKO5 (mFTP, FRC, Pmax, TTE, power curves) | $179 one-time | Included + plain-English meaning |
 | Manual stitching & spreadsheet guilt | Hours/week | Zero |
-| **Total** | **$899+ Year 1** | **$199/yr (or $24/mo · 14-day free trial)** |
+| **Total** | **$899+ Year 1** | **$24/mo, or $16.58/mo billed yearly · 14-day free trial** |
 
 ---
 

@@ -1,0 +1,15 @@
+{
+  "cli": "npm install -g @monid-ai/cli@0.2.0",
+  "page": {"provider": "", "endpoint": "", "body": {"url": "{url}"}, "price_usd": null},
+  "search": {"provider": "", "endpoint": "", "body": {"query": "{query}"}, "price_usd": null},
+  "verify_max_usd": 1.0,
+  "leads_max_usd": 0.5,
+  "lead_queries": [
+    "gravel race cancelled",
+    "gravel race final edition",
+    "gravel race 2027 date announced",
+    "gravel race registration opens 2027",
+    "gravel race new course 2027",
+    "gravel race results"
+  ]
+}

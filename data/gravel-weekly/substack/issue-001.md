@@ -12,7 +12,7 @@ Life Time retired the Tushar, Battenkill got its UCI race back, and the 2027 cal
 
 ## Gone
 
-- Life Time retired [Crusher in the Tushar](https://gravelgodcycling.com/race/crusher-in-the-tushar/). Cycling West reported it on Nov 5, from Life Time's email to past riders. Forest fires cancelled 2024 and 2026, so July 12, 2025 was the last one, and nobody on the start line knew it. ([cyclingwest.com](https://www.cyclingwest.com/news/crusher-in-the-tushar-cancelled-permanently-by-life-time/))
+- Life Time retired [Crusher in the Tushar](https://gravelgodcycling.com/race/crusher-in-the-tushar/). Cycling West reported it on Nov 5, from Life Time's email to past riders, and forest fires had already cancelled 2024 and 2026 ([cyclingwest.com](https://www.cyclingwest.com/news/crusher-in-the-tushar-cancelled-permanently-by-life-time/)). So July 12, 2025 was the last one, and nobody on the start line knew it ([2025 results](https://www.cyclingwest.com/racing/gravel-racing/sarah-sturm-and-zach-calton-top-2025-crusher-in-the-tushar-report-results-and-photos/)).
 - [TransRockies Gravel Royale](https://gravelgodcycling.com/race/transrockies-gravel-royale/) ran its final edition in August 2025. ([cyclingmagazine.ca](https://cyclingmagazine.ca/gravel/final-gravel-royale-crowns-overall-champions-in-style/))
 
 ## 2027 dates, locked

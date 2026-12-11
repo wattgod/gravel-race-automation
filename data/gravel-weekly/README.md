@@ -12,24 +12,47 @@ built from the race database's own sourced changes, not from a news scraper.
    only changes that carry a source (a citation added with the change, an
    edition record, an inline `CONFIRMED — site` note, or the official site the
    fact refresh read), and posts the draft as a `gravel-weekly-draft` GitHub
-   issue. Changes without a source are listed there, held back.
+   issue. Changes without a source are listed there, held back. With the
+   `MONID_API_KEY` secret set, the same issue shows which facts Monid found on
+   their source pages and a list of web leads (race news the database hasn't
+   caught yet).
 2. Matti (or an agent with him) writes the headline, subtitle and take, cuts
-   the list to what's worth reading, checks each line against its link, and
-   saves it as `substack/issue-NNN.md` with `status: draft`.
-3. Matti says yes to that issue. Set `status: approved`, then run
+   the list to what's worth reading, writes up any lead worth it with its own
+   source, and saves it as `substack/issue-NNN.md` with `status: draft`.
+3. `python3 scripts/gravel_weekly.py verify substack/issue-NNN.md` reads every
+   source page through Monid and checks every date and distance against the
+   page text. Each fact is tied to the citation that follows it. It saves what
+   it saw to `substack/research/issue-NNN.json`, caches page text (ignored by
+   git) so a re-check after an edit costs nothing, and lists each fact it
+   couldn't find as `domain: claim`. Fix or cut that line; if the page says it
+   in a form the checker misses, open the page and pass
+   `--seen 'domain: claim'`.
+4. Matti says yes. Set `status: approved`, then run
    `python3 scripts/gravel_weekly.py html substack/issue-NNN.md`: it refuses an
-   issue with an unsourced bullet, a placeholder, a Strava link or no CTA, and
-   otherwise writes a page with Copy title / Copy subtitle / Copy body buttons
-   for the Substack editor.
-   Before asking for the yes, `python3 scripts/gravel_weekly.py check
-   substack/issue-NNN.md` fetches every link at once (about 5 s) and lists
-   dead ones; sites that refuse scripts (403) are named for a by-hand look.
-4. After publishing, set `status: published` and `substack_url:`. The next
+   issue with an unconfirmed fact, an unsourced bullet, a placeholder, a Strava
+   link or no CTA, and otherwise writes a page with Copy title / Copy subtitle /
+   Copy body buttons for the Substack editor.
+5. After publishing, set `status: published` and `substack_url:`. The next
    draft starts the day after this issue's `window`.
+
+### Monid
+
+All web research goes through the Monid CLI (`scripts/monid_cli.py`), billed
+per run to Matti's Monid workspace. `monid.json` names the page and search
+endpoints, their prices, the spend cap per command and the lead searches.
+`verify` and `leads` refuse to start when the listed price of the runs is over
+the cap, and stop when what Monid actually charged reaches it.
+
+- This Mac: `npm install -g @monid-ai/cli@0.2.0`, then
+  `monid keys add -l main -k <key>` (a key from
+  https://app.monid.ai/access/api-keys).
+- The Thursday job: the `MONID_API_KEY` repository secret. Without it the job
+  still posts the draft and says no research ran.
 
 `tests/test_gravel_weekly_substack.py` checks every saved issue is ready for
 Substack and passes the no-AI-slop audit, and that windows neither overlap nor
-leave gaps.
+leave gaps. `tests/test_gravel_weekly_research.py` checks the fact matcher,
+the spend cap and that an approved issue has every fact confirmed.
 
 The rest of this file documents the earlier control-plane pipeline, which never
 published an issue. Its staging workflow is manual-only now.

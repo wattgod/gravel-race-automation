@@ -11,11 +11,15 @@ review and never reaches the draft.
     python3 scripts/gravel_weekly.py draft               # next issue, window since the last one
     python3 scripts/gravel_weekly.py draft --since 2026-11-05 --until 2026-12-11
     python3 scripts/gravel_weekly.py html data/gravel-weekly/substack/issue-001.md
-    python3 scripts/gravel_weekly.py check data/gravel-weekly/substack/issue-001.md   # every link, in parallel
+    python3 scripts/gravel_weekly.py verify data/gravel-weekly/substack/issue-001.md
+    python3 scripts/gravel_weekly.py leads --since 2026-11-05 --until 2026-12-11
 
-`draft` prints Markdown (or writes it with --out). `html` turns an issue file
-into a page to open, select all, copy and paste into the Substack editor.
-Nothing here publishes: Matti says yes to an issue, then it is pasted.
+`draft` prints Markdown (or writes it with --out). `verify` reads every source
+page through Monid (scripts/monid_cli.py) and checks each date and distance in
+the issue against the page text. `leads` runs Monid web searches for race news
+the database doesn't have yet. `html` turns a verified issue into a page to
+open, copy and paste into the Substack editor. Nothing here publishes: Matti
+says yes to an issue, then it is pasted.
 """
 from __future__ import annotations
 
@@ -31,6 +35,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "wordpress"))
+sys.path.insert(0, str(ROOT / "scripts"))
 from endure_offer import endure_signup_url  # noqa: E402
 
 ISSUE_DIR = ROOT / "data" / "gravel-weekly" / "substack"
@@ -597,22 +602,267 @@ def unsourced_lines(text: str) -> list[str]:
     return [line for line in text.splitlines() if line.startswith("- ") and "](http" not in line]
 
 
-def check_links(issue_text: str, workers: int = 16) -> list[tuple[str, str]]:
-    """Fetch every link in an issue at once; (url, problem) for each that fails."""
+# --------------------------------------------------------------------------- research (Monid)
+
+MONID_CONFIG = ROOT / "data" / "gravel-weekly" / "monid.json"
+RESEARCH_DIR = ISSUE_DIR / "research"
+PAGE_CACHE = RESEARCH_DIR / ".pages"  # gitignored page text, so a re-check spends nothing
+
+_MONTH_WORD = (r"(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?"
+               r"|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)")
+_CLAIM_DATE = re.compile(r"\b" + _MONTH_WORD + r"\.?\s+(\d{1,2})(?:\s*[–-]\s*(\d{1,2}))?\b(?:,\s*(\d{4}))?")
+_CLAIM_DIST = re.compile(r"(?<![\d.,])(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(km|mi|m)\b")
+_PAGE_NUM = re.compile(r"(?<![\d.,])(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)\s*"
+                       r"(kilometers|kilometres|km|k|miles|mi|meters|metres|m|feet|ft)\b", re.I)
+_UNIT = {"km": ("dist", 1.0), "k": ("dist", 1.0), "kilometers": ("dist", 1.0), "kilometres": ("dist", 1.0),
+         "mi": ("dist", 1.609344), "miles": ("dist", 1.609344),
+         "m": ("climb", 1.0), "meters": ("climb", 1.0), "metres": ("climb", 1.0),
+         "ft": ("climb", 0.3048), "feet": ("climb", 0.3048)}
+
+
+def _external(url: str) -> bool:
+    return not url.startswith(SITE) and "endurelabs.app" not in url
+
+
+def sources(issue_text: str) -> list[str]:
+    """Every outside page the issue cites, in order."""
+    _, _, _, body = split_issue(issue_text)
+    return list(dict.fromkeys(u for _, u in _INLINE_LINK.findall(body) if _external(u)))
+
+
+def claims(issue_text: str) -> list[dict]:
+    """The dates and distances the issue states, each tied to the citation that follows it
+    in its line (or the line's last outside link).
+
+    Route-file links (.gpx) carry no text to check numbers against: those distances are
+    measured from the file, so only the file itself has to load."""
+    _, _, _, body = split_issue(issue_text)
+    found = []
+    for line in body.splitlines():
+        prose, cites, last = [], [], 0
+        for m in _INLINE_LINK.finditer(line):
+            prose.append(line[last:m.start()] + m.group(1))
+            last = m.end()
+            if _external(m.group(2)):
+                cites.append((sum(map(len, prose)), m.group(2)))
+        prose = "".join(prose) + line[last:]
+        if not cites:
+            continue
+
+        def source(at: int) -> str:
+            return next((u for pos, u in cites if pos >= at), cites[-1][1])
+
+        for m in _CLAIM_DATE.finditer(prose):
+            month = next(i for i, name in enumerate(MONTHS, 1) if name[:3] == m.group(1)[:3])
+            found.append({"url": source(m.end()), "claim": m.group(0), "kind": "date", "month": month,
+                          "day": int(m.group(2))})
+        for m in _CLAIM_DIST.finditer(prose):
+            url = source(m.end())
+            if not url.lower().split("?")[0].endswith(".gpx"):
+                found.append({"url": url, "claim": m.group(0), "kind": "distance",
+                              "value": float(m.group(1).replace(",", "")), "unit": m.group(2)})
+    return found
+
+
+def fact_key(c: dict) -> str:
+    return f"{domain(c['url'])}: {c['claim']}"
+
+
+def _month_re(month: int) -> str:
+    full = MONTHS[month - 1].lower()
+    names = sorted({full, full[:3]} | ({"sept"} if month == 9 else set()), key=len, reverse=True)
+    return "(?:%s)\\.?" % "|".join(names)
+
+
+def _snippet(text: str, start: int, end: int) -> str:
+    return re.sub(r"\s+", " ", text[max(0, start - 50):end + 50]).strip()
+
+
+def _page_number(raw: str) -> float:
+    if re.fullmatch(r"\d{1,3}(?:[.,]\d{3})+", raw):
+        return float(re.sub(r"[.,]", "", raw))
+    return float(raw.replace(",", "."))
+
+
+def page_says(claim: dict, text: str) -> str:
+    """The stretch of page text that states the claim, or "" when the page doesn't."""
+    if claim["kind"] == "date":
+        m, d = claim["month"], claim["day"]
+        mon, day = _month_re(m), rf"0?{d}(?:st|nd|rd|th)?"
+        patterns = [rf"\b{mon}\s*,?\s*{day}\b",
+                    rf"\b{day}\s*(?:[–-]\s*\d{{1,2}}(?:st|nd|rd|th)?\s*)?(?:of\s+)?[\s./-]*{mon}(?![a-z])",
+                    rf"\b0?{d}[./]0?{m}[./](?:20)?\d\d\b", rf"\b20\d\d-0?{m}-0?{d}\b",
+                    rf"\b0?{m}/0?{d}/(?:20)?\d\d\b"]
+        for pattern in patterns:
+            hit = re.search(pattern, text, re.I)
+            if hit:
+                return _snippet(text, hit.start(), hit.end())
+        return ""
+    family, scale = _UNIT[claim["unit"]]
+    want = claim["value"] * scale
+    for hit in _PAGE_NUM.finditer(text):
+        unit = _UNIT.get(hit.group(2).lower())
+        if unit and unit[0] == family:
+            got = _page_number(hit.group(1)) * unit[1]
+            if abs(got - want) <= max(0.6 * scale, 0.015 * want):
+                return _snippet(text, hit.start(), hit.end())
+    return ""
+
+
+def research_path(issue: Path) -> Path:
+    return RESEARCH_DIR / f"{issue.stem}.json"
+
+
+def load_research(issue: Path) -> dict:
+    path = research_path(issue)
+    return json.loads(path.read_text()) if path.exists() else {"pages": {}, "facts": {}}
+
+
+def unverified(issue_text: str, research: dict) -> list[str]:
+    """Sources that never loaded and facts no source page confirmed; empty when every fact checks out."""
+    found = [f"source didn't load: {u}" for u in sources(issue_text)
+             if not (research["pages"].get(u) or {}).get("ok")]
+    found += [f"not on its source page: {fact_key(c)}" for c in claims(issue_text)
+              if not (research["facts"].get(fact_key(c)) or {}).get("ok")]
+    return found
+
+
+def _cache_file(url: str) -> Path:
+    import hashlib
+    return PAGE_CACHE / (hashlib.sha256(url.encode()).hexdigest()[:20] + ".txt")
+
+
+def fetch_pages(urls: list[str], budget, endpoint: dict, workers: int = 8) -> dict[str, str]:
+    """Page text for each URL through Monid, in parallel; "" plus the error for a page that fails."""
     from concurrent.futures import ThreadPoolExecutor
-    from urllib.request import Request, urlopen
+    from monid_cli import MonidError, all_text, fill
 
-    urls = sorted({m.group(2) for m in _INLINE_LINK.finditer(issue_text)})
-
-    def fetch(url):
+    def one(url):
         try:
-            with urlopen(Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=20) as resp:
-                return url, "" if resp.status < 400 else f"HTTP {resp.status}"
-        except Exception as exc:  # noqa: BLE001 - report, never raise
-            return url, str(getattr(exc, "code", "") or exc)[:80]
+            text = all_text(budget.run(endpoint, fill(endpoint["body"], url=url)))
+            return url, text, "" if text.strip() else "the page came back empty"
+        except MonidError as exc:
+            return url, "", str(exc)
 
+    PAGE_CACHE.mkdir(parents=True, exist_ok=True)
+    errors = {}
     with ThreadPoolExecutor(workers) as pool:
-        return [(u, why) for u, why in pool.map(fetch, urls) if why]
+        for url, text, error in pool.map(one, urls):
+            if error:
+                errors[url] = error
+            else:
+                _cache_file(url).write_text(text)
+    return errors
+
+
+def verify(issue: Path, *, max_cost: float | None, refresh: bool, seen: list[str]) -> tuple[dict, list[str]]:
+    from monid_cli import Budget, load_endpoints
+
+    text = issue.read_text()
+    research = load_research(issue)
+    today = date.today().isoformat()
+    keys = {fact_key(c) for c in claims(text)}
+    for key in seen:
+        if key not in keys:
+            raise SystemExit(f"--seen {key!r} isn't a fact in {issue.name}; use the 'domain: claim' verify prints")
+        research["facts"][key] = {"ok": True, "by": "hand", "checked": today, "seen": "opened by hand"}
+
+    todo = [u for u in sources(text) if refresh or not _cache_file(u).exists()]
+    spent = 0.0
+    if todo:
+        cfg = load_endpoints(MONID_CONFIG)
+        budget = Budget(cfg["verify_max_usd"] if max_cost is None else max_cost)
+        estimate = budget.estimate(cfg["page"], len(todo))
+        if estimate > budget.max_usd:
+            raise SystemExit(f"reading {len(todo)} pages costs up to ${estimate:.2f}, over the "
+                             f"${budget.max_usd:.2f} cap: pass --max-cost")
+        print(f"# reading {len(todo)} pages through Monid, up to ${estimate:.2f}", file=sys.stderr)
+        for url, error in fetch_pages(todo, budget, cfg["page"]).items():
+            research["pages"][url] = {"ok": False, "error": error[:200], "checked": today}
+        spent = budget.spent
+    for url in sources(text):
+        if _cache_file(url).exists():
+            research["pages"][url] = {"ok": True, "chars": len(_cache_file(url).read_text()), "checked": today}
+    for c in claims(text):
+        key = fact_key(c)
+        if (research["facts"].get(key) or {}).get("by") == "hand":
+            continue
+        page = _cache_file(c["url"]).read_text() if _cache_file(c["url"]).exists() else ""
+        quote = page_says(c, page)
+        research["facts"][key] = {"ok": bool(quote), "by": "monid", "checked": today, "seen": quote}
+    research["pages"] = {u: research["pages"][u] for u in sources(text) if u in research["pages"]}
+    research["facts"] = {k: v for k, v in research["facts"].items() if k in keys}
+    research["spent_usd"] = round(research.get("spent_usd", 0) + spent, 4)
+    research_path(issue).parent.mkdir(parents=True, exist_ok=True)
+    research_path(issue).write_text(json.dumps(research, indent=2, ensure_ascii=False) + "\n")
+    return research, unverified(text, research)
+
+
+def race_names() -> dict[str, str]:
+    """Race name -> slug for every race on disk, longest names first, for matching search hits."""
+    names = {}
+    for path in (ROOT / "race-data").glob("*.json"):
+        try:
+            name = (json.loads(path.read_text()).get("race") or {}).get("name") or ""
+        except json.JSONDecodeError:
+            continue
+        if len(name) >= 6:
+            names[name] = path.stem
+    return dict(sorted(names.items(), key=lambda kv: -len(kv[0])))
+
+
+def _hit_date(raw: str):
+    raw = raw.strip()
+    m = re.match(r"(\d{4}-\d{2}-\d{2})", raw)
+    if m:
+        return date.fromisoformat(m.group(1))
+    for fmt in ("%b %d, %Y", "%B %d, %Y", "%d %b %Y", "%d %B %Y"):
+        try:
+            return datetime.strptime(raw, fmt).date()
+        except ValueError:
+            continue
+    return None  # "3 days ago" and the like: keep the hit, undated
+
+
+def leads(since: date, until: date, *, max_cost: float | None) -> tuple[list[dict], float]:
+    """Race news from Monid web searches that falls in the window: what the database hasn't caught yet."""
+    from concurrent.futures import ThreadPoolExecutor
+    from monid_cli import Budget, MonidError, fill, load_endpoints, result_rows
+
+    cfg = load_endpoints(MONID_CONFIG)
+    budget = Budget(cfg["leads_max_usd"] if max_cost is None else max_cost)
+    queries = cfg["lead_queries"]
+    estimate = budget.estimate(cfg["search"], len(queries))
+    if estimate > budget.max_usd:
+        raise SystemExit(f"{len(queries)} searches cost up to ${estimate:.2f}, over the "
+                         f"${budget.max_usd:.2f} cap: pass --max-cost")
+    print(f"# {len(queries)} web searches through Monid, up to ${estimate:.2f}", file=sys.stderr)
+
+    def one(query):
+        try:
+            return result_rows(budget.run(cfg["search"], fill(cfg["search"]["body"], query=query,
+                                                             since=since.isoformat(), until=until.isoformat())))
+        except MonidError as exc:
+            print(f"# search failed: {query}: {exc}", file=sys.stderr)
+            return []
+
+    names, seen, found = race_names(), set(), []
+    with ThreadPoolExecutor(8) as pool:
+        for rows in pool.map(one, queries):
+            for row in rows:
+                url = row["url"]
+                if url in seen or url.startswith(SITE) or not usable_source(url):
+                    continue
+                seen.add(url)
+                when = _hit_date(row["date"]) if row["date"] else None
+                if when and not since <= when <= until:
+                    continue
+                blob = f"{row['title']} {row['snippet']}".lower()
+                slug = next((s for n, s in names.items() if n.lower() in blob), "")
+                found.append(row | {"race": slug, "date": when.isoformat() if when else ""})
+    found.sort(key=lambda r: r["date"], reverse=True)  # newest first, undated last
+    found.sort(key=lambda r: not r["race"])  # races we cover first
+    return found, budget.spent
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -627,19 +877,31 @@ def main(argv: list[str] | None = None) -> int:
     h = sub.add_parser("html", help="render an issue file as a page to paste into Substack")
     h.add_argument("issue", type=Path)
     h.add_argument("--out", type=Path)
-    c = sub.add_parser("check", help="fetch every link in an issue in parallel; list the broken ones")
-    c.add_argument("issue", type=Path)
+    v = sub.add_parser("verify", help="read every source page through Monid and check each date and distance")
+    v.add_argument("issue", type=Path)
+    v.add_argument("--max-cost", type=float, help="spend cap in USD (default: verify_max_usd in monid.json)")
+    v.add_argument("--refresh", action="store_true", help="read pages again even if they were read before")
+    v.add_argument("--seen", action="append", default=[], metavar="'DOMAIN: CLAIM'",
+                   help="you opened the page and it says so; use the line verify printed")
+    v.add_argument("--report", type=Path, help="also write the result as Markdown here")
+    ld = sub.add_parser("leads", help="search the web through Monid for race news in the window")
+    ld.add_argument("--since", type=date.fromisoformat)
+    ld.add_argument("--until", type=date.fromisoformat, default=date.today())
+    ld.add_argument("--max-cost", type=float, help="spend cap in USD (default: leads_max_usd in monid.json)")
+    ld.add_argument("--out", type=Path, help="write the leads as JSON here")
     args = parser.parse_args(argv)
 
-    if args.cmd == "check":
-        broken = check_links(args.issue.read_text())
-        for url, why in broken:
-            print(f"{why}\t{url}" + ("\t(refuses scripts: open it by hand)" if why in ("401", "403", "429") else ""))
-        return 1 if any(why not in ("401", "403", "429") for _, why in broken) else 0
+    if args.cmd in ("verify", "leads"):
+        from monid_cli import MonidError
+        try:
+            return _verify(args) if args.cmd == "verify" else _leads(args)
+        except MonidError as exc:
+            print(exc, file=sys.stderr)
+            return 2
 
     if args.cmd == "html":
         text = args.issue.read_text()
-        blocking = problems(text)
+        blocking = problems(text) + unverified(text, load_research(args.issue))
         if blocking:
             print("\n".join(blocking), file=sys.stderr)
             return 1
@@ -669,6 +931,36 @@ def main(argv: list[str] | None = None) -> int:
     for it in items:
         counts[it.kind] = counts.get(it.kind, 0) + 1
     print(f"# {len(items)} sourced items {counts}; {len(held)} held without a source", file=sys.stderr)
+    return 0
+
+
+def _verify(args) -> int:
+    research, missing = verify(args.issue, max_cost=args.max_cost, refresh=args.refresh, seen=args.seen)
+    facts = research["facts"]
+    lines = [f"Monid confirmed {sum(f['ok'] for f in facts.values())} of {len(facts)} facts on "
+             f"{sum(p.get('ok', False) for p in research['pages'].values())} source pages "
+             f"(${research['spent_usd']:.2f} spent on this issue)."]
+    lines += [f"- {m}" for m in missing]
+    report = "\n".join(lines)
+    print(report)
+    if args.report:
+        args.report.write_text(report + "\n")
+    return 1 if missing else 0
+
+
+def _leads(args) -> int:
+    number, since = next_window(args.until)
+    since = args.since or since
+    found, spent = leads(since, args.until, max_cost=args.max_cost)
+    print(f"{len(found)} web leads, {since} to {args.until} (${spent:.2f}). Each needs its own source "
+          "before it goes in an issue.")
+    for row in found:
+        tag = f" `{row['race']}`" if row["race"] else ""
+        when = f" {row['date']}" if row["date"] else ""
+        print(f"- [{row['title']}]({row['url']}){when}{tag}")
+    if args.out:
+        args.out.write_text(json.dumps({"since": since.isoformat(), "until": args.until.isoformat(),
+                                        "spent_usd": spent, "leads": found}, indent=2, ensure_ascii=False) + "\n")
     return 0
 
 

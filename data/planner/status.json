@@ -1,15 +1,16 @@
 {
- "generated_from_eligibility": "2026-12-10",
+ "generated_from_eligibility": "2026-12-11",
  "engine_sha256": "b57400ca2ae0fb8b339d1aeb608b16f20411f4f11d3fcdc8ade36e5e19dc06f7",
  "races": {
   "114-gravel-race": {
-   "status": "no bundle"
+   "status": "held"
   },
   "3rides-gravel-winterberg": {
    "status": "no bundle"
   },
   "albia-holy-cow": {
-   "status": "no bundle"
+   "status": "flagged",
+   "flags": []
   },
   "alentejo-gravel": {
    "status": "flagged",
@@ -40,7 +41,8 @@
    "flags": []
   },
   "battenkill": {
-   "status": "no bundle"
+   "status": "eligible",
+   "flags": []
   },
   "bear-100": {
    "status": "no bundle"
@@ -197,7 +199,13 @@
    "status": "no bundle"
   },
   "cowboy-crusher": {
-   "status": "no bundle"
+   "status": "flagged",
+   "flags": [
+    {
+     "kind": "edition",
+     "text": "Ride with GPS route, last updated 2025; edition not confirmed"
+    }
+   ]
   },
   "cowichan-crusher-gravel-fondo": {
    "status": "no bundle"
@@ -231,7 +239,7 @@
    "status": "no bundle"
   },
   "dead-swede-gravel": {
-   "status": "no bundle"
+   "status": "held"
   },
   "devils-cardigan": {
    "status": "no bundle"
@@ -273,10 +281,12 @@
    "flags": []
   },
   "dunoon-dirt-dash": {
-   "status": "no bundle"
+   "status": "eligible",
+   "flags": []
   },
   "dusty-bandita": {
-   "status": "no bundle"
+   "status": "eligible",
+   "flags": []
   },
   "dusty-gravel-lacs-de-leau-dheure": {
    "status": "held"
@@ -285,10 +295,10 @@
    "status": "no bundle"
   },
   "edition-zero": {
-   "status": "no bundle"
+   "status": "held"
   },
   "eislek-gravel": {
-   "status": "no bundle"
+   "status": "held"
   },
   "essential-gravel": {
    "status": "no bundle"
@@ -298,14 +308,26 @@
    "flags": []
   },
   "falling-leaves-lahti": {
-   "status": "no bundle"
+   "status": "flagged",
+   "flags": [
+    {
+     "kind": "edition",
+     "text": "Ride with GPS route, last updated 2025; edition not confirmed"
+    }
+   ]
   },
   "farmers-daughter": {
    "status": "eligible",
    "flags": []
   },
   "fast-fitty": {
-   "status": "no bundle"
+   "status": "flagged",
+   "flags": [
+    {
+     "kind": "edition",
+     "text": "Ride with GPS route, last updated 2020; edition not confirmed"
+    }
+   ]
   },
   "filthy-50": {
    "status": "flagged",
@@ -333,7 +355,7 @@
    "status": "no bundle"
   },
   "fuego-mtb": {
-   "status": "no bundle"
+   "status": "held"
   },
   "galactic-grinder": {
    "status": "no bundle"
@@ -388,7 +410,8 @@
    "status": "no bundle"
   },
   "gravel-battle-of-sumter-forest": {
-   "status": "no bundle"
+   "status": "eligible",
+   "flags": []
   },
   "gravel-bogota": {
    "status": "no bundle"
@@ -418,7 +441,13 @@
    ]
   },
   "gravel-grit-n-grind": {
-   "status": "no bundle"
+   "status": "flagged",
+   "flags": [
+    {
+     "kind": "edition",
+     "text": "Ride with GPS route, last updated 2024; edition not confirmed"
+    }
+   ]
   },
   "gravel-locos": {
    "status": "eligible",
@@ -431,10 +460,10 @@
    "status": "no bundle"
   },
   "gravel-one-fifty": {
-   "status": "no bundle"
+   "status": "held"
   },
   "gravel-revival": {
-   "status": "no bundle"
+   "status": "held"
   },
   "gravel-rocks": {
    "status": "no bundle"
@@ -454,7 +483,7 @@
    "flags": []
   },
   "gravel-unravel-why-not-chee": {
-   "status": "no bundle"
+   "status": "held"
   },
   "gravel-weekend-tukums": {
    "status": "no bundle"
@@ -469,14 +498,20 @@
    ]
   },
   "gravelista": {
-   "status": "no bundle"
+   "status": "held"
   },
   "gray-duck-grit": {
    "status": "eligible",
    "flags": []
   },
   "great-otway-gravel-grind": {
-   "status": "no bundle"
+   "status": "flagged",
+   "flags": [
+    {
+     "kind": "edition",
+     "text": "Ride with GPS route, last updated 2025; edition not confirmed"
+    }
+   ]
   },
   "grinduro-california": {
    "status": "no bundle"
@@ -498,7 +533,7 @@
    "flags": []
   },
   "grusk": {
-   "status": "no bundle"
+   "status": "held"
   },
   "gunni-grinder": {
    "status": "flagged",
@@ -510,7 +545,13 @@
    ]
   },
   "haldon-heroic": {
-   "status": "no bundle"
+   "status": "flagged",
+   "flags": [
+    {
+     "kind": "edition",
+     "text": "Ride with GPS route, last updated 2026; edition not confirmed"
+    }
+   ]
   },
   "hardwood-hustle": {
    "status": "no bundle"
@@ -522,7 +563,7 @@
    "status": "no bundle"
   },
   "heathland-gravel": {
-   "status": "no bundle"
+   "status": "held"
   },
   "heck-of-the-north": {
    "status": "no bundle"
@@ -555,7 +596,8 @@
    "flags": []
   },
   "hot-springs-gravel-gauntlet": {
-   "status": "no bundle"
+   "status": "flagged",
+   "flags": []
   },
   "houffa-gravel": {
    "status": "flagged",
@@ -625,7 +667,8 @@
    "status": "no bundle"
   },
   "kowtown-gravel": {
-   "status": "no bundle"
+   "status": "eligible",
+   "flags": []
   },
   "la-dromoise-gravel": {
    "status": "no bundle"
@@ -681,22 +724,39 @@
    ]
   },
   "maap-beechworth-granite-classic": {
-   "status": "no bundle"
+   "status": "flagged",
+   "flags": [
+    {
+     "kind": "edition",
+     "text": "Ride with GPS route, last updated 2024; edition not confirmed"
+    }
+   ]
   },
   "mad-gravel": {
-   "status": "no bundle"
+   "status": "held"
   },
   "mammoth-tuff": {
    "status": "held"
   },
   "marji-gesick": {
-   "status": "no bundle"
+   "status": "flagged",
+   "flags": [
+    {
+     "kind": "edition",
+     "text": "Ride with GPS route, last updated 2025; edition not confirmed"
+    },
+    {
+     "kind": "visitor_sets_effort",
+     "text": "the visitor sets the effort"
+    }
+   ]
   },
   "marly-grav": {
-   "status": "no bundle"
+   "status": "held"
   },
   "marys-mayhem": {
-   "status": "no bundle"
+   "status": "eligible",
+   "flags": []
   },
   "melting-mann": {
    "status": "flagged",
@@ -723,7 +783,8 @@
    "status": "no bundle"
   },
   "nanaimo-unpaved": {
-   "status": "no bundle"
+   "status": "eligible",
+   "flags": []
   },
   "ned-gravel": {
    "status": "flagged",
@@ -795,7 +856,8 @@
    ]
   },
   "oregon-coast-gravel-epic": {
-   "status": "no bundle"
+   "status": "eligible",
+   "flags": []
   },
   "oregon-trail-gravel": {
    "status": "no bundle"
@@ -811,10 +873,11 @@
    "status": "no bundle"
   },
   "paris-to-ancaster": {
-   "status": "no bundle"
+   "status": "held"
   },
   "parker-dam-gravel-grinder": {
-   "status": "no bundle"
+   "status": "eligible",
+   "flags": []
   },
   "pickerel-buck40": {
    "status": "no bundle"
@@ -823,16 +886,23 @@
    "status": "no bundle"
   },
   "pisgah-monster-cross": {
-   "status": "no bundle"
+   "status": "eligible",
+   "flags": []
   },
   "pony-express-120": {
    "status": "no bundle"
   },
   "pony-xpress": {
-   "status": "no bundle"
+   "status": "flagged",
+   "flags": [
+    {
+     "kind": "edition",
+     "text": "Ride with GPS route, last updated 2026; edition not confirmed"
+    }
+   ]
   },
   "prairie-burn-100": {
-   "status": "no bundle"
+   "status": "held"
   },
   "pyrenees-catalanes-gravel-tour": {
    "status": "no bundle"
@@ -850,7 +920,7 @@
    "status": "no bundle"
   },
   "race-to-valhalla": {
-   "status": "no bundle"
+   "status": "held"
   },
   "rad-am-ring-gravel": {
    "status": "no bundle"
@@ -867,7 +937,8 @@
    "status": "no bundle"
   },
   "real-west-gravel": {
-   "status": "no bundle"
+   "status": "flagged",
+   "flags": []
   },
   "rebeccas-private-idaho": {
    "status": "eligible",
@@ -888,10 +959,11 @@
    "status": "no bundle"
   },
   "river-city-gravel-fondo": {
-   "status": "no bundle"
+   "status": "eligible",
+   "flags": []
   },
   "rock-cobbler": {
-   "status": "no bundle"
+   "status": "held"
   },
   "rooted-vermont": {
    "status": "no bundle"
@@ -925,13 +997,15 @@
    "flags": []
   },
   "santa-fe-century-gravelon": {
-   "status": "no bundle"
+   "status": "eligible",
+   "flags": []
   },
   "santa-vall": {
    "status": "no bundle"
   },
   "sasquatch-duro": {
-   "status": "no bundle"
+   "status": "eligible",
+   "flags": []
   },
   "scratch-ankle-gravel": {
    "status": "no bundle"
@@ -957,7 +1031,7 @@
    "flags": []
   },
   "southern-cross-gravel": {
-   "status": "no bundle"
+   "status": "held"
   },
   "spirit-world-100": {
    "status": "eligible",
@@ -987,7 +1061,7 @@
    ]
   },
   "swamp-fox-gravel-fondo": {
-   "status": "no bundle"
+   "status": "held"
   },
   "takelma-gravel-grinder": {
    "status": "flagged",
@@ -1023,7 +1097,8 @@
    "status": "no bundle"
   },
   "the-majestics-gravel": {
-   "status": "no bundle"
+   "status": "flagged",
+   "flags": []
   },
   "the-mane-event-gravel": {
    "status": "eligible",
@@ -1039,7 +1114,13 @@
    ]
   },
   "the-range": {
-   "status": "no bundle"
+   "status": "flagged",
+   "flags": [
+    {
+     "kind": "edition",
+     "text": "Ride with GPS route, last updated 2026; edition not confirmed"
+    }
+   ]
   },
   "the-rift": {
    "status": "flagged",
@@ -1055,7 +1136,13 @@
    ]
   },
   "the-river": {
-   "status": "no bundle"
+   "status": "flagged",
+   "flags": [
+    {
+     "kind": "edition",
+     "text": "Ride with GPS route, last updated 2026; edition not confirmed"
+    }
+   ]
   },
   "the-traka": {
    "status": "flagged",
@@ -1067,13 +1154,14 @@
    ]
   },
   "the-watermoo": {
-   "status": "no bundle"
+   "status": "flagged",
+   "flags": []
   },
   "the-wolf-dronninglund": {
    "status": "no bundle"
   },
   "thunder-bay-thriller": {
-   "status": "no bundle"
+   "status": "held"
   },
   "toppling-goliath-gravel-grinder": {
    "status": "no bundle"
@@ -1131,7 +1219,7 @@
    "status": "no bundle"
   },
   "turnhout-gravel": {
-   "status": "no bundle"
+   "status": "held"
   },
   "uci-gravel-dustman": {
    "status": "no bundle"
@@ -1144,7 +1232,8 @@
    "status": "no bundle"
   },
   "ukiah-mendo-gravel-epic": {
-   "status": "no bundle"
+   "status": "eligible",
+   "flags": []
   },
   "unbound-100": {
    "status": "eligible",
@@ -1170,10 +1259,12 @@
    "status": "no bundle"
   },
   "usa-cycling-gravel-nationals": {
-   "status": "no bundle"
+   "status": "eligible",
+   "flags": []
   },
   "uwharrie-forest-gravel-grinder": {
-   "status": "no bundle"
+   "status": "eligible",
+   "flags": []
   },
   "vapor-trail-125": {
    "status": "flagged",
@@ -1219,7 +1310,13 @@
    "status": "held"
   },
   "west-coast-gravel": {
-   "status": "no bundle"
+   "status": "flagged",
+   "flags": [
+    {
+     "kind": "edition",
+     "text": "Ride with GPS route, last updated 2024; edition not confirmed"
+    }
+   ]
   },
   "west-coast-slugger": {
    "status": "no bundle"
@@ -1231,7 +1328,8 @@
    "status": "no bundle"
   },
   "wild-horse-gravel": {
-   "status": "no bundle"
+   "status": "eligible",
+   "flags": []
   },
   "wish-one-millau": {
    "status": "no bundle"
@@ -1240,17 +1338,33 @@
    "status": "no bundle"
   },
   "worthersee-gravel-race": {
-   "status": "no bundle"
+   "status": "held"
   },
   "wyo-131": {
-   "status": "no bundle"
+   "status": "flagged",
+   "flags": [
+    {
+     "kind": "edition",
+     "text": "Ride with GPS route, last updated 2025; edition not confirmed"
+    },
+    {
+     "kind": "visitor_sets_effort",
+     "text": "the visitor sets the effort"
+    }
+   ]
   },
   "wyscig-niepolomice": {
    "status": "eligible",
    "flags": []
   },
   "yorkshire-coast-dirt-dash": {
-   "status": "no bundle"
+   "status": "flagged",
+   "flags": [
+    {
+     "kind": "edition",
+     "text": "Ride with GPS route, last updated 2024; edition not confirmed"
+    }
+   ]
   }
  }
 }

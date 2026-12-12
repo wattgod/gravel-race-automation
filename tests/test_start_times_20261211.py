@@ -16,7 +16,7 @@ RACE_DATA = Path(__file__).resolve().parent.parent / "race-data"
 START_TIMES = {
     "back-forty-highlander": ("9:00 AM (EPIC 115 km, 2023 schedule)",
                               "https://gravelcup.com/gravel-cup-events/back-forty-highlander"),
-    "hibernator": ("8:00 AM (103 mi), 8:00 AM (61 mi), 9:00 AM (31 mi), Central Time",
+    "hibernator": ("8:00 AM CT (61- and 103-mile routes; the 31-mile route starts an hour later)",
                    "https://www.bikereg.com/76638"),
     "heck-of-the-north": ("8:00 AM (100-mile gun time, 2027 schedule)",
                           "https://www.heckofthenorth.com/heck-schedule"),

@@ -1,5 +1,5 @@
 {
- "generated_from_eligibility": "2026-12-11",
+ "generated_from_eligibility": "2026-12-12",
  "engine_sha256": "b57400ca2ae0fb8b339d1aeb608b16f20411f4f11d3fcdc8ade36e5e19dc06f7",
  "races": {
   "114-gravel-race": {
@@ -28,7 +28,7 @@
    "status": "no bundle"
   },
   "back-forty-highlander": {
-   "status": "no bundle"
+   "status": "held"
   },
   "badlands": {
    "status": "held"
@@ -45,7 +45,8 @@
    "flags": []
   },
   "bear-100": {
-   "status": "no bundle"
+   "status": "eligible",
+   "flags": []
   },
   "bear-howard-gravel": {
    "status": "eligible",
@@ -352,7 +353,8 @@
    "status": "no bundle"
   },
   "forbidden-gravel": {
-   "status": "no bundle"
+   "status": "eligible",
+   "flags": []
   },
   "fuego-mtb": {
    "status": "held"
@@ -550,7 +552,8 @@
    "status": "held"
   },
   "heck-of-the-north": {
-   "status": "no bundle"
+   "status": "eligible",
+   "flags": []
   },
   "hegau-gravel-race": {
    "status": "no bundle"
@@ -566,7 +569,8 @@
    "status": "no bundle"
   },
   "hibernator": {
-   "status": "no bundle"
+   "status": "eligible",
+   "flags": []
   },
   "highlands-gravel-classic": {
    "status": "flagged",
@@ -666,14 +670,21 @@
    "flags": []
   },
   "le-grand-du-nord": {
-   "status": "no bundle"
+   "status": "eligible",
+   "flags": []
   },
   "leadville-100": {
    "status": "eligible",
    "flags": []
   },
   "little-apple-100": {
-   "status": "no bundle"
+   "status": "flagged",
+   "flags": [
+    {
+     "kind": "edition",
+     "text": "Ride with GPS route, last updated 2025; edition not confirmed"
+    }
+   ]
   },
   "little-sugar-mtb": {
    "status": "eligible",
@@ -792,13 +803,7 @@
    "status": "no bundle"
   },
   "north-wales-gravel-x": {
-   "status": "flagged",
-   "flags": [
-    {
-     "kind": "edition",
-     "text": "Ride with GPS route, last updated 2025; edition not confirmed"
-    }
-   ]
+   "status": "no bundle"
   },
   "northcape-4000": {
    "status": "no bundle"
@@ -854,7 +859,17 @@
    "flags": []
   },
   "pickerel-buck40": {
-   "status": "no bundle"
+   "status": "flagged",
+   "flags": [
+    {
+     "kind": "edition",
+     "text": "Ride with GPS route, last updated 2025; edition not confirmed"
+    },
+    {
+     "kind": "visitor_sets_effort",
+     "text": "the visitor sets the effort"
+    }
+   ]
   },
   "pirinexus-360": {
    "status": "no bundle"
@@ -1293,7 +1308,8 @@
    ]
   },
   "west-coast-slugger": {
-   "status": "no bundle"
+   "status": "eligible",
+   "flags": []
   },
   "whiskey-off-road": {
    "status": "held"

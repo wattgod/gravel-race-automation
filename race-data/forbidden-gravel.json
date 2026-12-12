@@ -19,7 +19,7 @@
         "British Columbia"
       ],
       "field_size": "50-100 riders",
-      "start_time": "Not yet published for 2026",
+      "start_time": "9:30 AM (mass start, 2027 schedule)",
       "registration": "Online. Cost: ~$75-100 CAD",
       "prize_purse": "Modest prizes",
       "aid_stations": "Supported aid stations; count and locations not yet published for 2026",
@@ -119,6 +119,7 @@
     "editions": [
       {
         "year": 2026,
+        "date": "2026-09-20",
         "note": "Expanded route along the Puntledge River with a climb up Forbidden Plateau Road.",
         "source": "https://www.webscorer.com/race?raceid=448549"
       }
@@ -396,6 +397,11 @@
         "url": "https://ridewithgps.com/routes/56783601",
         "category": "route",
         "label": "Organizer route on RideWithGPS: 2027 Forbidden Gravel - Esperto"
+      },
+      {
+        "url": "https://www.webscorer.com/race?raceid=448549",
+        "category": "results",
+        "label": "2026 Forbidden Gravel final results (Webscorer)"
       }
     ],
     "tire_recommendations": {

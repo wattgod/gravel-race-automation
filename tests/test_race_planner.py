@@ -612,12 +612,17 @@ def test_tiles_overlap_by_a_pixel_with_normal_blending():
 
 @pytest.mark.parametrize("slug", SHOWN)
 def test_planner_links_only_the_route_the_race_still_lists(slug):
-    """A route dropped from the race profile (e.g. gone private) is not linked."""
+    """A route dropped from the race profile (e.g. gone private) is not linked.
+
+    An organizer GPX course links the organizer's own file, the one it was built from."""
     rd = load_race_data(ROOT / "race-data" / f"{slug}.json")
     rid = ((rd.get("race") or {}).get("course_description") or {}).get("ridewithgps_id")
     html = page(slug)
     cfg = config(html)
-    if rid is None:
+    source = race_planner._course_summary(slug)["route_url"]
+    if not race_planner._is_rwgps(source):
+        assert cfg["route_url"] == source and source.lower().split("?")[0].endswith(".gpx")
+    elif rid is None:
         assert cfg["route_url"] is None
         assert "ridewithgps.com/routes/" not in html.split('id="finish-time"', 1)[1].split("</section>", 1)[0]
     else:
@@ -654,11 +659,39 @@ def test_finish_outlook_shares_the_published_course_and_engine(tmp_path):
     assert "The 2027 route isn&#x27;t published yet." in embed
 
 
-def test_finish_outlook_leaves_unreviewed_courses_and_unconfirmed_editions_alone():
+def test_finish_outlook_leaves_unconfirmed_editions_alone():
     cfg = config(page("unbound-200"))
-    assert not race_planner.build_finish_outlook({**cfg, "slug": "unbound-100"})
+    assert race_planner.build_finish_outlook({**cfg, "slug": "unbound-100"})
     assert not race_planner.build_finish_outlook({**cfg, "edition_short": "route edition not confirmed"})
-    assert not race_planner.build_finish_outlook({**cfg, "visitor_sets_effort": True})
+
+
+def test_finish_outlook_asks_for_effort_only_where_no_default_is_modelled():
+    """Outside 3-9 h there is no default effort: the hero asks for one and shows no time until it is typed."""
+    cfg = config(page("unbound-200"))
+    plain = race_planner.build_finish_outlook(cfg)
+    asks = race_planner.build_finish_outlook({**cfg, "visitor_sets_effort": True})
+    assert 'name="if"' not in plain
+    field = re.search(r'<input name="if"[^>]*>', asks).group(0)
+    assert "value=" not in field and "placeholder" not in field  # no effort is suggested
+    runtime = json.loads(re.search(r'class="gg-sim-config">(.*?)</script>', asks).group(1))
+    assert runtime["visitor_sets_effort"] is True
+    js = race_planner.OUTLOOK_JS.read_text()
+    assert "if (cfg.visitor_sets_effort && IF == null) return { ask: true };" in js
+    assert "rider(inp.ftp, inp.kg, inp.IF)" in js
+
+
+def test_every_checked_course_gets_the_finish_outlook_above_its_profile():
+    shown = checked = 0
+    for slug in json.loads(race_planner.STATUS_PATH.read_text())["races"]:
+        rd = load_race_data(ROOT / "race-data" / f"{slug}.json")
+        cfg = race_planner.planner_config(rd, False)
+        if not cfg:
+            continue
+        ok = re.fullmatch(r"\d{4} route", cfg["edition_short"])
+        checked += bool(ok)
+        shown += bool(race_planner.build_finish_outlook(cfg))
+        assert bool(race_planner.build_finish_outlook(cfg)) == bool(ok), slug
+    assert checked > 1 and shown == checked
 
 
 def test_planner_config_gates_outlook_signup_on_show_offer():
@@ -669,3 +702,16 @@ def test_planner_config_gates_outlook_signup_on_show_offer():
     cfg_shown = race_planner.planner_config(rd, show_offer=True)
     assert cfg_shown["offer"] is not None
     assert cfg_shown["outlook_signup"].startswith("https://endurelabs.app/sign-up?")
+
+
+def test_gpx_course_names_its_source_where_ride_with_gps_courses_do():
+    """An organizer GPX course (bbs-race-dataset gpx_url) says so; it is never called a Ride with GPS route."""
+    gpx = {"edition_year": 2026, "route_url": "https://organizer.example/2026-Course-LC.gpx"}
+    rwgps = {"edition_year": 2026, "route_url": "https://ridewithgps.com/routes/123"}
+    assert race_planner._edition_line(gpx, []) == "2026 route (organizer GPX)"
+    assert race_planner._edition_line(rwgps, []) == "2026 route (Ride with GPS)"
+    assert race_planner._route_source(gpx["route_url"]) == "the organizer's published GPX file"
+    assert race_planner._route_source(rwgps["route_url"]) == "the race's public Ride with GPS route"
+    flag = [{"kind": "edition", "text": "Organizer GPX file, dated 2025; edition not confirmed"}]
+    assert race_planner._edition_line(gpx, flag) == flag[0]["text"]
+    assert "cfg.route_source" in (race_planner.JS_DIR / "gg-planner.js").read_text()

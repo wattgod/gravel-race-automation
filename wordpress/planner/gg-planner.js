@@ -274,7 +274,7 @@
         ". It is not an accuracy figure.",
       effort,
       "Map and profile: dots mark the middle of your range at the end of each riding hour. The filled pin is the fast end of your range and the open pin the slow end, at the same moment. Profile colour is planned power against your day's average, from easy (light teal) to hardest (dark brown); grey where the course has no riding data. Click the map or drag along the profile to move through the ride.",
-      "Wind and temperature in the line under the profile are the " + edYear + " race day's at that time, not a forecast. Route and elevation come from the race's public Ride with GPS route.",
+      "Wind and temperature in the line under the profile are the " + edYear + " race day's at that time, not a forecast. Route and elevation come from " + (cfg.route_source || "the race's public Ride with GPS route") + ".",
       "Base map: " + cfg.map.credit + ". The map library and map tiles load from other sites; nothing you type here is sent anywhere."
     ].forEach(function (t) { det.appendChild(el("p", { cls: "gg-planner-fine", text: t })); });
     return det;

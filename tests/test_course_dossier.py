@@ -357,3 +357,10 @@ def test_cobalt_only_marks_current_and_focus():
     rules = {css[css.rfind("}", 0, u) + 1:css.index("{", css.rfind("}", 0, u) + 1)].strip() for u in uses}
     assert rules == {".gg-cd-rider-dot",
                      ".gg-cd-ghost:focus-visible,.gg-cd-buy:focus-visible,.gg-cd-cta:focus-visible"}
+
+
+def test_own_label_drops_a_leading_the():
+    import course_dossier
+    assert course_dossier._own("The Mid South") == "Mid South"
+    assert course_dossier._own("Unbound Gravel 200") == "Unbound Gravel 200"
+    assert course_dossier._own("Theodore Ride") == "Theodore Ride"

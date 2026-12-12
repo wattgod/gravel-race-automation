@@ -470,3 +470,51 @@ def test_ski_entries_open_and_gravel_registration_opens():
 def test_the_wire_file_names_its_brand_and_database():
     payload = json.loads(rw.to_json([], brand=SKI))
     assert (payload["brand"], payload["source"], payload["items"]) == ("xcskilabs", "wattgod/endure-brand-sites", [])
+
+
+# --------------------------------------------------------------------------- review follow-ups (brands)
+
+def test_a_bare_retirement_is_not_old_filler():
+    old = _road("fondo")
+    new = _road("fondo", vitals={**old["vitals"], "date_specific": "Status: DROPPED by the organizer"},
+                citations=[{"url": "https://news.example.org/fondo-ends", "label": "Ends", "category": "news"}])
+    (it,) = rw.race_items("fondo", old, new, "a" * 40, DAY, "race-data/fondo.json", ROAD)
+    assert it.text == "Retired."
+    assert rw.problems(rw.asdict_item(it), brand=ROAD) == []
+
+
+def test_an_inline_confirmed_source_beats_an_old_eligibility_page():
+    old = _race("r", eligibility={"verified": "2026-01-01", "source": "https://www.bikereg.com/72398"})
+    new = _race("r", vitals={**old["vitals"], "date_specific": "2027: May 1 (CONFIRMED — r.example.org/2027)"},
+                eligibility={"verified": "2026-12-04", "source": "https://www.bikereg.com/72398"})
+    (it,) = _items(old, new)
+    assert it.source_url == "https://r.example.org/2027"
+
+
+def test_a_race_the_site_does_not_publish_gets_no_line(repo, tmp_path):
+    site = tmp_path / "races"
+    site.mkdir()
+    (site / "fresh.json").write_text("{}")
+    assert {i.slug for i in rw.build(repo, TODAY, verify=False, site_races=site)} == {"fresh"}
+
+
+def test_a_dated_line_carries_its_race_day_so_the_site_can_drop_it_after():
+    old = _race("r")
+    new = _race("r", vitals={**old["vitals"], "date_specific": "2027: May 1"})
+    (it,) = _items(old, new)
+    assert rw.asdict_item(it)["until"] == "2027-05-01"
+    assert "until" not in rw.asdict_item(_items(None, _race("n"))[0])
+
+
+def test_the_tier_is_the_one_the_race_page_shows():
+    assert rw._tier(_race("r", gravel_god_rating={"overall_score": 70, "tier": 2, "display_tier": 1})) == 2
+
+
+def test_a_race_that_ended_years_ago_is_not_news():
+    cite = [{"url": "https://news.example.org/r", "label": "Ended", "category": "media"}]
+    old = _race("r", editions=[])
+    stale = _race("r", editions=[], citations=cite,
+                  vitals={"date_specific": "Status: DROPPED — ended after v14 (2018); no further editions"})
+    assert _items(old, stale) == []
+    fresh = _race("r", editions=[], citations=cite, vitals={"date_specific": "Status: DROPPED — final edition 2025"})
+    assert [i.text for i in _items(old, fresh)] == ["Retired."]

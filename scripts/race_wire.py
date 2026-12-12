@@ -3,8 +3,11 @@
 
     python3 scripts/race_wire.py --out web/race-wire.json
     python3 scripts/race_wire.py --check web/race-wire.json
+    python3 scripts/race_wire.py --brand roadielabs --repo ../road-race-automation --out wire.json
+    python3 scripts/race_wire.py --brand xcskilabs --repo ../endure-brand-sites --out wire.json
 
-An item is one change that landed on main in the last WINDOW_DAYS days:
+One script for every brand's database (BRANDS: where its race files live, its rating,
+its line templates). An item is one change that landed on main in the last WINDOW_DAYS days:
 
 - a race's next date set (`vitals.date_specific`), with a page that states the date;
 - a race retired, with the news or official page added alongside the change;
@@ -12,14 +15,14 @@ An item is one change that landed on main in the last WINDOW_DAYS days:
 - a new race in the database with a rating, with its official site;
 - registration opening or closing (`vitals.registration`), with the registration
   or official page;
-- a published Gravel Weekly issue (`data/gravel-weekly/substack/issue-NNN.md`).
+- a published Gravel Weekly issue (`data/gravel-weekly/substack/issue-NNN.md`, Gravel God only).
 
 Every item carries `record`: the commit, file, field and value it came from,
 so `--check` (and tests/test_race_wire.py) can read the value back out of git.
 No sourced change, no item: a quiet month makes a short wire, never a padded one.
 Site changes (new simulators, routes on race pages, data corrections) are not
-news and never become items. endure-brand-sites renders this file on the
-gravelgodcycling.com homepage; its daily profile sync regenerates it.
+news and never become items. endure-brand-sites renders each brand's file on its
+homepage (data/<brand>/race-wire.json); its daily profile sync regenerates them.
 """
 from __future__ import annotations
 
@@ -42,7 +45,6 @@ MAX_ITEMS = 20
 # Per kind, so a fact-refresh week of 40 dates can't crowd out results and retirements.
 KIND_CAPS = {"gone": 3, "results": 5, "gravel_weekly": 3, "new_race": 4, "date": 8, "registration": 4}
 KIND_ORDER = list(KIND_CAPS)
-RACE_DIR = "race-data"
 ISSUE_DIR = "data/gravel-weekly/substack"
 SUBSTACK = "https://gravelgodcycling.substack.com/"
 
@@ -57,6 +59,48 @@ _REG_RE = re.compile(
     r"(?:\b(early|general|priority|lottery)\s+)?(?:\bregistration\s+)?\b(opens|closes)\s+(?:on\s+)?"
     r"(%s)\s+(\d{1,2}),?\s+(\d{4})" % "|".join(MONTHS), re.I)
 _REG_SOURCE_RE = re.compile(r"regist|entry|entries|sign.?up|bikereg|runsignup|movemint|ticket", re.I)
+
+
+@dataclass(frozen=True)
+class Brand:
+    key: str
+    database: str        # the repo the race files are edited in, for the wire's "source"
+    race_dir: str        # race files, one JSON per slug, relative to that repo
+    rating_key: str
+    voice: dict          # line templates in the brand's own words; every value comes from the record
+    weekly: bool = False     # Gravel Weekly issues
+    rated_lines: bool = True  # "Newly rated" lines; off where the site computes the score at build time
+
+
+BRANDS = {
+    "gravelgod": Brand("gravelgod", "wattgod/gravel-race-automation", "race-data", "gravel_god_rating", {
+        "date": "{year} date set: {day}", "dates": "{year} dates set: starts {day}",
+        "gone": "Retired.", "last": "Last held {month} {year}.",
+        "new_race": "Newly rated: {score}/100, Tier {tier}.",
+        "registration": "{who} {opens} {day}, {year}.", "reg_noun": "registration",
+        "results": "{year} winners: {names}.",
+    }, weekly=True),
+    "roadielabs": Brand("roadielabs", "wattgod/road-race-automation", "race-data", "fondo_rating", {
+        "date": "{year} edition: {day}", "dates": "{year} edition: starts {day}",
+        "gone": "Retired.", "last": "Last ridden {month} {year}.",
+        "new_race": "Newly rated: {score}/100, Tier {tier}.",
+        "registration": "{who} {opens} {day}, {year}.", "reg_noun": "registration",
+        "results": "{year} winners: {names}.",
+    }),
+    # XC Ski Labs' race files live in the site repo itself; its score is computed from the
+    # criteria when the site builds, so a stored overall_score is not the number shown.
+    "xcskilabs": Brand("xcskilabs", "wattgod/endure-brand-sites", "data/xcskilabs/races", "nordic_lab_rating", {
+        "date": "{year} race day: {day}", "dates": "{year} races start {day}",
+        "gone": "Retired.", "last": "Last raced {month} {year}.",
+        "new_race": "Newly rated: {score}/100, Tier {tier}.",
+        "registration": "{who} {open} {day}, {year}.", "reg_noun": "entries",
+        "results": "{year} winners: {names}.",
+    }, rated_lines=False),
+}
+GRAVEL = BRANDS["gravelgod"]
+RACE_DIR = GRAVEL.race_dir
+# A commit that adds this many race files at once is an import, not a batch of new races.
+BULK_ADD = 10
 
 # Never a source, never a link: no Strava data on the site, and no "Check X website" stubs.
 BANNED_SOURCES = ("strava.com",)
@@ -116,11 +160,12 @@ def _blobs(repo: Path, specs: list[str]) -> dict[str, str | None]:
     return found
 
 
-def landed(repo: Path, since: date, until: date) -> list[tuple[str, date, list[tuple[str, str]]]]:
+def landed(repo: Path, since: date, until: date,
+           race_dir: str = RACE_DIR) -> list[tuple[str, date, list[tuple[str, str]]]]:
     """First-parent commits on HEAD in the window, oldest first: (sha, day, [(status, path)])."""
     out = _git(repo, "log", "--first-parent", "--reverse", "-M", "--name-status", "--format=@@%H %cs",
                f"--since={since.isoformat()} 00:00", f"--until={until.isoformat()} 23:59:59",
-               "HEAD", "--", RACE_DIR)
+               "HEAD", "--", race_dir)
     commits: list[tuple[str, date, list[tuple[str, str]]]] = []
     for line in out.splitlines():
         if line.startswith("@@"):
@@ -129,8 +174,8 @@ def landed(repo: Path, since: date, until: date) -> list[tuple[str, date, list[t
         elif line.strip() and commits:
             parts = line.split("\t")
             path = parts[-1]
-            if path.startswith(RACE_DIR + "/") and path.count("/") == 1 and path.endswith(".json") \
-                    and not Path(path).name.startswith("_"):
+            if path.startswith(race_dir + "/") and "/" not in path[len(race_dir) + 1:] \
+                    and path.endswith(".json") and not Path(path).name.startswith("_"):
                 commits[-1][2].append((parts[0][0], path))
     return commits
 
@@ -191,16 +236,16 @@ def parse_registration(text: str):
     return (m.group(1) or "").lower(), m.group(2).lower(), when
 
 
-def _tier(race: dict) -> int:
-    rating = race.get("gravel_god_rating") or {}
+def _tier(race: dict, brand: Brand = GRAVEL) -> int:
+    rating = race.get(brand.rating_key) or {}
     for key in ("display_tier", "tier"):
         if isinstance(rating.get(key), int):
             return rating[key]
     return 4
 
 
-def _score(race: dict) -> int:
-    value = (race.get("gravel_god_rating") or {}).get("overall_score")
+def _score(race: dict, brand: Brand = GRAVEL) -> int:
+    value = (race.get(brand.rating_key) or {}).get("overall_score")
     return value if isinstance(value, int) else 0
 
 
@@ -209,16 +254,24 @@ def _name(race: dict, slug: str) -> str:
 
 
 def _official(race: dict) -> str:
-    site = ((race.get("logistics") or {}).get("official_site") or "").strip()
-    return site if usable_source(site) else ""
+    vitals = race.get("vitals") or {}
+    for site in ((race.get("logistics") or {}).get("official_site"), vitals.get("website"),
+                 vitals.get("official_website_url"), race.get("official_site")):
+        if isinstance(site, str) and usable_source(site.strip()):
+            return site.strip()
+    return ""
+
+
+def _cited(race: dict) -> list:
+    return race.get("citations") or race.get("sources") or []  # XC Ski Labs calls them sources
 
 
 def _citations(race: dict) -> list[dict]:
-    return [c for c in race.get("citations") or [] if isinstance(c, dict) and usable_source(c.get("url"))]
+    return [c for c in _cited(race) if isinstance(c, dict) and usable_source(c.get("url"))]
 
 
 def _new_citations(old: dict, new: dict) -> list[dict]:
-    seen = {(c.get("url"), c.get("label")) for c in (old.get("citations") or []) if isinstance(c, dict)}
+    seen = {(c.get("url"), c.get("label")) for c in _cited(old) if isinstance(c, dict)}
     return [c for c in _citations(new) if (c["url"], c.get("label")) not in seen]
 
 
@@ -253,6 +306,11 @@ def _date_source(old: dict, new: dict, when: date, new_edition: bool) -> str | N
     for c in added:
         if re.search(r"\bdates?\b", c.get("label", ""), re.I):
             return c["url"]
+    # Re-checked with the date: the page the check read (Roadie Labs' weekly date re-check).
+    elig, was = new.get("eligibility") or {}, old.get("eligibility") or {}
+    if isinstance(elig, dict) and isinstance(was, dict) and usable_source(elig.get("source")) \
+            and (elig.get("verified"), elig.get("source")) != (was.get("verified"), was.get("source")):
+        return elig["source"]
     for c in added:
         if c.get("category") == "official" and re.search(r"\b%d\b" % when.year, c.get("label", "")):
             return c["url"]
@@ -303,11 +361,13 @@ def _editions(race: dict) -> list[tuple[date, dict]]:
     return sorted(out, key=lambda e: e[0])
 
 
-def race_items(slug: str, old: dict | None, new: dict, sha: str, day: date, path: str) -> list[Item]:
+def race_items(slug: str, old: dict | None, new: dict, sha: str, day: date, path: str,
+               brand: Brand = GRAVEL) -> list[Item]:
     """The news in one race file's change at one commit."""
     items: list[Item] = []
-    name, tier, score = _name(new, slug), _tier(new), _score(new)
+    name, tier, score = _name(new, slug), _tier(new, brand), _score(new, brand)
     vitals = new.get("vitals") or {}
+    voice = brand.voice
 
     def add(kind, text, source, fld, value, **detail):
         items.append(Item(kind, day.isoformat(), slug, name, text, f"/race/{slug}/", source,
@@ -315,9 +375,10 @@ def race_items(slug: str, old: dict | None, new: dict, sha: str, day: date, path
 
     if old is None:
         site = _official(new)
-        if score > 0 and site and not _GONE_RE.search(f"{new.get('status') or ''} {vitals.get('date_specific') or ''}"):
-            add("new_race", f"Newly rated: {score}/100, Tier {tier}.", site,
-                "gravel_god_rating.overall_score", score)
+        if brand.rated_lines and score > 0 and site and \
+                not _GONE_RE.search(f"{new.get('status') or ''} {vitals.get('date_specific') or ''}"):
+            add("new_race", voice["new_race"].format(score=score, tier=tier), site,
+                f"{brand.rating_key}.overall_score", score)
         return items
 
     bvitals = old.get("vitals") or {}
@@ -330,8 +391,8 @@ def race_items(slug: str, old: dict | None, new: dict, sha: str, day: date, path
                        key=lambda c: c.get("category") == "official")  # the news story before the organizer's site
         if cites:
             held = [d for d, _ in _editions(new) if d <= day]
-            last = f" Last held {MONTHS[held[-1].month - 1]} {held[-1].year}." if held else ""
-            add("gone", "Retired." + last, cites[0]["url"], "vitals.date_specific", vitals.get("date_specific"))
+            last = (" " + voice["last"].format(month=MONTHS[held[-1].month - 1], year=held[-1].year)) if held else ""
+            add("gone", voice["gone"] + last, cites[0]["url"], "vitals.date_specific", vitals.get("date_specific"))
         return items
 
     # The next date set.
@@ -346,8 +407,8 @@ def race_items(slug: str, old: dict | None, new: dict, sha: str, day: date, path
         if src:
             prior = [d for d, _ in _editions(new) if d.year < when.year]
             phrase = _shift_phrase(prior[-1], when) if prior and not multi else ""
-            label = "dates set: starts" if multi else "date set:"
-            add("date", f"{when.year} {label} {fmt_day(when)}" + (f", {phrase}" if phrase else "") + ".",
+            line = voice["dates" if multi else "date"].format(year=when.year, day=fmt_day(when))
+            add("date", line + (f", {phrase}" if phrase else "") + ".",
                 src, "vitals.date_specific", vitals.get("date_specific"), date=when.isoformat())
 
     # Results, dated by the race day; build() keeps only races held inside the window.
@@ -359,8 +420,8 @@ def race_items(slug: str, old: dict | None, new: dict, sha: str, day: date, path
         raced = held_on.get(year)
         winners = [w for w in (res.get("winner_male"), res.get("winner_female")) if isinstance(w, str) and w.strip()]
         if raced and raced <= day and winners and usable_source(res.get("source")):
-            add("results", f"{year} winners: {' and '.join(winners)}.", res["source"],
-                f"results.years.{year}", res, year=year, raced=raced.isoformat())
+            add("results", voice["results"].format(year=year, names=" and ".join(winners)), res["source"],
+                f"results.years.{year}", res, year=year, raced=raced.isoformat(), winners=winners)
             items[-1].date = raced.isoformat()
 
     # Registration opening or closing, while the deadline is still ahead.
@@ -371,9 +432,10 @@ def race_items(slug: str, old: dict | None, new: dict, sha: str, day: date, path
         src = next((c["url"] for c in _citations(new) if _REG_SOURCE_RE.search(f"{c.get('label', '')} {c['url']}")),
                    None) or _official(new)
         if src:
-            who = f"{qual.capitalize()} registration" if qual else "Registration"
-            add("registration", f"{who} {verb} {fmt_day(when)}, {when.year}.", src, "vitals.registration", reg_now,
-                date=when.isoformat())
+            who = f"{qual} {voice['reg_noun']}" if qual else voice["reg_noun"]
+            line = voice["registration"].format(who=who[0].upper() + who[1:], opens=verb, open=verb[:-1],
+                                                day=fmt_day(when), year=when.year)
+            add("registration", line, src, "vitals.registration", reg_now, date=when.isoformat())
     return items
 
 
@@ -425,7 +487,7 @@ def _load(text: str | None) -> dict | None:
         return None
 
 
-def still_true(it: Item, current: dict | None) -> bool:
+def still_true(it: Item, current: dict | None, brand: Brand = GRAVEL) -> bool:
     """A later change can overturn an item (a date moved again, a race came back): drop it then."""
     if it.kind == "gravel_weekly":
         return True
@@ -445,16 +507,16 @@ def still_true(it: Item, current: dict | None) -> bool:
     if it.kind == "results":  # a corrected winner retires the old line
         return _dig(current, it.record["field"]) == it.record["value"]
     if it.kind == "new_race":  # so does a re-score
-        return _score(current) == it.score and _tier(current) == it.tier
+        return _score(current, brand) == it.score and _tier(current, brand) == it.tier
     return True
 
 
 def build(repo: Path = ROOT, today: date | None = None, days: int = WINDOW_DAYS,
-          verify: bool = True, fetch=None) -> list[Item]:
+          verify: bool = True, fetch=None, brand: Brand = GRAVEL) -> list[Item]:
     today = today or date.today()
     fetch = fetch or fetch_text
     since = today - timedelta(days=days)
-    commits = [c for c in landed(repo, since, today) if c[2] and _has_parent(repo, c[0])]
+    commits = [c for c in landed(repo, since, today, brand.race_dir) if c[2] and _has_parent(repo, c[0])]
     specs = []
     for sha, _, changes in commits:
         for status, path in changes:
@@ -463,26 +525,30 @@ def build(repo: Path = ROOT, today: date | None = None, days: int = WINDOW_DAYS,
     blobs = _blobs(repo, specs)
     found: dict[str, Item] = {}
     for sha, day, changes in commits:
+        bulk = sum(status == "A" for status, _ in changes) >= BULK_ADD
         for status, path in changes:
             if status in ("D", "R"):
                 continue  # a removal or a rename is housekeeping, not news
+            if status == "A" and bulk:
+                continue  # a database import: its races are not new to anyone
             new = _load(blobs.get(f"{sha}:{path}"))
             if new is None:
                 continue
             old = _load(blobs.get(f"{sha}^1:{path}"))
             if old is None and status != "A":
                 continue  # unreadable before: not a real addition
-            for it in race_items(Path(path).stem, old, new, sha, day, path):
+            for it in race_items(Path(path).stem, old, new, sha, day, path, brand):
                 found[it.id] = it  # a later change of the same kind replaces an earlier one
-    for it in weekly_items(repo, since, today):
-        found[it.id] = it
+    if brand.weekly:
+        for it in weekly_items(repo, since, today):
+            found[it.id] = it
 
     current: dict[str, dict | None] = {}
     for slug in {it.slug for it in found.values() if it.kind != "gravel_weekly"}:
-        p = repo / RACE_DIR / f"{slug}.json"
+        p = repo / brand.race_dir / f"{slug}.json"
         current[slug] = _load(p.read_text(encoding="utf-8")) if p.exists() else None
     kept = [it for it in found.values()
-            if still_true(it, current.get(it.slug)) and not problems(asdict_item(it))
+            if still_true(it, current.get(it.slug), brand) and not problems(asdict_item(it), brand=brand)
             and date.fromisoformat(it.date) >= since  # results older than the window are not news
             and not (it.kind in ("date", "registration") and date.fromisoformat(it.detail["date"]) < today)]
 
@@ -555,8 +621,7 @@ def states(item: Item, text: str) -> bool:
     if item.kind in ("date", "registration"):
         return states_date(text, date.fromisoformat(item.detail["date"]))
     if item.kind == "results":
-        names = re.sub(r"^\d{4} winners: |\.$", "", item.text).split(" and ")
-        return all(_plain(n).split()[-1] in text for n in names)
+        return all(_plain(n).split()[-1] in text for n in item.detail.get("winners") or [""])
     if item.kind == "gone":
         return bool(_RETIRED_RE.search(text))
     if item.kind == "new_race":
@@ -613,7 +678,7 @@ def _dig(obj, dotted: str):
     return obj
 
 
-def problems(item: dict, repo: Path | None = None) -> list[str]:
+def problems(item: dict, repo: Path | None = None, brand: Brand = GRAVEL) -> list[str]:
     """Why an item can't go on the wire; empty when it can."""
     out = []
     for key in ("id", "kind", "date", "name", "text", "href", "source_url", "record"):
@@ -621,8 +686,9 @@ def problems(item: dict, repo: Path | None = None) -> list[str]:
             out.append(f"missing {key}")
     if out:
         return out
-    if item["kind"] not in KIND_CAPS:
-        out.append(f"unknown kind {item['kind']}")
+    if item["kind"] not in KIND_CAPS or (item["kind"] == "gravel_weekly" and not brand.weekly) \
+            or (item["kind"] == "new_race" and not brand.rated_lines):
+        out.append(f"unknown kind {item['kind']} for {brand.key}")
     if not usable_source(item["source_url"]):
         out.append(f"source is not a usable https page: {item['source_url']}")
     rec = item["record"]
@@ -640,8 +706,8 @@ def problems(item: dict, repo: Path | None = None) -> list[str]:
         for pat in FILLER_PATTERNS:
             if re.search(pat, text, re.I):
                 out.append(f"reads like filler ({pat}): {text}")
-        if not item["href"].startswith("/race/") or not rec["file"].startswith(RACE_DIR + "/"):
-            out.append("a race item must link its race page and come from race-data/")
+        if item["href"] != f"/race/{item.get('slug')}/" or not rec["file"].startswith(brand.race_dir + "/"):
+            out.append(f"a race item must link its race page and come from {brand.race_dir}/")
     elif not item["href"].startswith(SUBSTACK):
         out.append("a Gravel Weekly item must link the issue on Substack")
     try:
@@ -674,36 +740,37 @@ def record_problems(item: dict, repo: Path) -> list[str]:
     return []
 
 
-def to_json(items: list[Item], days: int = WINDOW_DAYS) -> str:
-    payload = {"window_days": days, "source": "wattgod/gravel-race-automation",
+def to_json(items: list[Item], days: int = WINDOW_DAYS, brand: Brand = GRAVEL) -> str:
+    payload = {"brand": brand.key, "window_days": days, "source": brand.database,
                "items": [asdict_item(i) for i in items]}
     return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--repo", type=Path, default=ROOT, help="a gravel-race-automation checkout with history")
+    ap.add_argument("--brand", choices=sorted(BRANDS), default=GRAVEL.key)
+    ap.add_argument("--repo", type=Path, default=ROOT, help="the brand's database checkout, with history")
     ap.add_argument("--today", type=date.fromisoformat, default=None)
     ap.add_argument("--days", type=int, default=WINDOW_DAYS)
     ap.add_argument("--out", type=Path, help="write the wire here (default: print)")
     ap.add_argument("--check", type=Path, help="check every item in this wire file against its record")
     ap.add_argument("--no-verify", action="store_true", help="skip reading each source page (offline)")
     args = ap.parse_args(argv)
-    repo = args.repo.resolve()
+    repo, brand = args.repo.resolve(), BRANDS[args.brand]
 
     if args.check:
         wire = json.loads(args.check.read_text(encoding="utf-8"))
-        bad = [f"{i.get('id')}: {p}" for i in wire.get("items", []) for p in problems(i, repo)]
+        bad = [f"{i.get('id')}: {p}" for i in wire.get("items", []) for p in problems(i, repo, brand)]
         print("\n".join(bad) or f"{len(wire.get('items', []))} items, every one traced to its record")
         return 1 if bad else 0
 
-    items = build(repo, args.today, args.days, verify=not args.no_verify)
+    items = build(repo, args.today, args.days, verify=not args.no_verify, brand=brand)
     good = []
     for it in items:  # an item that fails its record is dropped, never shown
-        bad = problems(asdict_item(it), repo)
+        bad = problems(asdict_item(it), repo, brand)
         print("\n".join(f"dropped {it.id}: {p}" for p in bad), file=sys.stderr) if bad else good.append(it)
     items = good
-    text = to_json(items, args.days)
+    text = to_json(items, args.days, brand)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(text, encoding="utf-8")

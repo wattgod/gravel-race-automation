@@ -355,3 +355,118 @@ def test_a_shallow_clone_does_not_turn_its_oldest_commit_into_new_races(repo, tm
     items = rw.build(clone, TODAY, days=400, verify=False)
     assert ("new_race", "dated") not in {(i.kind, i.slug) for i in items}
     assert {(i.kind, i.slug) for i in items} <= {(i.kind, i.slug) for i in rw.build(repo, TODAY, days=400, verify=False)}
+
+
+# --------------------------------------------------------------------------- every brand
+
+ROAD, SKI = rw.BRANDS["roadielabs"], rw.BRANDS["xcskilabs"]
+
+
+def _road(slug, **over):
+    race = {"name": slug.title(), "slug": slug,
+            "vitals": {"date_specific": "2026: May 3", "registration": "Online"},
+            "fondo_rating": {"overall_score": 64, "tier": 2},
+            "logistics": {"official_site": f"https://{slug}.example.org/"},
+            "eligibility": {"status": "active", "verified": "2026-11-01", "source": f"https://{slug}.example.org/"},
+            "citations": []}
+    race.update(over)
+    return race
+
+
+def _ski(slug, **over):
+    race = {"name": slug.title(), "slug": slug,
+            "vitals": {"date_specific": "2026: February 21", "website": f"https://{slug}.example.org"},
+            "nordic_lab_rating": {"overall_score": 58, "tier": 3}}
+    race.update(over)
+    return race
+
+
+def _write_in(repo, folder, slug, race):
+    (repo / folder).mkdir(parents=True, exist_ok=True)
+    (repo / folder / f"{slug}.json").write_text(json.dumps({"race": race}, indent=2))
+
+
+def test_a_road_date_comes_from_the_page_the_date_check_read():
+    old = _road("fondo")
+    new = _road("fondo", vitals={**old["vitals"], "date_specific": "2027: May 2 (Sunday)"},
+                eligibility={**old["eligibility"], "verified": "2026-12-04",
+                             "source": "https://fondo.example.org/2027-edition"})
+    (it,) = rw.race_items("fondo", old, new, "a" * 40, DAY, "race-data/fondo.json", ROAD)
+    assert (it.text, it.source_url, it.href) == (
+        "2027 edition: Sun May 2.", "https://fondo.example.org/2027-edition", "/race/fondo/")
+    assert rw.problems(rw.asdict_item(it), brand=ROAD) == []
+
+
+def test_a_new_road_race_names_its_own_rating():
+    (it,) = rw.race_items("fondo", None, _road("fondo"), "a" * 40, DAY, "race-data/fondo.json", ROAD)
+    assert (it.kind, it.text, it.record["field"]) == ("new_race", "Newly rated: 64/100, Tier 2.",
+                                                      "fondo_rating.overall_score")
+
+
+def test_ski_reads_its_races_from_the_site_repo_and_never_prints_a_stored_score(tmp_path):
+    r = tmp_path / "site"
+    r.mkdir()
+    _git(r, "init", "-q", "-b", "main")
+    folder = "data/xcskilabs/races"
+    _write_in(r, folder, "loppet", _ski("loppet"))
+    _write_in(r, "race-data", "not-ski", _race("not-ski"))  # another brand's files in the same repo
+    _commit(r, "seed", "2026-09-01T12:00:00")
+    _write_in(r, folder, "loppet", _ski("loppet", vitals={"date_specific": "2027: February 20",
+                                                          "website": "https://loppet.example.org"}))
+    _write_in(r, folder, "newcomer", _ski("newcomer"))  # a new race: ski scores are computed at build time
+    _write_in(r, "race-data", "not-ski", _race("not-ski", vitals={"date_specific": "2027: May 1"}))
+    _commit(r, "data: 2027 dates", "2026-12-04T12:00:00")
+    items = rw.build(r, TODAY, verify=False, brand=SKI)
+    assert [(i.kind, i.slug, i.text, i.source_url, i.record["file"]) for i in items] == [
+        ("date", "loppet", "2027 race day: Sat Feb 20.", "https://loppet.example.org",
+         "data/xcskilabs/races/loppet.json")]
+    assert rw.problems(rw.asdict_item(items[0]), r, SKI) == []
+    assert rw.problems(rw.asdict_item(items[0]), r, rw.GRAVEL), "a ski record is not a gravel item"
+
+
+def test_an_import_commit_is_not_a_batch_of_new_races(tmp_path):
+    r = tmp_path / "imp"
+    r.mkdir()
+    _git(r, "init", "-q", "-b", "main")
+    _write(r, "dated", _race("dated"))
+    _commit(r, "seed", "2026-09-01T12:00:00")
+    for n in range(rw.BULK_ADD):
+        _write(r, f"imported-{n}", _race(f"imported-{n}"))
+    _commit(r, "import the database", "2026-11-30T12:00:00")
+    _write(r, "fresh", _race("fresh"))
+    _commit(r, "data: add fresh", "2026-12-04T12:00:00")
+    assert [(i.kind, i.slug) for i in rw.build(r, TODAY, verify=False)] == [("new_race", "fresh")]
+
+
+@pytest.mark.parametrize("brand", sorted(rw.BRANDS))
+def test_every_brand_voice_passes_the_filler_and_slop_checks(brand):
+    b = rw.BRANDS[brand]
+    v = b.voice
+    lines = [v["date"].format(year=2027, day="Sat Feb 20") + ", same weekend as 2026.",
+             v["dates"].format(year=2027, day="Fri Mar 5") + ".",
+             v["gone"] + " " + v["last"].format(month="July", year=2025),
+             v["new_race"].format(score=64, tier=2),
+             v["registration"].format(who="Early " + v["reg_noun"], opens="opens", open="open",
+                                      day="Tue Jan 12", year=2027),
+             v["results"].format(year=2026, names="A Rider and B Rider")]
+    for line in lines:
+        item = {"id": "date:r", "kind": "date", "date": "2026-12-04", "slug": "r", "name": "R", "text": line,
+                "href": "/race/r/", "source_url": "https://r.example.org/",
+                "record": {"file": f"{b.race_dir}/r.json", "commit": "a" * 40, "field": "f", "value": "v"}}
+        assert rw.problems(item, brand=b) == [], line
+
+
+def test_ski_entries_open_and_gravel_registration_opens():
+    reg = "Early registration opens January 12, 2027"
+    site = {"website": "https://l.example.org/entries"}
+    old, new = _ski("l", vitals={**site, "registration": "TBA"}), _ski("l", vitals={**site, "registration": reg})
+    (ski,) = rw.race_items("l", old, new, "a" * 40, DAY, "data/xcskilabs/races/l.json", SKI)
+    assert ski.text == "Early entries open Tue Jan 12, 2027."
+    gold, gnew = _race("g", logistics={}), _race("g", logistics={}, vitals={"registration": reg},
+                                                 citations=[{"url": "https://reg.example.org/g", "label": "Registration"}])
+    assert _items(gold, gnew)[0].text == "Early registration opens Tue Jan 12, 2027."
+
+
+def test_the_wire_file_names_its_brand_and_database():
+    payload = json.loads(rw.to_json([], brand=SKI))
+    assert (payload["brand"], payload["source"], payload["items"]) == ("xcskilabs", "wattgod/endure-brand-sites", [])

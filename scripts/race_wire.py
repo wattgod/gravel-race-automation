@@ -269,12 +269,16 @@ def _date_source(old: dict, new: dict, when: date, new_edition: bool) -> str | N
     return None
 
 
+def _monday(d: date) -> date:
+    return d - timedelta(days=d.weekday())
+
+
 def _shift_phrase(old: date, new: date) -> str:
+    """Compare race weekends: last year's date moved 52 weeks on keeps its weekday."""
     if new.year != old.year + 1:
         return ""
-    shift = (new - old).days - 364  # 52 weeks keeps the weekday
-    weeks = round(shift / 7)
-    if abs(shift) < 7:
+    weeks = (_monday(new) - _monday(old + timedelta(days=364))).days // 7
+    if weeks == 0:
         return f"same weekend as {old.year}"
     if abs(weeks) > 4:
         return ""  # a move of months is more often an edition record to check than news to print
@@ -286,8 +290,12 @@ def fmt_day(d: date) -> str:
 
 
 def _editions(race: dict) -> list[tuple[date, dict]]:
+    """Editions that were held, by date (a cancelled or not-held year never ran)."""
     out = []
     for ed in race.get("editions") or []:
+        if not isinstance(ed, dict) or str(ed.get("status") or "").lower().replace(" ", "_") in (
+                "cancelled", "canceled", "not_held"):
+            continue
         try:
             out.append((date.fromisoformat(str(ed.get("date"))), ed))
         except (ValueError, AttributeError):
@@ -318,7 +326,8 @@ def race_items(slug: str, old: dict | None, new: dict, sha: str, day: date, path
 
     # Retired. Only with the news or official page that came in with the change.
     if _GONE_RE.search(status_now) and not _GONE_RE.search(status_then):
-        cites = [c for c in _new_citations(old, new) if c.get("category") in ("media", "official", "news")]
+        cites = sorted((c for c in _new_citations(old, new) if c.get("category") in ("media", "news", "official")),
+                       key=lambda c: c.get("category") == "official")  # the news story before the organizer's site
         if cites:
             held = [d for d, _ in _editions(new) if d <= day]
             last = f" Last held {MONTHS[held[-1].month - 1]} {held[-1].year}." if held else ""
@@ -327,9 +336,13 @@ def race_items(slug: str, old: dict | None, new: dict, sha: str, day: date, path
 
     # The next date set.
     now, then = parse_date(vitals.get("date_specific", "")), parse_date(bvitals.get("date_specific", ""))
-    if now and now[0] > day and (not then or then[0] != now[0]):
+    old_text = page_text(f"{bvitals.get('date_specific') or ''} {bvitals.get('date') or ''}")
+    if now and now[0] > day and (not then or then[0] != now[0]) and not states_date(old_text, now[0]):
         when, multi = now
-        src = _sharpen(_date_source(old, new, when, new_edition=not then or when.year > then[0].year), new, when.year)
+        # The official site backs a date only for a year past every held edition and the old value.
+        years = [d.year for d, _ in _editions(new) if d < when] + ([then[0].year] if then else [])
+        new_edition = bool(years) and when.year > max(years)
+        src = _sharpen(_date_source(old, new, when, new_edition=new_edition), new, when.year)
         if src:
             prior = [d for d, _ in _editions(new) if d.year < when.year]
             phrase = _shift_phrase(prior[-1], when) if prior and not multi else ""
@@ -429,6 +442,10 @@ def still_true(it: Item, current: dict | None) -> bool:
     if it.kind == "registration":
         parsed = parse_registration((current.get("vitals") or {}).get("registration") or "")
         return bool(parsed) and parsed[2].isoformat() == it.detail.get("date")
+    if it.kind == "results":  # a corrected winner retires the old line
+        return _dig(current, it.record["field"]) == it.record["value"]
+    if it.kind == "new_race":  # so does a re-score
+        return _score(current) == it.score and _tier(current) == it.tier
     return True
 
 
@@ -467,7 +484,7 @@ def build(repo: Path = ROOT, today: date | None = None, days: int = WINDOW_DAYS,
     kept = [it for it in found.values()
             if still_true(it, current.get(it.slug)) and not problems(asdict_item(it))
             and date.fromisoformat(it.date) >= since  # results older than the window are not news
-            and not (it.kind == "registration" and date.fromisoformat(it.detail["date"]) < today)]
+            and not (it.kind in ("date", "registration") and date.fromisoformat(it.detail["date"]) < today)]
 
     def rank(i: Item) -> tuple:
         # Recent first, but a Tier 1 race from two weeks ago beats a Tier 4 race from yesterday.
@@ -519,11 +536,17 @@ def states_date(text: str, d: date) -> bool:
     """The page names day `d`: 'May 28', '28th May', '28 de mayo', '28.05.2027', '2027-05-28', '5/28/27'."""
     months = "|".join(_MONTH_WORDS[d.month - 1])
     day, mm, yy = d.day, d.month, d.year % 100
-    pats = [rf"\b(?:{months})\.?\s+0?{day}(?:st|nd|rd|th)?\b",
-            rf"\b0?{day}(?:st|nd|rd|th|er|º)?\.?\s+(?:de\s+|of\s+)?(?:{months})\b",
-            rf"\b0?{day}[./-]0?{mm}[./-](?:20)?{yy}\b", rf"\b{d.year}-{mm:02d}-{day:02d}\b",
-            rf"\b0?{mm}/0?{day}/(?:20)?{yy}\b"]
-    return any(re.search(p, text) for p in pats)
+    named = [rf"\b(?:{months})\.?\s+0?{day}(?:st|nd|rd|th)?\b",
+             rf"\b0?{day}(?:st|nd|rd|th|er|º)?\.?\s+(?:de\s+|of\s+)?(?:{months})\b"]
+    numeric = [rf"\b0?{day}[./-]0?{mm}[./-](?:20)?{yy}\b", rf"\b{d.year}-{mm:02d}-{day:02d}\b",
+               rf"\b0?{mm}/0?{day}/(?:20)?{yy}\b"]
+    if any(re.search(p, text) for p in numeric):
+        return True
+    for p in named:  # a month and day count only with the year close by, not last year's date
+        for m in re.finditer(p, text):
+            if str(d.year) in text[max(0, m.start() - 80):m.end() + 80]:
+                return True
+    return False
 
 
 def states(item: Item, text: str) -> bool:
@@ -535,12 +558,18 @@ def states(item: Item, text: str) -> bool:
         names = re.sub(r"^\d{4} winners: |\.$", "", item.text).split(" and ")
         return all(_plain(n).split()[-1] in text for n in names)
     if item.kind == "gone":
-        return bool(re.search(r"retir|final|cancel|last edition|no longer|discontinu|ended|farewell", text))
+        return bool(_RETIRED_RE.search(text))
     if item.kind == "new_race":
         words = [w for w in re.findall(r"[a-z0-9]{3,}", _plain(item.name.split(" by ")[0])) if w != "the"]
         return bool(words) and words[0] in text
     return True  # a Gravel Weekly issue is its own source
 
+
+_RETIRED_RE = re.compile(
+    r"\b(?:retir(?:e|ed|es|ing|ement)\b|final (?:edition|race|running|year|one)\b|"
+    r"last (?:edition|race|running|ever)\b|cancell?ed (?:permanently|for good)\b|"
+    r"permanently cancell?ed\b|no longer (?:be )?(?:held|run|take place)\b|discontinued\b|"
+    r"will not return\b|(?:has|have) ended\b|farewell\b)")
 
 _PAGES: dict[str, str | None] = {}
 
@@ -669,10 +698,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if bad else 0
 
     items = build(repo, args.today, args.days, verify=not args.no_verify)
-    bad = [f"{i.id}: {p}" for i in items for p in problems(asdict_item(i), repo)]
-    if bad:
-        print("\n".join(bad), file=sys.stderr)
-        return 1
+    good = []
+    for it in items:  # an item that fails its record is dropped, never shown
+        bad = problems(asdict_item(it), repo)
+        print("\n".join(f"dropped {it.id}: {p}" for p in bad), file=sys.stderr) if bad else good.append(it)
+    items = good
     text = to_json(items, args.days)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)

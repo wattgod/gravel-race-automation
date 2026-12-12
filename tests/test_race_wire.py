@@ -242,3 +242,116 @@ def test_a_published_gravel_weekly_issue_is_on_the_wire_and_a_draft_is_not(tmp_p
 def test_fetch_refuses_anything_but_https():
     for url in ("file:///etc/passwd", "ftp://example.org/x", "http://example.org/", "https://www.strava.com/a"):
         assert rw.fetch_text(url) is None
+
+
+# --------------------------------------------------------------------------- review follow-ups
+
+DAY = date(2026, 11, 20)
+
+
+def _items(old, new, day=DAY):
+    return rw.race_items("r", old, new, "a" * 40, day, "race-data/r.json")
+
+
+@pytest.mark.parametrize("old,new,phrase", [
+    (date(2026, 6, 13), date(2027, 6, 12), "same weekend as 2026"),   # Sat -> Sat
+    (date(2026, 6, 13), date(2027, 6, 13), "same weekend as 2026"),   # Sat -> Sun
+    (date(2026, 6, 14), date(2027, 6, 19), "1 week later than 2026"),  # Sun -> next Sat
+    (date(2026, 6, 13), date(2027, 6, 6), "1 week earlier than 2026"),  # Sat -> Sun before
+    (date(2026, 5, 30), date(2027, 6, 5), "1 week later than 2026"),
+    (date(2026, 9, 5), date(2027, 4, 17), ""),                          # months: check the record, don't print
+])
+def test_shift_phrase_compares_race_weekends(old, new, phrase):
+    assert rw._shift_phrase(old, new) == phrase
+
+
+def test_results_for_a_recent_edition_become_an_item():
+    old = _race("r", editions=[{"year": 2026, "date": "2026-11-01"}])
+    res = {"winner_male": "A Rider", "winner_female": "B Rider", "source": "https://results.example.org/2026"}
+    new = _race("r", editions=old["editions"], results={"years": {"2026": res}})
+    (it,) = _items(old, new)
+    assert (it.kind, it.text, it.date, it.source_url) == (
+        "results", "2026 winners: A Rider and B Rider.", "2026-11-01", "https://results.example.org/2026")
+
+
+def test_a_corrected_winner_retires_the_old_results_line():
+    old = _race("r", editions=[{"year": 2026, "date": "2026-11-01"}])
+    res = {"winner_male": "A Rider", "winner_female": "B Rider", "source": "https://results.example.org/2026"}
+    (it,) = _items(old, _race("r", editions=old["editions"], results={"years": {"2026": res}}))
+    fixed = _race("r", editions=old["editions"], results={"years": {"2026": {**res, "winner_male": "C Rider"}}})
+    assert rw.still_true(it, fixed) is False
+    assert rw.still_true(it, _race("r", editions=old["editions"], results={"years": {"2026": res}})) is True
+
+
+def test_a_rescored_new_race_retires_its_line():
+    (it,) = _items(None, _race("r", gravel_god_rating={"overall_score": 64, "tier": 2}))
+    assert rw.still_true(it, _race("r", gravel_god_rating={"overall_score": 64, "tier": 2})) is True
+    assert rw.still_true(it, _race("r", gravel_god_rating={"overall_score": 58, "tier": 3})) is False
+
+
+def test_registration_opening_becomes_an_item():
+    old = _race("r", logistics={})
+    new = _race("r", logistics={}, vitals={**old["vitals"], "registration": "Early registration opens January 12, 2027 on BikeReg"},
+                citations=[{"url": "https://www.bikereg.com/r", "label": "Registration"}])
+    (it,) = _items(old, new)
+    assert (it.kind, it.text, it.source_url) == ("registration", "Early registration opens Tue Jan 12, 2027.",
+                                                 "https://www.bikereg.com/r")
+
+
+def test_a_reformatted_date_is_not_news():
+    old = _race("r", vitals={"date_specific": "Saturday, May 1, 2027", "date": "May 1, 2027"})
+    new = _race("r", vitals={"date_specific": "2027: May 1"})
+    assert _items(old, new) == []
+
+
+def test_a_date_with_no_earlier_edition_needs_more_than_the_official_site():
+    old = _race("r", editions=[], vitals={"date_specific": "TBD"})
+    new = _race("r", editions=[], vitals={"date_specific": "2027: May 1"})
+    assert _items(old, new) == []
+
+
+def test_a_cancelled_edition_is_never_last_held():
+    eds = [{"year": 2025, "date": "2025-07-12"}, {"year": 2026, "date": "2026-07-11", "status": "cancelled"}]
+    old = _race("r", editions=eds)
+    new = _race("r", editions=eds, vitals={"date_specific": "Status: RETIRED"},
+                citations=[{"url": "https://news.example.org/r", "label": "Retired", "category": "media"}])
+    (it,) = _items(old, new)
+    assert it.text == "Retired. Last held July 2025."
+
+
+def test_retirement_news_beats_the_organizer_site():
+    old = _race("r")
+    new = _race("r", vitals={"date_specific": "Status: RETIRED"}, citations=[
+        {"url": "https://r.example.org/home", "label": "Official", "category": "official"},
+        {"url": "https://news.example.org/r-retired", "label": "Retired", "category": "media"}])
+    assert _items(old, new)[0].source_url == "https://news.example.org/r-retired"
+
+
+@pytest.mark.parametrize("page,ok", [
+    ("the organizer retired the race", True),
+    ("2025 was the final edition", True),
+    ("it has been cancelled permanently", True),
+    ("recommended tire pressure for the finalists", False),
+    ("the race was not cancelled and has not ended", False),
+])
+def test_retirement_needs_a_real_retirement_phrase(page, ok):
+    it = rw.Item("gone", "2026-11-06", "r", "R", "Retired.", "/race/r/", "https://x.example.org/",
+                 {"file": "race-data/r.json", "commit": "a" * 40, "field": "f", "value": "v"})
+    assert rw.states(it, page) is ok
+
+
+def test_a_month_and_day_need_the_year_close_by():
+    assert not rw.states_date(rw.page_text("Registration opens May 1. The race is June 12, 2026."), date(2027, 5, 1))
+    assert rw.states_date(rw.page_text("Saturday, May 1, 2027"), date(2027, 5, 1))
+
+
+def test_a_race_day_that_has_passed_leaves_the_wire(repo):
+    assert "dated" not in {i.slug for i in rw.build(repo, date(2027, 5, 2), days=200, verify=False)}
+
+
+def test_a_shallow_clone_does_not_turn_its_oldest_commit_into_new_races(repo, tmp_path):
+    clone = tmp_path / "shallow"
+    subprocess.run(["git", "clone", "-q", "--depth", "2", f"file://{repo}", str(clone)], check=True, capture_output=True)
+    items = rw.build(clone, TODAY, days=400, verify=False)
+    assert ("new_race", "dated") not in {(i.kind, i.slug) for i in items}
+    assert {(i.kind, i.slug) for i in items} <= {(i.kind, i.slug) for i in rw.build(repo, TODAY, days=400, verify=False)}

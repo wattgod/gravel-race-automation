@@ -546,10 +546,13 @@ _PAGES: dict[str, str | None] = {}
 
 
 def fetch_text(url: str) -> str | None:
+    if not usable_source(url):  # https only: never file://, ftp:// or a Strava page
+        return None
     if url not in _PAGES:
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; race-wire)"})
-            with urllib.request.urlopen(req, timeout=20) as resp:
+            # The scheme is checked above, so a data-derived URL can't open a local file.
+            with urllib.request.urlopen(req, timeout=20) as resp:  # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
                 _PAGES[url] = page_text(resp.read(3_000_000).decode("utf-8", "replace"))
         except Exception:  # a page that won't load can't back an item
             _PAGES[url] = None

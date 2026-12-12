@@ -237,3 +237,8 @@ def test_a_published_gravel_weekly_issue_is_on_the_wire_and_a_draft_is_not(tmp_p
     assert [(i.kind, i.name, i.text, i.href) for i in items] == [
         ("gravel_weekly", "Gravel Weekly #1", "A real headline", "https://gravelgodcycling.substack.com/p/gravel-weekly-1")]
     assert rw.problems(rw.asdict_item(items[0]), r) == []
+
+
+def test_fetch_refuses_anything_but_https():
+    for url in ("file:///etc/passwd", "ftp://example.org/x", "http://example.org/", "https://www.strava.com/a"):
+        assert rw.fetch_text(url) is None

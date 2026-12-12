@@ -97,8 +97,8 @@ BRANDS = {
 # that fires cta_click — rate-it anchor, coaching, prep kit, official site,
 # tire guide — is not a plan-funnel step.
 PLAN_CTA_NAMES = {"approved_custom_plan", "tpp_hero_build", "tpp_preview_build",
-                  "tpp_footer_build", "hero_build", "pricing_build", "sticky_mobile",
-                  "build_plan", "personalized_plan"}
+                  "tpp_footer_build", "hero_build", "pricing_build", "pricing_hybrid",
+                  "sticky_mobile", "build_plan", "personalized_plan"}
 LEGACY_FORM_EVENTS = ["form_start", "form_submit"]
 LEGACY_FORM_PATH_PREFIX = "/questionnaire/"
 FUNNEL_STAGES = {

@@ -102,10 +102,42 @@
 }
 
 .gg-purchase-terms {
-  margin: 0 0 2rem 0;
-  padding: 1.25rem 1.5rem;
+  margin: 0 0 1.5rem 0;
+  padding: 0.9rem 1.25rem;
   border: 2px solid var(--gg-color-primary-brown, #59473C);
   background: var(--gg-color-warm-paper, #F5EFE6);
+}
+
+.gg-purchase-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--gg-color-dark-brown, #3A2E25);
+}
+
+.gg-purchase-summary::-webkit-details-marker {
+  display: none;
+}
+
+.gg-purchase-summary-toggle {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--gg-color-teal, #178079);
+  white-space: nowrap;
+}
+
+.gg-purchase-terms[open] .gg-purchase-summary {
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--gg-color-tan, #D4C5B9);
 }
 
 .gg-purchase-terms dl {
@@ -595,12 +627,16 @@
       <p>Fill out this form and pay securely via Stripe.</p>
     </div>
 
-    <!-- Purchase terms: what the athlete is buying, before the first field.
-         Plan billed every 4 weeks (2026-11-13), terms from the checkout
-         server's race_plan_subscription.terms_text and the rider payment
-         email. Rate only, never a total or payment count (Matti, 2026-11-17);
+    <!-- Purchase terms: concise summary always visible above the fold so
+         Section 1 (Email + Name) is immediately reachable; full 7-row terms
+         expand inline on click. Plan billed every 4 weeks (2026-11-13),
+         rate only, never a total or payment count (Matti, 2026-11-17);
          #gg-plan-total stays as the FORM_VERSION terms marker. -->
-    <div class="gg-purchase-terms">
+    <details class="gg-purchase-terms">
+      <summary class="gg-purchase-summary">
+        <span><strong>$49.99 every 4 weeks</strong> &middot; Ends <span id="gg-plan-total">after your race week. Nothing is charged after that.</span> &middot; Cancel any time &middot; 14-day refund.</span>
+        <span class="gg-purchase-summary-toggle">Full terms &#9662;</span>
+      </summary>
       <dl>
         <div class="gg-purchase-row">
           <dt>Price</dt>
@@ -608,7 +644,7 @@
         </div>
         <div class="gg-purchase-row">
           <dt>Ends</dt>
-          <dd><span id="gg-plan-total">after your race week. Nothing is charged after that.</span></dd>
+          <dd>After your race week. Nothing is charged after that.</dd>
         </div>
         <div class="gg-purchase-row">
           <dt>Delivery</dt>
@@ -631,7 +667,7 @@
           <dd>Full refund within 14 days of your first payment, from your plan page. Refunding it ends the plan. Later payments aren&rsquo;t refunded, except where the law says otherwise.</dd>
         </div>
       </dl>
-    </div>
+    </details>
 
     <form id="gg-training-form">
       <!-- Honeypot -->

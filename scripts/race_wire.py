@@ -238,7 +238,7 @@ def parse_registration(text: str):
 
 def _tier(race: dict, brand: Brand = GRAVEL) -> int:
     rating = race.get(brand.rating_key) or {}
-    for key in ("display_tier", "tier"):
+    for key in ("tier", "display_tier"):  # the race page shows `tier`
         if isinstance(rating.get(key), int):
             return rating[key]
     return 4
@@ -306,11 +306,6 @@ def _date_source(old: dict, new: dict, when: date, new_edition: bool) -> str | N
     for c in added:
         if re.search(r"\bdates?\b", c.get("label", ""), re.I):
             return c["url"]
-    # Re-checked with the date: the page the check read (Roadie Labs' weekly date re-check).
-    elig, was = new.get("eligibility") or {}, old.get("eligibility") or {}
-    if isinstance(elig, dict) and isinstance(was, dict) and usable_source(elig.get("source")) \
-            and (elig.get("verified"), elig.get("source")) != (was.get("verified"), was.get("source")):
-        return elig["source"]
     for c in added:
         if c.get("category") == "official" and re.search(r"\b%d\b" % when.year, c.get("label", "")):
             return c["url"]
@@ -320,6 +315,11 @@ def _date_source(old: dict, new: dict, when: date, new_edition: bool) -> str | N
     inline = _INLINE_SOURCE.search((new.get("vitals") or {}).get("date_specific") or "")
     if inline and usable_source("https://" + inline.group(1).rstrip(".")):
         return "https://" + inline.group(1).rstrip(".")
+    # Re-checked with the date: the page the check read (Roadie Labs' weekly date re-check).
+    elig, was = new.get("eligibility") or {}, old.get("eligibility") or {}
+    if isinstance(elig, dict) and isinstance(was, dict) and usable_source(elig.get("source")) \
+            and (elig.get("verified"), elig.get("source")) != (was.get("verified"), was.get("source")):
+        return elig["source"]
     vitals = new.get("vitals") or {}
     unsure = _UNSURE_RE.search(" ".join(str(vitals.get(k) or "") for k in ("date", "date_specific", "course_status")))
     if new_edition and not unsure:
@@ -389,8 +389,11 @@ def race_items(slug: str, old: dict | None, new: dict, sha: str, day: date, path
     if _GONE_RE.search(status_now) and not _GONE_RE.search(status_then):
         cites = sorted((c for c in _new_citations(old, new) if c.get("category") in ("media", "news", "official")),
                        key=lambda c: c.get("category") == "official")  # the news story before the organizer's site
-        if cites:
-            held = [d for d, _ in _editions(new) if d <= day]
+        held = [d for d, _ in _editions(new) if d <= day]
+        # A race that last ran years ago is a database cleanup, not news (Trans Iowa ended in 2018).
+        years = [int(y) for y in re.findall(r"\b(?:19|20)\d{2}\b", vitals.get("date_specific") or "")]
+        last_year = held[-1].year if held else max(years, default=None)
+        if cites and (last_year is None or last_year >= day.year - 1):
             last = (" " + voice["last"].format(month=MONTHS[held[-1].month - 1], year=held[-1].year)) if held else ""
             add("gone", voice["gone"] + last, cites[0]["url"], "vitals.date_specific", vitals.get("date_specific"))
         return items
@@ -512,7 +515,7 @@ def still_true(it: Item, current: dict | None, brand: Brand = GRAVEL) -> bool:
 
 
 def build(repo: Path = ROOT, today: date | None = None, days: int = WINDOW_DAYS,
-          verify: bool = True, fetch=None, brand: Brand = GRAVEL) -> list[Item]:
+          verify: bool = True, fetch=None, brand: Brand = GRAVEL, site_races: Path | None = None) -> list[Item]:
     today = today or date.today()
     fetch = fetch or fetch_text
     since = today - timedelta(days=days)
@@ -549,6 +552,7 @@ def build(repo: Path = ROOT, today: date | None = None, days: int = WINDOW_DAYS,
         current[slug] = _load(p.read_text(encoding="utf-8")) if p.exists() else None
     kept = [it for it in found.values()
             if still_true(it, current.get(it.slug), brand) and not problems(asdict_item(it), brand=brand)
+            and (site_races is None or it.kind == "gravel_weekly" or (site_races / f"{it.slug}.json").exists())
             and date.fromisoformat(it.date) >= since  # results older than the window are not news
             and not (it.kind in ("date", "registration") and date.fromisoformat(it.detail["date"]) < today)]
 
@@ -665,6 +669,8 @@ def verified(items: list[Item], fetch) -> list[Item]:
 def asdict_item(it: Item) -> dict:
     d = asdict(it)
     d["id"] = it.id
+    if it.kind in ("date", "registration"):
+        d["until"] = it.detail["date"]  # the race day or deadline: the site drops the line after it
     for k in ("tier", "score", "detail"):
         d.pop(k, None)
     return d
@@ -700,7 +706,7 @@ def problems(item: dict, repo: Path | None = None, brand: Brand = GRAVEL) -> lis
     for comp in COMPETITORS:
         if comp.lower() in blob.lower():
             out.append(f"names a competitor: {comp}")
-    if any(f.lower() in text.lower() or text.lower() in f.lower() for f in OLD_FILLER):
+    if any(f.lower() in text.lower() for f in OLD_FILLER):
         out.append(f"old filler: {text}")
     if item["kind"] != "gravel_weekly":
         for pat in FILLER_PATTERNS:
@@ -755,6 +761,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, help="write the wire here (default: print)")
     ap.add_argument("--check", type=Path, help="check every item in this wire file against its record")
     ap.add_argument("--no-verify", action="store_true", help="skip reading each source page (offline)")
+    ap.add_argument("--site-races", type=Path, help="the site's race files: a race the site doesn't publish gets no line")
     args = ap.parse_args(argv)
     repo, brand = args.repo.resolve(), BRANDS[args.brand]
 
@@ -764,7 +771,7 @@ def main(argv: list[str] | None = None) -> int:
         print("\n".join(bad) or f"{len(wire.get('items', []))} items, every one traced to its record")
         return 1 if bad else 0
 
-    items = build(repo, args.today, args.days, verify=not args.no_verify, brand=brand)
+    items = build(repo, args.today, args.days, verify=not args.no_verify, brand=brand, site_races=args.site_races)
     good = []
     for it in items:  # an item that fails its record is dropped, never shown
         bad = problems(asdict_item(it), repo, brand)

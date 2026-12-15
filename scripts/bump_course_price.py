@@ -25,13 +25,11 @@ from __future__ import annotations
 import argparse
 import base64
 import datetime as dt
+import http.client
 import json
 import os
-import re
 import sys
-import urllib.error
 import urllib.parse
-import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -40,25 +38,28 @@ SITE_BASE_URL = "https://gravelgodcycling.com"
 
 
 def _stripe_post(endpoint: str, api_key: str, fields: list[tuple[str, str]]) -> dict[str, Any]:
-    url = f"https://api.stripe.com/v1/{endpoint.lstrip('/')}"
+    path = f"/v1/{endpoint.lstrip('/')}"
     data = urllib.parse.urlencode(fields).encode("utf-8")
     auth = base64.b64encode(f"{api_key}:".encode("utf-8")).decode("ascii")
-    req = urllib.request.Request(
-        url,
-        data=data,
-        headers={
-            "Authorization": f"Basic {auth}",
-            "Content-Type": "application/x-www-form-urlencoded",
-            "User-Agent": "gravel-god-course-ops/1.0",
-        },
-        method="POST",
-    )
+    conn = http.client.HTTPSConnection("api.stripe.com", timeout=20)
     try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        body = exc.read().decode("utf-8", errors="replace")[:400]
-        raise RuntimeError(f"Stripe API {endpoint} failed ({exc.code}): {body}") from exc
+        conn.request(
+            "POST",
+            path,
+            body=data,
+            headers={
+                "Authorization": f"Basic {auth}",
+                "Content-Type": "application/x-www-form-urlencoded",
+                "User-Agent": "gravel-god-course-ops/1.0",
+            },
+        )
+        resp = conn.getresponse()
+        body = resp.read().decode("utf-8", errors="replace")
+        if resp.status >= 400:
+            raise RuntimeError(f"Stripe API {endpoint} failed ({resp.status}): {body[:400]}")
+        return json.loads(body)
+    finally:
+        conn.close()
 
 
 def create_stripe_price_and_link(

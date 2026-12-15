@@ -130,7 +130,7 @@ def test_check_llms_marker_retries_through_sgcaptcha_then_succeeds(monkeypatch):
         '<html><head><link rel="icon" href="data:;">'
         '<meta http-equiv="refresh" content="0;/.well-known/sgcaptcha/?r=%2Fllms.txt&y">'
     )
-    real_body = "# Gravel God Race Database\nlast_updated: 2026-09-07\n"
+    real_body = "# Gravel God Cycling\nlast_updated: 2026-09-07\n"
     responses = iter([challenge_page, challenge_page, real_body])
     sleeps = []
 
@@ -522,7 +522,7 @@ def test_aeo_render_fixture_snapshot(tmp_path, monkeypatch):
     ("displaced", "<html>sgcaptcha</html>", "CAPTCHA-BLOCKED"),
     ("displaced", "Other content", "MARKER MISMATCH"),
     ("error", "", "UNREACHABLE"),
-    ("ok", "# Gravel God Race Database", None),
+    ("ok", "# Gravel God Cycling", None),
 ])
 def test_llms_alert_uses_evidence_without_inventing_cause(status, first, expected):
     collected = {"aeo": {"state": "ok", "brands": {"gravelgod": {
@@ -551,7 +551,7 @@ def test_fetch_does_not_accept_non_200_marker(monkeypatch):
     from io import BytesIO
     import urllib.request
 
-    response = BytesIO(b"# Gravel God Race Database")
+    response = BytesIO(b"# Gravel God Cycling")
     response.status = 202
     monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: response)
     with pytest.raises(OSError, match="HTTP status 202"):
@@ -562,11 +562,11 @@ def test_check_llms_marker_verifies_from_host_when_challenge_never_clears(monkey
     """A WAF challenge on every HTTP attempt is not a verdict: read the file over SSH."""
     monkeypatch.setattr(aeo_weekly, "LLMS_CHALLENGE_BACKOFF", ())
     monkeypatch.setattr(aeo_weekly, "_fetch_llms_head", lambda url, timeout: "<html><body>sgcaptcha</body></html>")
-    monkeypatch.setattr(aeo_weekly, "_read_llms_head_via_ssh", lambda brand, timeout=30: "# Gravel God Race Database\n\n> The definitive gravel race database.")
+    monkeypatch.setattr(aeo_weekly, "_read_llms_head_via_ssh", lambda brand, timeout=30: "# Gravel God Cycling\n\n> The definitive gravel race database.")
     result = aeo_weekly.check_llms_marker("gravelgod")
     assert result["status"] == "ok"
     assert result["verified_via"] == "ssh"
-    assert result["first_line"].startswith("# Gravel God Race Database")
+    assert result["first_line"].startswith("# Gravel God Cycling")
 
 
 def test_check_llms_marker_host_read_can_still_find_a_real_displacement(monkeypatch):

@@ -252,15 +252,20 @@ def call_api(prompt, max_retries=3, retry_delay=30):
         raise ValueError("ANTHROPIC_API_KEY environment variable not set")
 
     client = anthropic.Anthropic(api_key=api_key)
+    model = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5")
 
     for attempt in range(max_retries):
         try:
             response = client.messages.create(
-                model="claude-sonnet-4-20250514",
-                max_tokens=2000,
+                model=model,
+                max_tokens=3000,
+                output_config={"effort": "low"},
                 messages=[{"role": "user", "content": prompt}]
             )
-            return response.content[0].text
+            return next(
+                (b.text for b in response.content if getattr(b, "type", None) == "text"),
+                response.content[0].text,
+            )
         except anthropic.RateLimitError:
             if attempt < max_retries - 1:
                 wait = retry_delay * (attempt + 1)

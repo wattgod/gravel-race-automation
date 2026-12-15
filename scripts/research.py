@@ -212,11 +212,13 @@ MUST include 15-25 URLs total. Reddit + YouTube URLs are REQUIRED. Be specific, 
         max_retries = 3
         retry_delay = 60  # seconds
         
+        model = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5")
         for attempt in range(max_retries):
             try:
                 response = client.messages.create(
-                    model="claude-sonnet-4-5-20250929",
-                    max_tokens=2000,  # Further reduced to avoid rate limits
+                    model=model,
+                    max_tokens=3000,
+                    output_config={"effort": "low"},
                     tools=[{"type": "web_search_20250305", "name": "web_search"}],
                     messages=[{"role": "user", "content": prompt}]
                 )
@@ -295,7 +297,7 @@ MUST include 15-25 URLs total. Reddit + YouTube URLs are REQUIRED. Be specific, 
 race: {race_name}
 folder: {folder}
 researched_at: {datetime.now().isoformat()}
-model: claude-sonnet-4-5-20250929
+model: {model}
 ---
 
 {research_content}

@@ -19,7 +19,7 @@
         "British Columbia"
       ],
       "field_size": "50-100 riders",
-      "start_time": "Not yet published for 2026",
+      "start_time": "9:30 AM (mass start, 2027 schedule)",
       "registration": "Online. Cost: ~$75-100 CAD",
       "prize_purse": "Modest prizes",
       "aid_stations": "Supported aid stations; count and locations not yet published for 2026",
@@ -119,6 +119,7 @@
     "editions": [
       {
         "year": 2026,
+        "date": "2026-09-20",
         "note": "Expanded route along the Puntledge River with a climb up Forbidden Plateau Road.",
         "source": "https://www.webscorer.com/race?raceid=448549"
       }
@@ -127,8 +128,8 @@
       "character": "A redesigned 2026 Cumberland gravel course following the Puntledge River and climbing Forbidden Plateau Road. The organizer has announced the corridor and approximate distance, but not the final GPX or elevation total.",
       "suffering_zones": [],
       "signature_challenge": "The long climb toward Forbidden Plateau after the Puntledge River approach, with exact 2026 gradients still unpublished.",
-      "ridewithgps_id": null,
-      "ridewithgps_name": null,
+      "ridewithgps_id": "56783601",
+      "ridewithgps_name": "2027 Forbidden Gravel - Esperto",
       "historical_route_note": "RideWithGPS route 51878707 is the 2025 long course and must not be presented as the redesigned 2026 route."
     },
     "guide_variables": {
@@ -391,6 +392,16 @@
         "url": "https://eastoncycling.com/blogs/news/can-gravel-suspension-help-you-climb-faster",
         "category": "community",
         "label": "eastoncycling.com: Can Gravel Suspension Help You Climb Faster"
+      },
+      {
+        "url": "https://ridewithgps.com/routes/56783601",
+        "category": "route",
+        "label": "Organizer route on RideWithGPS: 2027 Forbidden Gravel - Esperto"
+      },
+      {
+        "url": "https://www.webscorer.com/race?raceid=448549",
+        "category": "results",
+        "label": "2026 Forbidden Gravel final results (Webscorer)"
       }
     ],
     "tire_recommendations": {

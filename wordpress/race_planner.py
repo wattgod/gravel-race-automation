@@ -48,8 +48,10 @@ UI_JS = JS_DIR / "gg-planner.js"
 OUTLOOK_JS = JS_DIR / "gg-finish-outlook.js"
 OUTLOOK_CSS = JS_DIR / "gg-finish-outlook.css"
 OUTLOOK_TEMPLATE = JS_DIR / "gg-finish-outlook.html"
-# Launch one course at a time after checking its public route and effort model.
-OUTLOOK_RACES = frozenset({"unbound-200"})
+# The finish-time simulator runs above the profile on every race whose course passes the
+# checks in build_finish_outlook (published route edition, effort model not flagged).
+# The embeddable copy, used off the race page, is still Unbound only.
+EMBED_RACES = frozenset({"unbound-200"})
 
 ASSET_DIR = "planner"            # under the race output's assets/
 ASSET_URL = "/race/assets/planner"
@@ -177,8 +179,7 @@ def outlook_head_tags(inline: bool = False) -> str:
 
 
 def build_finish_outlook(config: dict | None, *, embedded: bool = False) -> str:
-    if (not config or config["slug"] not in OUTLOOK_RACES
-            or config["visitor_sets_effort"] or not re.fullmatch(r"\d{4} route", config["edition_short"])):
+    if not config or not re.fullmatch(r"\d{4} route", config["edition_short"]):
         return ""
     runtime = {key: config[key] for key in (
         "course_url", "engine_url", "core_url", "worker_url", "visitor_sets_effort", "brackets"
@@ -202,12 +203,13 @@ def build_finish_outlook(config: dict | None, *, embedded: bool = False) -> str:
         config=json.dumps(runtime, separators=(",", ":")).replace("<", r"\u003c"),
         edition=_esc(config["edition_short"]), race=_esc(config["race"]),
         target=_esc(config["target_line"]), weather=_esc(config["weather_line"]), signup=signup,
+        effort_field=EFFORT_FIELD if config["visitor_sets_effort"] else "",
         planner_href=f'/race/{config["slug"]}/#finish-time' if embedded else "#finish-time",
     )
 
 
 def write_finish_outlook_embed(output_dir: Path, rd: dict) -> None:
-    if rd["slug"] not in OUTLOOK_RACES:
+    if rd["slug"] not in EMBED_RACES:
         return
     config = planner_config(rd, False)
     widget = build_finish_outlook(config, embedded=True)
@@ -245,8 +247,7 @@ def write_planner_assets(output_dir: Path, slugs) -> list[str]:
     files = {_hashed(src): src.read_bytes() for src in (ENGINE_JS, CORE_JS, WORKER_JS, UI_JS)}
     files.update({_hashed(course_path(s)): course_path(s).read_bytes() for s in shown})
     files[_css_name()] = get_race_planner_css().encode("utf-8")
-    if OUTLOOK_RACES.intersection(shown):
-        files.update({_hashed(src): src.read_bytes() for src in (OUTLOOK_JS, OUTLOOK_CSS)})
+    files.update({_hashed(src): src.read_bytes() for src in (OUTLOOK_JS, OUTLOOK_CSS)})
     for name, data in files.items():
         stem, suffix = name.split(".", 1)[0], Path(name).suffix
         for old in dst.glob(f"{stem}.*{suffix}"):
@@ -311,12 +312,28 @@ def _course_summary(slug: str) -> dict:
 EFFORT_FLAG_NOTE = "no default effort for this course: type the effort you plan to ride"
 
 
+# Shown in the hero only on those courses; empty until the rider types an effort, so no time is shown before then.
+EFFORT_FIELD = ('<label class="gg-sim-field gg-sim-field--if"><span class="gg-sim-fl">Race effort</span>'
+                '<span class="gg-sim-in"><input name="if" inputmode="decimal" autocomplete="off" '
+                'aria-label="Effort you plan to ride, as intensity factor"><em>IF</em></span></label>\n')
+
+
+def _is_rwgps(route_url: str) -> bool:
+    """Ride with GPS route, or the organizer's own GPX file (gpx_url, 2026-12-11)."""
+    return "ridewithgps.com/" in (route_url or "")
+
+
+def _route_source(route_url: str) -> str:
+    """Where the course came from, in the page's words."""
+    return "the race's public Ride with GPS route" if _is_rwgps(route_url) else "the organizer's published GPX file"
+
+
 def _edition_line(summary: dict, flags: list[dict]) -> str:
-    """'2025 route' or the flag text when the edition is not confirmed."""
+    """'2025 route (Ride with GPS)', '2025 route (organizer GPX)', or the flag text when the edition is not confirmed."""
     for flag in flags:
         if flag["kind"] == "edition":
             return flag["text"]
-    return f"{summary['edition_year']} route (Ride with GPS)"
+    return f"{summary['edition_year']} route ({'Ride with GPS' if _is_rwgps(summary['route_url']) else 'organizer GPX'})"
 
 
 def _target_line(summary: dict, flags: list[dict]) -> str:
@@ -373,6 +390,7 @@ def planner_config(rd: dict, show_offer: bool) -> dict | None:
         "discipline": discipline,
         "race": str(rd.get("name") or slug),
         "route_url": _route_link(rd, summary["route_url"]),
+        "route_source": _route_source(summary["route_url"]),
         "status": entry["status"],
         "course_url": f"{ASSET_URL}/{_hashed(course_path(slug))}",
         "worker_url": f"{ASSET_URL}/{names['worker']}",

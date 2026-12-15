@@ -1039,7 +1039,13 @@ console.log(JSON.stringify({
         # Zero inline handlers are allowed in web/**/*.js or wordpress/**/*.js.
         py_inline_allowlist = {
             "wordpress/generate_admin_dashboard.py": 3,
-            "wordpress/generate_courses.py": 1,
+            # 1 real inline handler (the offline-retry <button onclick=...>) plus 2
+            # regex false positives: `tx.onerror =` / `tx.oncomplete =` are legitimate
+            # IndexedDB transaction property assignments (PR #798's offline SW replay
+            # queue), not inline HTML attributes. pat_py_inline_on's tag-open heuristic
+            # (`<[^>]*\bon[a-z]{2,}\s*=`) false-matches because an unrelated `<` from a
+            # `for (let i = 0; i < ...)` loop a few lines earlier has no `>` before it.
+            "wordpress/generate_courses.py": 3,
             "wordpress/generate_guide.py": 2,
         }
 

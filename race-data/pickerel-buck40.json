@@ -11,7 +11,7 @@
       "location_badge": "WISCONSIN",
       "county": "Wisconsin",
       "date": "Mid-June annually",
-      "date_specific": "2025: June 15",
+      "date_specific": "2026: June 7",
       "terrain_types": [
         "WI countryside",
         "Rolling gravel",
@@ -19,7 +19,7 @@
         "Midwest USA"
       ],
       "field_size": "200-400 riders",
-      "start_time": "Morning start",
+      "start_time": "7:00 AM (group departure June 7, 2026; or ride it any day in June)",
       "registration": "Online. Cost: ~$50-100",
       "prize_purse": "Modest prizes",
       "aid_stations": "Multiple aid stations",
@@ -122,6 +122,10 @@
         "date": "2026-06-07",
         "note": "Free, self-timed ride; group start June 7, or ride it any day in June",
         "source": "https://www.ironbull.org/pickerel-buck40"
+      },
+      {
+        "year": 2025,
+        "date": "2025-06-15"
       }
     ],
     "course_description": {
@@ -150,8 +154,8 @@
         }
       ],
       "signature_challenge": "WI rolling countryside.",
-      "ridewithgps_id": null,
-      "ridewithgps_name": null
+      "ridewithgps_id": "41796259",
+      "ridewithgps_name": "Pickerel Buck40"
     },
     "guide_variables": {
       "race_name": "Pickerel Buck40",
@@ -376,6 +380,11 @@
         "category": "official",
         "label": "IRONBULL (organizer) — Pickerel Buck40, 140 mile gravel route",
         "accessed": "2026-11-05"
+      },
+      {
+        "url": "https://ridewithgps.com/routes/41796259",
+        "category": "route",
+        "label": "Organizer route on RideWithGPS: Pickerel Buck40"
       }
     ],
     "tire_recommendations": {

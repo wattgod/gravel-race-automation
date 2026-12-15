@@ -78,6 +78,8 @@
   /* ---------- inputs ---------- */
   function readInputs() {
     var ftp = num(form.elements.ftp.value), w = num(form.elements.wt.value), plus = num(String(form.elements.plus.value).trim().replace(/^\+/, ""));
+    // No default effort is modelled for this course (riding time outside 3-9 h): the rider types the one they will ride.
+    var IF = cfg.visitor_sets_effort ? num(form.elements.if.value) : null;
     var kg = w == null || isNaN(w) ? w : (units === "imp" ? w * LB : w);
     var bad = [];
     var ftpBad = !(ftp >= 80 && ftp <= 500), kgBad = !(kg >= 35 && kg <= 160);
@@ -86,9 +88,14 @@
     if (kgBad) bad.push(units === "imp" ? "weight (77–353 lb)" : "weight (35–160 kg)");
     if (plusBad) bad.push("more watts (a whole number, 1–100)");
     else if (!ftpBad && ftp + plus > 500) { plusBad = true; bad.push("more watts (FTP plus extra can't pass 500 W)"); }
+    var ifBad = cfg.visitor_sets_effort && IF != null && !(IF >= 0.40 && IF <= 1.05);
+    if (ifBad) bad.push("effort (IF 0.40–1.05)");
     markBad("ftp", ftpBad); markBad("wt", kgBad); markBad("plus", plusBad);
+    if (cfg.visitor_sets_effort) markBad("if", ifBad);
     hx.textContent = plusBad ? "X" : String(plus);
-    return bad.length ? { bad: bad } : { ftp: ftp, kg: kg, plus: plus };
+    if (bad.length) return { bad: bad };
+    if (cfg.visitor_sets_effort && IF == null) return { ask: true };
+    return { ftp: ftp, kg: kg, plus: plus, IF: IF };
   }
   function rider(ftp, kg, IF) {
     return { ftp: ftp, band: null, kg: kg, gearKg: GEAR_KG, hours: cfg.hours, levelPick: null,
@@ -116,7 +123,7 @@
   function go(inp) {
     job = { inp: inp, stage: "base", id: ++runId };
     // fit = the planner's own "Fitness" row at the same ratio: a cross-check only
-    post(job.id, rider(inp.ftp, inp.kg, null), (inp.ftp + inp.plus) / inp.ftp);
+    post(job.id, rider(inp.ftp, inp.kg, inp.IF), (inp.ftp + inp.plus) / inp.ftp);
   }
   function onMsg(ev) {
     var m = ev.data || {};
@@ -152,6 +159,7 @@
   function run() {
     var inp = readInputs();
     if (inp.bad) { withdraw("Check " + inp.bad.join(", ") + "."); return; }
+    if (inp.ask) { blank(); setState("idle"); msgEl.textContent = "Type the effort you plan to ride."; return; }
     lBase.textContent = "You · " + inp.ftp + " W";
     lPlus.textContent = "+" + inp.plus + " W · " + (inp.ftp + inp.plus) + " W";
     mkPlusT.textContent = "+" + inp.plus + " W";

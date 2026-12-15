@@ -42,11 +42,13 @@ def extract_claims(content: str) -> list:
     max_retries = 3
     retry_delay = 60
     
+    model = os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5")
     for attempt in range(max_retries):
         try:
             response = client.messages.create(
-                model="claude-sonnet-4-5-20250929",
-                max_tokens=2000,  # Reduced to avoid rate limits
+                model=model,
+                max_tokens=3000,
+                output_config={"effort": "low"},
                 messages=[{
                     "role": "user",
                     "content": f"""Extract top 5 factual claims from this research:
@@ -72,7 +74,10 @@ CHECKABLE: [text to verify]
     
     # Parse claims from response
     claims = []
-    text = response.content[0].text
+    text = next(
+        (b.text for b in response.content if getattr(b, "type", None) == "text"),
+        response.content[0].text,
+    )
     
     for block in text.split("CLAIM:")[1:]:
         lines = block.strip().split("\n")
@@ -93,9 +98,11 @@ def validate_claim(claim: dict, source_content: str) -> dict:
     api_key = os.environ.get("ANTHROPIC_API_KEY")
     client = anthropic.Anthropic(api_key=api_key)
     
+    model = os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5")
     response = client.messages.create(
-        model="claude-sonnet-4-5-20250929",
-        max_tokens=500,
+        model=model,
+        max_tokens=1500,
+        output_config={"effort": "low"},
         messages=[{
             "role": "user", 
             "content": f"""Does this source content support this claim?
@@ -119,7 +126,10 @@ Then one sentence explanation.
         }]
     )
     
-    result = response.content[0].text
+    result = next(
+        (b.text for b in response.content if getattr(b, "type", None) == "text"),
+        response.content[0].text,
+    )
     claim["validation"] = result
     claim["status"] = result.split("]")[0].replace("[", "") if "]" in result else "UNKNOWN"
     return claim

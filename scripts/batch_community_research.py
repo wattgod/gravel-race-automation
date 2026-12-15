@@ -709,13 +709,18 @@ RULES:
 - Focus on first-person experiences and specific details, not generic race descriptions
 - The ## Source URLs section is MANDATORY — list every source URL used, one per line"""
 
+    model = os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5")
     try:
         response = client.messages.create(
-            model="claude-sonnet-4-5-20250929",
-            max_tokens=8000,
+            model=model,
+            max_tokens=9000,
+            output_config={"effort": "low"},
             messages=[{"role": "user", "content": prompt}],
         )
-        result = response.content[0].text
+        result = next(
+            (b.text for b in response.content if getattr(b, "type", None) == "text"),
+            response.content[0].text,
+        )
 
         # If Claude's output was truncated before Source URLs, append them
         if "## Source URLs" not in result:

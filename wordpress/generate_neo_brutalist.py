@@ -2403,6 +2403,52 @@ document.querySelectorAll('.gg-pack-workout').forEach(function(card) {
   }
 })();
 
+// Endure Race Time Simulator embed bridge (height sync + lead forwarding)
+(function() {
+  var WORKER_URL='https://fueling-lead-intake.gravelgodcoaching.workers.dev';
+  var frame=document.getElementById('gg-race-sim-frame');
+  if(!frame) return;
+  window.addEventListener('message',function(e) {
+    if(e.origin!=='https://endurelabs.app') return;
+    var msg=e.data;
+    if(!msg||msg.source!=='endure-race-simulator-embed') return;
+    if(msg.type==='height'&&typeof msg.px==='number') {
+      var h=Math.max(360,Math.min(1400,Math.ceil(msg.px)));
+      frame.style.height=h+'px';
+      return;
+    }
+    if(msg.type==='lead_unlocked'&&msg.payload&&msg.payload.email) {
+      var p=msg.payload;
+      var slug=frame.getAttribute('data-sim-slug')||p.race_slug||'';
+      var name=frame.getAttribute('data-sim-name')||p.race_name||'';
+      var answers={};
+      if(p.ftp_w) answers.ftp_w=String(p.ftp_w);
+      if(p.weight_lb) answers.weight_lb=String(p.weight_lb);
+      if(p.effort) answers.effort=String(p.effort);
+      if(p.surface) answers.surface=String(p.surface);
+      if(p.predicted_finish_hm) answers.predicted_finish_hm=String(p.predicted_finish_hm);
+      if(p.target_power_w) answers.target_power_w=String(p.target_power_w);
+      if(p.carbs_g_hr) answers.carbs_g_hr=String(p.carbs_g_hr);
+      if(p.total_kj) answers.total_kj=String(p.total_kj);
+      var body={
+        email:String(p.email).trim().toLowerCase(),
+        source:'race_simulator_embed',
+        race_slug:slug,
+        race_name:name,
+        goal_answers:answers,
+        website:''
+      };
+      var trail=ggReadTrail();
+      if(trail.viewed_races) body.viewed_races=trail.viewed_races;
+      if(trail.guide_chapter) body.guide_chapter=trail.guide_chapter;
+      if(typeof gtag==='function') {
+        gtag('event','email_capture',{source:'race_simulator_embed',race_slug:slug});
+      }
+      fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true,credentials:'omit'}).then(function(r){if(!r.ok&&typeof console!=='undefined'){console.warn('Simulator lead status:',r.status);}},function(err){if(typeof console!=='undefined'){console.warn('Simulator lead error:',err);}});
+    }
+  });
+})();
+
 // Date reminder handler
 (function() {
   var WORKER_URL='https://fueling-lead-intake.gravelgodcoaching.workers.dev';
@@ -4943,9 +4989,35 @@ def build_train_for_race(
         )
 
     commerce_html = ''
+    simulator_html = ''
     race_data_script = ''
     if include_commerce:
         disc = str(rd.get('discipline') or (rd.get('rating') or {}).get('discipline') or 'gravel').strip().lower() or 'gravel'
+        vitals = rd.get('vitals') or {}
+        sim_mi = vitals.get('distance_mi') or distance_mi or 0
+        sim_ft = vitals.get('elevation_ft') or 0
+        if isinstance(sim_mi, (int, float)) and sim_mi > 0:
+            from urllib.parse import urlencode
+            sim_params = {
+                'slug': slug,
+                'name': race_name,
+                'mi': str(round(float(sim_mi), 1)),
+                'ft': str(int(sim_ft)) if isinstance(sim_ft, (int, float)) and sim_ft > 0 else '0',
+                'surface': 'road' if disc == 'road' else 'gravel',
+                'brand': 'gravelgod',
+            }
+            if race_data_js.get('date_specific'):
+                sim_params['date'] = str(race_data_js['date_specific'])
+            sim_src = 'https://endurelabs.app/embed/race-simulator?' + urlencode(sim_params)
+            simulator_html = (
+                f'<div class="gg-sim-embed">\n'
+                f'        <iframe id="gg-race-sim-frame" class="gg-sim-frame" '
+                f'src="{esc(sim_src)}" '
+                f'title="{esc(race_name)} Race Time Simulator" '
+                f'data-sim-slug="{esc(slug)}" data-sim-name="{esc(race_name)}" '
+                f'loading="lazy" width="100%" height="560"></iframe>\n'
+                f'      </div>'
+            )
         commerce_html = f'''<div class="gg-cfg-bar">
         <h3 class="gg-cfg-title">PREVIEW YOUR TRAINING PLAN</h3>
         <div class="gg-cfg-inputs">
@@ -5003,6 +5075,7 @@ def build_train_for_race(
           {demands_html}
         </div>
       </div>
+      {simulator_html}
       {commerce_html}
       {workouts_section}
       {prep_kit_html}
@@ -6239,6 +6312,8 @@ body {{ margin: 0; background: var(--gg-color-warm-paper); }}
 .gg-neo-brutalist-page .gg-pack-cta .gg-btn {{ background: var(--gg-color-teal); color: var(--gg-color-white); border-color: var(--gg-color-teal); }}
 .gg-neo-brutalist-page .gg-pack-cta .gg-btn:hover {{ background: var(--gg-color-light-teal); }}
 .gg-neo-brutalist-page .gg-pack-cta-detail {{ font-family: var(--gg-font-editorial); font-size: 12px; color: var(--gg-color-secondary-brown); margin-top: 8px; }}
+.gg-neo-brutalist-page .gg-sim-embed {{ margin: 0 0 24px 0; border: 2px solid var(--gg-color-tan); background: var(--gg-color-white); }}
+.gg-neo-brutalist-page .gg-sim-frame {{ display: block; width: 100%; min-height: 460px; border: 0; background: var(--gg-color-white); }}
 
 /* ── Plan Preview Configurator ── */
 .gg-neo-brutalist-page .gg-cfg-bar {{ background: var(--gg-color-warm-paper); border: 3px solid var(--gg-color-primary-brown); padding: 24px; margin-bottom: 32px; }}

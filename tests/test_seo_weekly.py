@@ -833,3 +833,24 @@ def test_collect_workflows_includes_seo_weekly(monkeypatch):
 
     workflows = [cmd[cmd.index("--workflow") + 1] for cmd in calls]
     assert "seo-weekly.yml" in workflows
+
+
+def test_collect_workflows_filters_to_main_branch(monkeypatch):
+    """A PR-branch run (e.g. a feature branch's own CI) must not be mistaken
+    for main's health status — see intel issue on road-race-automation/
+    link-check.yml false-failure from a fix/* branch's pull_request run."""
+    calls = []
+
+    class FakeCompleted:
+        stdout = "[]"
+
+    def fake_run(cmd, **kwargs):
+        calls.append(cmd)
+        return FakeCompleted()
+
+    monkeypatch.setattr(subprocess_module, "run", fake_run)
+    daily_intel.collect_workflows()
+
+    for cmd in calls:
+        assert "--branch" in cmd
+        assert cmd[cmd.index("--branch") + 1] == "main"

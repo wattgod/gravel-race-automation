@@ -150,3 +150,28 @@ def test_checkout_has_abort_timeout_and_safe_non_json_error_handling():
     assert "error.name === 'AbortError'" in FORM_JS
     assert "if (!response.ok)" in FORM_JS
     assert "clearTimeout(timeoutId)" in FORM_JS
+
+
+def test_intent_beacon_uses_keepalive_fetch_without_credentials():
+    """sendBeacon with an application/json Blob forces a credentialed CORS
+    preflight that Railway rejects (missing Access-Control-Allow-Credentials),
+    dropping 100% of abandoned-questionnaire starts."""
+    start = FORM_JS.index("function sendIntentBeacon()")
+    end = FORM_JS.index("// ---- Form section progress tracking ----")
+    block = FORM_JS[start:end]
+    assert "navigator.sendBeacon" not in block
+    assert "keepalive: true" in block
+    assert "credentials: 'omit'" in block
+
+
+def test_submit_and_abandon_events_use_beacon_transport():
+    """tp_form_submit fires immediately before window.location.href redirects
+    to Stripe Checkout; beacon transport prevents the hit from being aborted."""
+    submit_start = FORM_JS.index("track('tp_form_submit'")
+    submit_end = FORM_JS.index("window.location.href = result.checkout_url")
+    assert "transport_type: 'beacon'" in FORM_JS[submit_start:submit_end]
+
+    abandon_start = FORM_JS.index("track('tp_form_abandon'")
+    abandon_end = FORM_JS.index("// ---- Restore saved form data ----")
+    assert "transport_type: 'beacon'" in FORM_JS[abandon_start:abandon_end]
+

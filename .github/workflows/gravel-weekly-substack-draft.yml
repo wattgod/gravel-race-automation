@@ -1,0 +1,113 @@
+name: "Gravel Weekly Substack Draft"
+
+# Every Thursday: diff the race database since the last issue, keep only the
+# changes that carry a source, check each fact against its source page and
+# search the web for news through Monid (when the MONID_API_KEY secret is set,
+# capped by data/gravel-weekly/monid.json), and post it all as one GitHub
+# issue. Matti writes or approves the headline and the take; the issue is
+# saved under data/gravel-weekly/substack/ and pasted into Substack. This job
+# cannot publish, email, commit or change race data.
+on:
+  schedule:
+    - cron: "0 15 * * 4"
+  workflow_dispatch:
+    inputs:
+      until:
+        description: "Last day the draft covers (YYYY-MM-DD); blank means yesterday"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: gravel-weekly-substack-draft
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HAS_MONID: ${{ secrets.MONID_API_KEY != '' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Build the draft
+        env:
+          UNTIL: ${{ inputs.until }}
+        run: |
+          until="${UNTIL:-$(date -u -d yesterday +%F)}"
+          mkdir -p artifacts/gravel-weekly
+          python3 scripts/gravel_weekly.py draft --until "$until" \
+            --out artifacts/gravel-weekly/draft.md --facts artifacts/gravel-weekly/facts.json
+          echo "UNTIL_DAY=$until" >> "$GITHUB_ENV"
+      - name: Scan the culture, check every fact and search for news with Monid
+        if: env.HAS_MONID == 'true'
+        env:
+          MONID_API_KEY: ${{ secrets.MONID_API_KEY }}
+        run: |
+          npm install -g @monid-ai/cli@0.2.0
+          monid keys add -k "$MONID_API_KEY" -l ci > /dev/null
+          python3 scripts/gravel_weekly.py scan --until "$UNTIL_DAY" \
+            --out artifacts/gravel-weekly/scan.json > artifacts/gravel-weekly/scan.md || true
+          python3 scripts/gravel_weekly.py verify artifacts/gravel-weekly/draft.md \
+            --report artifacts/gravel-weekly/verify.md || true
+          python3 scripts/gravel_weekly.py leads --until "$UNTIL_DAY" \
+            --out artifacts/gravel-weekly/leads.json > artifacts/gravel-weekly/leads.md || true
+      - name: Write the issue body
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          out = Path("artifacts/gravel-weekly")
+          facts = json.load(open(out / "facts.json"))
+          draft = (out / "draft.md").read_text()
+          number = next(l.split(":", 1)[1].strip() for l in draft.splitlines() if l.startswith("issue:"))
+          held = facts["held"]
+          lines = []
+          if os.environ["HAS_MONID"] != "true":
+              lines += ["No Monid research this week: the MONID_API_KEY secret isn't set.", ""]
+          for name, title in (("scan.md", "What gravel talked about"), ("leads.md", "Web leads")):
+              if (out / name).exists() and (out / name).read_text().strip():
+                  lines += [f"## {title}", "", (out / name).read_text().strip(), ""]
+          lines += ["## Race database changes, for The Record", ""]
+          for name in ("verify.md",):
+              if (out / name).exists() and (out / name).read_text().strip():
+                  lines += [(out / name).read_text().strip(), ""]
+          lines += ["<details><summary>The changes as a draft</summary>", "", draft, "", "</details>", ""]
+          lines += ["<details><summary>"
+                    f"{len(facts['items'])} sourced changes, {len(held)} held back without a source"
+                    "</summary>", ""]
+          lines += [f"- `{h['slug']}` {h['kind']}: {h['why']}" for h in held]
+          lines += ["", "</details>"]
+          (out / "issue-body.md").write_text("\n".join(lines))
+          (out / "title.txt").write_text(f"Gravel Weekly #{number} draft, {facts['since']} to {facts['until']}")
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: gravel-weekly-substack-draft
+          path: |
+            artifacts/gravel-weekly/
+            data/gravel-weekly/substack/research/.transcripts/
+          retention-days: 30
+      - name: Post the draft for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="$(cat artifacts/gravel-weekly/title.txt)"
+          gh label create gravel-weekly-draft --color d4a017 \
+            --description "Gravel Weekly draft awaiting Matti" --force
+          issue="$(gh issue list --label gravel-weekly-draft --state open --limit 100 --json number,title \
+            --jq ".[] | select(.title == \"$title\") | .number" | head -1)"
+          if [[ -n "$issue" ]]; then
+            gh issue edit "$issue" --body-file artifacts/gravel-weekly/issue-body.md
+          else
+            gh issue create --title "$title" --label gravel-weekly-draft \
+              --body-file artifacts/gravel-weekly/issue-body.md
+          fi

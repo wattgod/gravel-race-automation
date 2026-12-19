@@ -1,5 +1,87 @@
 # Gravel Weekly issue store
 
+## Substack issues (the live path, since issue #1 in December 2026)
+
+Gravel Weekly publishes on Substack in Matti's publication Slow, Mid, 38s
+(gravelgodcycling.substack.com), in a section named Gravel Weekly. It covers gravel
+culture, not the race database: who's racing for whom, what people are arguing
+about, the jokes, and the odd details. Race-data changes are one short
+department, The Record.
+
+The format comes from the Manual for Speed study in
+[`docs/gravel-weekly-manual-for-speed-reference.md`](../../docs/gravel-weekly-manual-for-speed-reference.md):
+two records at once, the official one and the lived one. The headline is the
+human line or observation, and the subtitle is the plain record. Every issue uses
+these departments, in this order, and leaves out any that has nothing good
+that week:
+
+| Department | What goes in it |
+|---|---|
+| The current thing | The one story that explains the week, told through the people in it, with a quote that has a timestamp or link. |
+| The scene report | What riders posted, watched and argued about: the top Reddit threads, Instagram posts, X posts and videos, each linked. |
+| Field notes | Small, specific, funny details. One line each. |
+| The record | Dates, courses, cancellations and results from the race database, each with its source. Five to seven lines. |
+| The take | Matti's own view, in his words. Claude can draft it; Matti rewrites or approves it. |
+
+### Each week
+
+1. **Scan.** `python3 scripts/gravel_weekly.py scan` reads the past seven days
+   from the sources in `monid.json` (`culture.sources`): the Bonk Bros, Drew
+   Dillman and Life Time Grand Prix on YouTube, r/gravelcycling, r/peloton and
+   r/cycling, X searches, the Unbound, Life Time, Traka and Bonk Bros Instagram
+   accounts, TikTok, and a news search over Cyclingnews, Velo, Escape
+   Collective, Rouleur, BikeRadar, Gravel Cyclist and Cycling Weekly. Posts are
+   grouped by platform and ordered by comments. That only orders the list:
+   attention is never the story, and a single post never proves a fact. It
+   saves the captions of the top videos (timed, `[m:ss] text`) under
+   `substack/research/.transcripts/` so a quote can link to its moment.
+   `leads` searches the web for race news the database hasn't caught.
+2. **Draft.** Every Thursday `Gravel Weekly Substack Draft` runs the scan, the
+   leads and `draft` (the race-database changes, for The Record) and posts them
+   as one `gravel-weekly-draft` GitHub issue.
+3. **Write.** Pick the current thing from the scan, read the sources, and write
+   `substack/issue-NNN.md` with `status: draft`. Every bullet carries a link.
+   Quote a few words at most, with a link to the moment. No Strava, ever.
+4. **Verify.** `python3 scripts/gravel_weekly.py verify substack/issue-NNN.md`
+   reads every source page and checks every date and distance against the page
+   it cites. It saves what it saw to `substack/research/issue-NNN.json` and lists
+   each fact it couldn't find as `domain: claim`. Fix or cut that line; if the
+   page says it in a form the checker misses, open the page and pass
+   `--seen 'domain: claim'`.
+5. **Approve and paste.** `python3 scripts/gravel_weekly.py html substack/issue-NNN.md`
+   writes the issue in the Gravel Weekly look, with Copy title, Copy subtitle and
+   Copy body buttons for the Substack editor. It refuses an issue with an
+   unconfirmed fact, an unsourced bullet, a placeholder, a Strava link or no
+   CTA. Matti says yes to the exact issue, then set `status: approved`, paste
+   it into Substack and publish. After that, set `status: published` and
+   `substack_url:`.
+
+### Monid
+
+All research goes through the Monid CLI (`scripts/monid_cli.py`). The scan,
+the leads search and the first page read are Monid's free endpoints (`sft`
+for social, `tinyfish` for search and pages). The free social tools allow 200
+calls a day per workspace; a scan uses under 20. `verify` hands any page the
+free reader can't load (bot walls) to Firecrawl at $0.001 a page, capped by
+`verify_max_usd`. Every command refuses a run that would pass its cap
+(`culture.max_usd` is 0: the scan is free or it doesn't run).
+
+- This Mac: `npm install -g @monid-ai/cli@0.2.0`, then
+  `monid keys add -l main -k <key>` (a key from
+  https://app.monid.ai/access/api-keys).
+- The Thursday job: the `MONID_API_KEY` repository secret. Without it the job
+  still posts the database draft and says no research ran.
+
+`tests/test_gravel_weekly_substack.py` checks every saved issue is ready for
+Substack and passes the no-AI-slop audit, and that windows neither overlap nor
+leave gaps. `tests/test_gravel_weekly_research.py` covers the scan, the fact
+matcher, the spend caps and that an approved issue has every fact confirmed.
+
+The rest of this file documents the earlier control-plane pipeline, which never
+published an issue. Its staging workflow is manual-only now.
+
+## Control-plane pipeline (archived)
+
 Prepared review drafts live locally in ignored `drafts/YYYY-MM-DD.json`.
 Approved issue snapshots live in `issues/YYYY-MM-DD.json` and use
 `gravel-weekly-issue/v1` from the race-intelligence control plane.

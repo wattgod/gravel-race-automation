@@ -119,6 +119,11 @@ class TestCustomPlanPreview:
         assert "It stays included—not an extra charge." in html
         assert "plan_modules_open" in html
 
+    def test_tags_search_arrivals_for_the_endure_funnel(self, html):
+        assert "gg_search_arrival" in html
+        assert "utm_campaign',c+'_search'" in html
+        assert "document.referrer" in html
+
     def test_hands_preferences_to_questionnaire(self, html):
         assert 'data-cta="tpp_preview_build"' in html
         assert "url.searchParams.set('hours'" in html

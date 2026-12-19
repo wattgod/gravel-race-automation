@@ -386,4 +386,19 @@ def get_plan_simulator_js() -> str:
   }
   all(document,'[data-training-preview]').forEach(init);
 })();
+(function(){
+  // Riders who reached this guide from a search engine get utm_campaign "..._search" on their
+  // Endure sign-up link, so Endure's weekly funnel can count search arrivals who got a first week.
+  var KEY='gg_search_arrival';
+  var HOSTS=['google.','bing.com','duckduckgo.com','search.yahoo.','ecosia.org','search.brave.com','startpage.com','yandex.','baidu.com','kagi.com'];
+  function isSearchHost(h){h=(h||'').toLowerCase();for(var i=0;i<HOSTS.length;i++){if(h.indexOf(HOSTS[i])===0||h.indexOf('.'+HOSTS[i])!==-1)return true;}return false;}
+  var search=false;
+  try{search=sessionStorage.getItem(KEY)==='1';}catch(e){}
+  if(!search&&document.referrer){try{if(isSearchHost(new URL(document.referrer).hostname)){search=true;try{sessionStorage.setItem(KEY,'1');}catch(e){}}}catch(e){}}
+  if(!search)return;
+  var SEL='a[href^="https://endurelabs.app/sign-up"]';
+  function tag(a){try{var u=new URL(a.getAttribute('href'));var c=u.searchParams.get('utm_campaign')||'endure_plan';if(!/_search$/.test(c)){u.searchParams.set('utm_campaign',c+'_search');a.setAttribute('href',u.toString());}}catch(e){}}
+  Array.prototype.forEach.call(document.querySelectorAll(SEL),tag);
+  document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest(SEL):null;if(a)tag(a);},true);
+})();
 '''

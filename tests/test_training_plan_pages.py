@@ -108,7 +108,9 @@ class TestCustomPlanPreview:
         assert html.count('data-preset="') == 3
         assert 'data-preset="committed-8"' in html
         assert html.count('class="tp-sim-day"') == 7
-        assert "TRAININGPEAKS" in html
+        assert "INSIDE ENDURE LABS" in html
+        assert "INSIDE TRAININGPEAKS" not in html
+        assert "<span>TRAININGPEAKS</span>" not in html
 
     def test_plan_modules_keep_gravel_grit_included(self, html):
         assert 'data-role="modules-toggle"' in html

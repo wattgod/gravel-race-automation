@@ -1784,7 +1784,10 @@ a{color:inherit}
    sticky) so the Contents bar owns the top edge while reading. */
 .gg-site-header{position:relative;z-index:40;background:var(--brown);color:var(--paper)}
 .gg-site-header-inner{max-width:1296px;margin:0 auto;padding:0 32px;height:64px;display:flex;align-items:center;gap:28px}
+.gg-site-header-brand{display:flex;align-items:center;gap:14px}
 .gg-site-header-logo{display:flex;align-items:center;color:var(--paper)}
+.gg-powered-by{font:700 11px var(--mono);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;color:var(--paper);opacity:.8;white-space:nowrap}
+.gg-powered-by:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
 .gg-site-header-logo .gg-logo-mark{height:38px;width:auto;display:block;fill:currentColor}
 .gg-site-header-nav{display:flex;align-items:center;gap:22px;margin-left:auto;height:100%}
 .gg-site-header-item{position:relative;height:100%;display:flex;align-items:center}

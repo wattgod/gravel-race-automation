@@ -56,6 +56,7 @@ each file says when not to use it.
 
 ## Non-negotiables (full text in CLAUDE.md)
 
+- When designing anything for Endure Labs, Gravel God or the other brands: we're always trying to cut cognitive load, minimize context switching and increase efficiency, which means fewer clicks, fewer screens and fewer decisions.
 - Never use innerHTML with data-derived values; `_safe_json_for_script()` inside script tags.
 - Every generator includes `get_ga4_head_snippet()` and `get_site_header_js()`.
 - Every email form POSTs to the worker with a honeypot — no fake success states.

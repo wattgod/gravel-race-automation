@@ -72,6 +72,7 @@ Race database site (gravelgodcycling.com) — 757 race profiles, 543 tire guides
 - **Custom dimensions for A/B reporting** must be registered in GA4 admin — see `docs/ga4-key-events.md`.
 
 ### Brand & Copy
+- **Less effort**: When designing anything for Endure Labs, Gravel God or the other brands: we're always trying to cut cognitive load, minimize context switching and increase efficiency, which means fewer clicks, fewer screens and fewer decisions.
 - **Brand tokens source of truth**: `tokens.css`. Never hardcode hex.
 - **Anti-slop rules**: `wordpress/slop_rules.py` — 27 banned phrases, 9 banned structures. Preflight warns on matches.
 - **Neo-brutalist style**: No border-radius, no box-shadow, 2-3px solid borders.

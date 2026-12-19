@@ -10,6 +10,11 @@ from __future__ import annotations
 
 SITE_BASE_URL = "https://gravelgodcycling.com"
 SUBSTACK_URL = "https://gravelgodcycling.substack.com"
+# "Powered by Endurelabs" beside the logo: a plain, crawlable link to the
+# Endure Labs home page (Matti, 2026-12-19). No query string, so search
+# engines credit endurelabs.app itself.
+ENDURE_URL = "https://endurelabs.app/"
+POWERED_BY_HTML = f'<a href="{ENDURE_URL}" class="gg-powered-by">Powered by Endurelabs</a>'
 
 # 2026 brand mark — inline (never 404s, recolors via currentColor). Source:
 # gravel-god-brand/logo/gg-logo-2026.svg
@@ -30,9 +35,12 @@ def get_site_header_html(active: str | None = None) -> str:
 
     return f'''<header class="gg-site-header" id="gg-site-header">
   <div class="gg-site-header-inner">
-    <a href="{SITE_BASE_URL}/" class="gg-site-header-logo" aria-label="Gravel God home">
-      {GG_LOGO_SVG}
-    </a>
+    <div class="gg-site-header-brand">
+      <a href="{SITE_BASE_URL}/" class="gg-site-header-logo" aria-label="Gravel God home">
+        {GG_LOGO_SVG}
+      </a>
+      {POWERED_BY_HTML}
+    </div>
     <nav class="gg-site-header-nav" id="gg-nav-desktop">
       <div class="gg-site-header-item">
         <a href="{SITE_BASE_URL}/gravel-races/"{_aria("races")}>RACES</a>
@@ -135,7 +143,10 @@ def get_site_header_css() -> str:
 }
 .gg-site-header.gg-header-hidden { transform: translateY(calc(-100% - 2px)); }
 .gg-site-header-inner { display: flex; align-items: center; justify-content: space-between; max-width: 1200px; margin: 0 auto; }
+.gg-site-header-brand { display: flex; align-items: center; gap: 14px; }
 .gg-site-header-logo { display: block; }
+.gg-powered-by { color: var(--gg-color-secondary-brown); text-decoration: none; font-family: var(--gg-font-data); font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; transition: color 0.2s; }
+.gg-powered-by:hover { color: var(--gg-color-gold); }
 .gg-site-header-logo .gg-logo-mark { display: block; height: 46px; width: auto; fill: currentColor; color: var(--gg-color-dark-brown); }
 .gg-site-header-nav { display: flex; gap: 24px; align-items: center; }
 .gg-site-header-nav > a,
@@ -207,6 +218,7 @@ def get_site_header_css() -> str:
 @media (max-width: 768px) {
   .gg-site-header { padding: 12px 16px; }
   .gg-site-header-logo .gg-logo-mark { height: 38px; }
+  .gg-site-header-brand { gap: 10px; }
   .gg-site-header-nav { display: none !important; }
   .gg-hamburger { display: flex; }
   .gg-mobile-nav { padding: 0 16px 12px; }

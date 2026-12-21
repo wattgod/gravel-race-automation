@@ -1,0 +1,122 @@
+{
+  "brands": {
+    "gravelgod": {
+      "ga4": {
+        "current_window": {
+          "chatgpt.com": 3,
+          "gemini.google.com": 2
+        },
+        "prior_window": {
+          "chatgpt.com": 4
+        },
+        "referral_regex": "(?i)(chatgpt|openai|perplexity|claude|anthropic|copilot|gemini|bard|poe\\.com|you\\.com|phind|kagi)",
+        "referral_regex_version": 1,
+        "status": "ok"
+      },
+      "llms_serving": {
+        "first_line": "# Gravel God Cycling",
+        "marker": "# Gravel God Cycling",
+        "status": "ok"
+      },
+      "logs": {
+        "compressed_bytes": 0,
+        "days": {},
+        "missing_log_dates": [
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20"
+        ],
+        "status": "ok",
+        "status_buckets": {
+          "2xx": 0,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0
+        }
+      },
+      "top_user_fetch_paths": []
+    },
+    "roadie": {
+      "ga4": {
+        "current_window": {},
+        "prior_window": {},
+        "referral_regex": "(?i)(chatgpt|openai|perplexity|claude|anthropic|copilot|gemini|bard|poe\\.com|you\\.com|phind|kagi)",
+        "referral_regex_version": 1,
+        "status": "ok"
+      },
+      "llms_serving": {
+        "first_line": "# Roadie Labs",
+        "marker": "# Roadie Labs",
+        "status": "ok"
+      },
+      "logs": {
+        "compressed_bytes": 0,
+        "days": {},
+        "missing_log_dates": [
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20"
+        ],
+        "status": "ok",
+        "status_buckets": {
+          "2xx": 0,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0
+        }
+      },
+      "top_user_fetch_paths": []
+    },
+    "xcski": {
+      "ga4": {
+        "status": "not_configured"
+      },
+      "llms_serving": {
+        "first_line": "# XC Ski Labs",
+        "marker": "# XC Ski Labs",
+        "status": "ok"
+      },
+      "logs": {
+        "compressed_bytes": 0,
+        "days": {},
+        "missing_log_dates": [
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20"
+        ],
+        "status": "ok",
+        "status_buckets": {
+          "2xx": 0,
+          "3xx": 0,
+          "4xx": 0,
+          "5xx": 0
+        }
+      },
+      "top_user_fetch_paths": []
+    }
+  },
+  "current_window": {
+    "end": "2026-12-20",
+    "start": "2026-12-14"
+  },
+  "generated_at_utc": "2026-12-21T10:33:12.699692Z",
+  "prior_window": {
+    "end": "2026-12-13",
+    "start": "2026-12-07"
+  },
+  "schema_version": 1,
+  "taxonomy_version": 1,
+  "unknown_agent_candidates": []
+}

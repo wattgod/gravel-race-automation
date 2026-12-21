@@ -1,0 +1,2790 @@
+{
+  "buckets": {
+    "content_gaps": [],
+    "ctr_underperformers": [
+      {
+        "clicks": 3,
+        "ctr": 0.03296703296703297,
+        "impressions": 91,
+        "page": "/race/best-gravel-races-colorado/",
+        "position": 1.2967032967032968,
+        "prior": {
+          "clicks": 3,
+          "ctr": 0.2,
+          "impressions": 15,
+          "position": 1.4666666666666668
+        },
+        "query": "gravel race colorado",
+        "reason": "'gravel race colorado' on /race/best-gravel-races-colorado/ gets 3.3% CTR at position 1.3, well below the 24.1% expected \u2014 rewrite title/meta.",
+        "score": 18.970000000000002
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 169,
+        "page": "/race/paris-to-ancaster/",
+        "position": 5.911242603550296,
+        "query": "paris to ancaster 2027",
+        "reason": "'paris to ancaster 2027' on /race/paris-to-ancaster/ gets 0.0% CTR at position 5.9, well below the 4.6% expected \u2014 rewrite title/meta.",
+        "score": 7.830000000000001
+      },
+      {
+        "clicks": 2,
+        "ctr": 0.009950248756218905,
+        "impressions": 201,
+        "page": "/race/grasshopper-series/",
+        "position": 5.830845771144278,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 53,
+          "position": 7.30188679245283
+        },
+        "query": "grasshopper adventure series",
+        "reason": "'grasshopper adventure series' on /race/grasshopper-series/ gets 1.0% CTR at position 5.8, well below the 4.8% expected \u2014 rewrite title/meta.",
+        "score": 7.555000000000001
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 91,
+        "page": "/race/dead-swede-gravel/",
+        "position": 4.32967032967033,
+        "prior": {
+          "clicks": 2,
+          "ctr": 0.031746031746031744,
+          "impressions": 63,
+          "position": 3.4603174603174605
+        },
+        "query": "dead swede 2027",
+        "reason": "'dead swede 2027' on /race/dead-swede-gravel/ gets 0.0% CTR at position 4.3, well below the 7.0% expected \u2014 rewrite title/meta.",
+        "score": 6.374999999999999
+      },
+      {
+        "clicks": 2,
+        "ctr": 0.015384615384615385,
+        "impressions": 130,
+        "page": "/race/croatan-buck-fifty/",
+        "position": 4.7615384615384615,
+        "prior": {
+          "clicks": 3,
+          "ctr": 0.02097902097902098,
+          "impressions": 143,
+          "position": 4.034965034965035
+        },
+        "query": "croatan buck fifty 2027",
+        "reason": "'croatan buck fifty 2027' on /race/croatan-buck-fifty/ gets 1.5% CTR at position 4.8, well below the 6.4% expected \u2014 rewrite title/meta.",
+        "score": 6.265
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 208,
+        "page": "/race/gravel-locos/",
+        "position": 8.033653846153847,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 22,
+          "position": 9.227272727272727
+        },
+        "query": "gravel locos 2027",
+        "reason": "'gravel locos 2027' on /race/gravel-locos/ gets 0.0% CTR at position 8.0, well below the 3.0% expected \u2014 rewrite title/meta.",
+        "score": 6.204999999999999
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.018518518518518517,
+        "impressions": 54,
+        "page": "/race/ned-gravel/",
+        "position": 3.2962962962962963,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 42,
+          "position": 3.0476190476190474
+        },
+        "query": "ned gravel 2027",
+        "reason": "'ned gravel 2027' on /race/ned-gravel/ gets 1.9% CTR at position 3.3, well below the 9.3% expected \u2014 rewrite title/meta.",
+        "score": 4.000000000000001
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.006535947712418301,
+        "impressions": 153,
+        "page": "/race/mid-south/",
+        "position": 7.5359477124183005,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 45,
+          "position": 7.622222222222222
+        },
+        "query": "midsouth gravel 2027",
+        "reason": "'midsouth gravel 2027' on /race/mid-south/ gets 0.7% CTR at position 7.5, well below the 3.2% expected \u2014 rewrite title/meta.",
+        "score": 3.945
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 94,
+        "page": "/race/series/gravel-earth-series/",
+        "position": 6.808510638297872,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 102,
+          "position": 6.990196078431373
+        },
+        "query": "gravel earth series",
+        "reason": "'gravel earth series' on /race/series/gravel-earth-series/ gets 0.0% CTR at position 6.8, well below the 3.7% expected \u2014 rewrite title/meta.",
+        "score": 3.47
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 60,
+        "page": "/race/dalby-grit/",
+        "position": 5.433333333333334,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 13,
+          "position": 4.0
+        },
+        "query": "dalby grit 2027",
+        "reason": "'dalby grit 2027' on /race/dalby-grit/ gets 0.0% CTR at position 5.4, well below the 5.3% expected \u2014 rewrite title/meta.",
+        "score": 3.2099999999999995
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 107,
+        "page": "/race/mid-south/",
+        "position": 8.130841121495326,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 34,
+          "position": 6.970588235294118
+        },
+        "query": "mid south gravel 2027",
+        "reason": "'mid south gravel 2027' on /race/mid-south/ gets 0.0% CTR at position 8.1, well below the 2.9% expected \u2014 rewrite title/meta.",
+        "score": 3.1400000000000006
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 59,
+        "page": "/race/seven/",
+        "position": 5.508474576271187,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 20,
+          "position": 4.4
+        },
+        "query": "seven gravel 2027",
+        "reason": "'seven gravel 2027' on /race/seven/ gets 0.0% CTR at position 5.5, well below the 5.2% expected \u2014 rewrite title/meta.",
+        "score": 3.0899999999999994
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 55,
+        "page": "/race/d2r2/",
+        "position": 5.290909090909091,
+        "prior": {
+          "clicks": 1,
+          "ctr": 0.04,
+          "impressions": 25,
+          "position": 4.68
+        },
+        "query": "d2r2 2027",
+        "reason": "'d2r2 2027' on /race/d2r2/ gets 0.0% CTR at position 5.3, well below the 5.6% expected \u2014 rewrite title/meta.",
+        "score": 3.06
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 99,
+        "page": "/race/mid-south/",
+        "position": 8.171717171717173,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 21,
+          "position": 8.238095238095237
+        },
+        "query": "midsouth 2027",
+        "reason": "'midsouth 2027' on /race/mid-south/ gets 0.0% CTR at position 8.2, well below the 2.9% expected \u2014 rewrite title/meta.",
+        "score": 2.8849999999999993
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 51,
+        "page": "/race/dirty-dino/",
+        "position": 5.490196078431373,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 46,
+          "position": 7.782608695652174
+        },
+        "query": "dirty dino",
+        "reason": "'dirty dino' on /race/dirty-dino/ gets 0.0% CTR at position 5.5, well below the 5.3% expected \u2014 rewrite title/meta.",
+        "score": 2.6849999999999996
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 62,
+        "page": "/race/grusk/",
+        "position": 6.17741935483871,
+        "prior": {
+          "clicks": 1,
+          "ctr": 0.018518518518518517,
+          "impressions": 54,
+          "position": 4.981481481481481
+        },
+        "query": "grusk 2027",
+        "reason": "'grusk 2027' on /race/grusk/ gets 0.0% CTR at position 6.2, well below the 4.3% expected \u2014 rewrite title/meta.",
+        "score": 2.6799999999999997
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.014492753623188406,
+        "impressions": 69,
+        "page": "/race/southern-cross-gravel/",
+        "position": 5.463768115942029,
+        "prior": {
+          "clicks": 1,
+          "ctr": 0.037037037037037035,
+          "impressions": 27,
+          "position": 7.111111111111111
+        },
+        "query": "southern cross gravel race",
+        "reason": "'southern cross gravel race' on /race/southern-cross-gravel/ gets 1.4% CTR at position 5.5, well below the 5.3% expected \u2014 rewrite title/meta.",
+        "score": 2.6599999999999997
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 94,
+        "page": "/race/series/grasshopper-adventure-series/",
+        "position": 8.53191489361702,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 109,
+          "position": 8.110091743119266
+        },
+        "query": "grasshopper adventure series",
+        "reason": "'grasshopper adventure series' on /race/series/grasshopper-adventure-series/ gets 0.0% CTR at position 8.5, well below the 2.7% expected \u2014 rewrite title/meta.",
+        "score": 2.5700000000000003
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.014285714285714285,
+        "impressions": 70,
+        "page": "/race/vermont-overland/",
+        "position": 5.628571428571429,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 16,
+          "position": 3.25
+        },
+        "query": "vermont overland 2027",
+        "reason": "'vermont overland 2027' on /race/vermont-overland/ gets 1.4% CTR at position 5.6, well below the 5.1% expected \u2014 rewrite title/meta.",
+        "score": 2.539999999999999
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.017543859649122806,
+        "impressions": 57,
+        "page": "/race/gravel-locos/",
+        "position": 5.052631578947368,
+        "query": "gravellocos",
+        "reason": "'gravellocos' on /race/gravel-locos/ gets 1.8% CTR at position 5.1, well below the 5.9% expected \u2014 rewrite title/meta.",
+        "score": 2.3750000000000004
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 75,
+        "page": "/race/eislek-gravel/",
+        "position": 7.733333333333333,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 46,
+          "position": 6.891304347826087
+        },
+        "query": "eislek gravel 2027",
+        "reason": "'eislek gravel 2027' on /race/eislek-gravel/ gets 0.0% CTR at position 7.7, well below the 3.1% expected \u2014 rewrite title/meta.",
+        "score": 2.3499999999999996
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 104,
+        "page": "/race/bear-100/",
+        "position": 10.365384615384615,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 78,
+          "position": 12.333333333333334
+        },
+        "query": "bear 100 gravel",
+        "reason": "'bear 100 gravel' on /race/bear-100/ gets 0.0% CTR at position 10.4, well below the 2.0% expected \u2014 rewrite title/meta.",
+        "score": 2.08
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 69,
+        "page": "/race/mid-south/",
+        "position": 8.623188405797102,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 7,
+          "position": 14.428571428571429
+        },
+        "query": "mid south gravel",
+        "reason": "'mid south gravel' on /race/mid-south/ gets 0.0% CTR at position 8.6, well below the 2.7% expected \u2014 rewrite title/meta.",
+        "score": 1.855
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 57,
+        "page": "/the-big-three-frequency-duration-and-intensity/",
+        "position": 7.543859649122807,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 43,
+          "position": 7.209302325581396
+        },
+        "query": "frequency vs duration",
+        "reason": "'frequency vs duration' on /the-big-three-frequency-duration-and-intensity/ gets 0.0% CTR at position 7.5, well below the 3.2% expected \u2014 rewrite title/meta.",
+        "score": 1.84
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 70,
+        "page": "/race/bwr-arizona/",
+        "position": 9.085714285714285,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 26,
+          "position": 9.692307692307692
+        },
+        "query": "bwr arizona 2027",
+        "reason": "'bwr arizona 2027' on /race/bwr-arizona/ gets 0.0% CTR at position 9.1, well below the 2.5% expected \u2014 rewrite title/meta.",
+        "score": 1.7200000000000002
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 50,
+        "page": "/race/gravel-burn/",
+        "position": 7.3,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 128,
+          "position": 7.3671875
+        },
+        "query": "gravel burn 2027",
+        "reason": "'gravel burn 2027' on /race/gravel-burn/ gets 0.0% CTR at position 7.3, well below the 3.4% expected \u2014 rewrite title/meta.",
+        "score": 1.675
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 58,
+        "page": "/race/sunday-creek-classic/",
+        "position": 9.362068965517242,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 14,
+          "position": 8.428571428571429
+        },
+        "query": "sunday creek classic",
+        "reason": "'sunday creek classic' on /race/sunday-creek-classic/ gets 0.0% CTR at position 9.4, well below the 2.3% expected \u2014 rewrite title/meta.",
+        "score": 1.345
+      }
+    ],
+    "decliners": [
+      {
+        "clicks": 3,
+        "ctr": 0.0196078431372549,
+        "impressions": 153,
+        "page": "/race/uci-gravel-dustman/",
+        "position": 7.150326797385621,
+        "prior": {
+          "clicks": 25,
+          "ctr": 0.040983606557377046,
+          "impressions": 610,
+          "position": 7.89344262295082
+        },
+        "query": null,
+        "reason": "/race/uci-gravel-dustman/ clicks fell from 25 to 3 \u2014 refresh content.",
+        "score": 22.0
+      },
+      {
+        "clicks": 2,
+        "ctr": 0.0058997050147492625,
+        "impressions": 339,
+        "page": "/race/iceman-cometh/",
+        "position": 10.309734513274336,
+        "prior": {
+          "clicks": 22,
+          "ctr": 0.018471872376154493,
+          "impressions": 1191,
+          "position": 8.203190596137699
+        },
+        "query": null,
+        "reason": "/race/iceman-cometh/ clicks fell from 22 to 2 \u2014 refresh content.",
+        "score": 20.0
+      },
+      {
+        "clicks": 6,
+        "ctr": 0.008620689655172414,
+        "impressions": 696,
+        "page": "/race/calendar/2026/",
+        "position": 33.91379310344828,
+        "prior": {
+          "clicks": 25,
+          "ctr": 0.043936731107205626,
+          "impressions": 569,
+          "position": 27.64323374340949
+        },
+        "query": null,
+        "reason": "/race/calendar/2026/ clicks fell from 25 to 6, position worsened 27.6 \u2192 33.9 \u2014 refresh content.",
+        "score": 19.0
+      },
+      {
+        "clicks": 6,
+        "ctr": 0.041379310344827586,
+        "impressions": 145,
+        "page": "/race/uci-gravel-worlds/tires/",
+        "position": 4.5103448275862075,
+        "prior": {
+          "clicks": 24,
+          "ctr": 0.14201183431952663,
+          "impressions": 169,
+          "position": 4.585798816568047
+        },
+        "query": null,
+        "reason": "/race/uci-gravel-worlds/tires/ clicks fell from 24 to 6 \u2014 refresh content.",
+        "score": 18.0
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 136,
+        "page": "/race/steamboat-gravel/",
+        "position": 22.852941176470587,
+        "prior": {
+          "clicks": 13,
+          "ctr": 0.06132075471698113,
+          "impressions": 212,
+          "position": 10.254716981132075
+        },
+        "query": null,
+        "reason": "/race/steamboat-gravel/ clicks fell from 13 to 0, position worsened 10.3 \u2192 22.9 \u2014 refresh content.",
+        "score": 13.0
+      },
+      {
+        "clicks": 4,
+        "ctr": 0.1111111111111111,
+        "impressions": 36,
+        "page": "/race/gravel-burn/tires/",
+        "position": 5.583333333333333,
+        "prior": {
+          "clicks": 16,
+          "ctr": 0.17204301075268819,
+          "impressions": 93,
+          "position": 4.89247311827957
+        },
+        "query": null,
+        "reason": "/race/gravel-burn/tires/ clicks fell from 16 to 4 \u2014 refresh content.",
+        "score": 12.0
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 11,
+        "page": "/race/best-gravel-races-china/",
+        "position": 9.181818181818182,
+        "prior": {
+          "clicks": 10,
+          "ctr": 0.25,
+          "impressions": 40,
+          "position": 4.4
+        },
+        "query": null,
+        "reason": "/race/best-gravel-races-china/ clicks fell from 10 to 0 \u2014 refresh content.",
+        "score": 10.0
+      },
+      {
+        "clicks": 45,
+        "ctr": 0.043520309477756286,
+        "impressions": 1034,
+        "page": "/race/tier-1/",
+        "position": 12.452611218568665,
+        "prior": {
+          "clicks": 54,
+          "ctr": 0.08320493066255778,
+          "impressions": 649,
+          "position": 7.416024653312789
+        },
+        "query": null,
+        "reason": "/race/tier-1/ clicks fell from 54 to 45, position worsened 7.4 \u2192 12.5 \u2014 refresh content.",
+        "score": 9.0
+      },
+      {
+        "clicks": 6,
+        "ctr": 0.011049723756906077,
+        "impressions": 543,
+        "page": "/race/northcape-4000/",
+        "position": 8.753222836095764,
+        "prior": {
+          "clicks": 14,
+          "ctr": 0.029288702928870293,
+          "impressions": 478,
+          "position": 7.7887029288702925
+        },
+        "query": null,
+        "reason": "/race/northcape-4000/ clicks fell from 14 to 6 \u2014 refresh content.",
+        "score": 8.0
+      },
+      {
+        "clicks": 4,
+        "ctr": 0.007079646017699115,
+        "impressions": 565,
+        "page": "/race/unbound-100/",
+        "position": 8.631858407079646,
+        "prior": {
+          "clicks": 11,
+          "ctr": 0.02217741935483871,
+          "impressions": 496,
+          "position": 8.014112903225806
+        },
+        "query": null,
+        "reason": "/race/unbound-100/ clicks fell from 11 to 4 \u2014 refresh content.",
+        "score": 7.0
+      },
+      {
+        "clicks": 16,
+        "ctr": 0.0855614973262032,
+        "impressions": 187,
+        "page": "/race/best-gravel-races-tennessee/",
+        "position": 10.037433155080214,
+        "prior": {
+          "clicks": 22,
+          "ctr": 0.16296296296296298,
+          "impressions": 135,
+          "position": 4.34074074074074
+        },
+        "query": null,
+        "reason": "/race/best-gravel-races-tennessee/ clicks fell from 22 to 16, position worsened 4.3 \u2192 10.0 \u2014 refresh content.",
+        "score": 6.0
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 220,
+        "page": "/race/salida-76/",
+        "position": 10.768181818181818,
+        "prior": {
+          "clicks": 5,
+          "ctr": 0.03355704697986577,
+          "impressions": 149,
+          "position": 6.919463087248322
+        },
+        "query": null,
+        "reason": "/race/salida-76/ clicks fell from 5 to 0, position worsened 6.9 \u2192 10.8 \u2014 refresh content.",
+        "score": 5.0
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.0036231884057971015,
+        "impressions": 276,
+        "page": "/race/sea-otter-gravel/",
+        "position": 13.576086956521738,
+        "prior": {
+          "clicks": 5,
+          "ctr": 0.04950495049504951,
+          "impressions": 101,
+          "position": 9.643564356435643
+        },
+        "query": null,
+        "reason": "/race/sea-otter-gravel/ clicks fell from 5 to 1, position worsened 9.6 \u2192 13.6 \u2014 refresh content.",
+        "score": 4.0
+      },
+      {
+        "clicks": 7,
+        "ctr": 0.040697674418604654,
+        "impressions": 172,
+        "page": "/race/best-gravel-races-arkansas/",
+        "position": 17.63372093023256,
+        "prior": {
+          "clicks": 11,
+          "ctr": 0.09401709401709402,
+          "impressions": 117,
+          "position": 7.0256410256410255
+        },
+        "query": null,
+        "reason": "/race/best-gravel-races-arkansas/ clicks fell from 11 to 7, position worsened 7.0 \u2192 17.6 \u2014 refresh content.",
+        "score": 4.0
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.0125,
+        "impressions": 80,
+        "page": "/race/best-gravel-races-michigan/",
+        "position": 17.8,
+        "prior": {
+          "clicks": 5,
+          "ctr": 0.0625,
+          "impressions": 80,
+          "position": 11.725
+        },
+        "query": null,
+        "reason": "/race/best-gravel-races-michigan/ clicks fell from 5 to 1, position worsened 11.7 \u2192 17.8 \u2014 refresh content.",
+        "score": 4.0
+      },
+      {
+        "clicks": 2,
+        "ctr": 0.021052631578947368,
+        "impressions": 95,
+        "page": "/race/red-granite-grinder/",
+        "position": 14.547368421052632,
+        "prior": {
+          "clicks": 5,
+          "ctr": 0.08196721311475409,
+          "impressions": 61,
+          "position": 9.655737704918034
+        },
+        "query": null,
+        "reason": "/race/red-granite-grinder/ clicks fell from 5 to 2, position worsened 9.7 \u2192 14.5 \u2014 refresh content.",
+        "score": 3.0
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.003355704697986577,
+        "impressions": 298,
+        "page": "/race/bwr-arizona/",
+        "position": 13.456375838926174,
+        "prior": {
+          "clicks": 3,
+          "ctr": 0.025,
+          "impressions": 120,
+          "position": 10.325
+        },
+        "query": null,
+        "reason": "/race/bwr-arizona/ clicks fell from 3 to 1, position worsened 10.3 \u2192 13.5 \u2014 refresh content.",
+        "score": 2.0
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 63,
+        "page": "/race/devils-cardigan/",
+        "position": 12.158730158730158,
+        "prior": {
+          "clicks": 2,
+          "ctr": 0.01652892561983471,
+          "impressions": 121,
+          "position": 6.694214876033058
+        },
+        "query": null,
+        "reason": "/race/devils-cardigan/ clicks fell from 2 to 0, position worsened 6.7 \u2192 12.2 \u2014 refresh content.",
+        "score": 2.0
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 62,
+        "page": "/i-screwed-up-belgian-waffle-ride-so-you-dont-have-to/",
+        "position": 32.04838709677419,
+        "prior": {
+          "clicks": 2,
+          "ctr": 0.020202020202020204,
+          "impressions": 99,
+          "position": 9.484848484848484
+        },
+        "query": null,
+        "reason": "/i-screwed-up-belgian-waffle-ride-so-you-dont-have-to/ clicks fell from 2 to 0, position worsened 9.5 \u2192 32.0 \u2014 refresh content.",
+        "score": 2.0
+      },
+      {
+        "clicks": 2,
+        "ctr": 0.034482758620689655,
+        "impressions": 58,
+        "page": "/tire/maxxis-rambler-vs-specialized-pathfinder-pro/",
+        "position": 9.53448275862069,
+        "prior": {
+          "clicks": 4,
+          "ctr": 0.05263157894736842,
+          "impressions": 76,
+          "position": 5.605263157894737
+        },
+        "query": null,
+        "reason": "/tire/maxxis-rambler-vs-specialized-pathfinder-pro/ clicks fell from 4 to 2, position worsened 5.6 \u2192 9.5 \u2014 refresh content.",
+        "score": 2.0
+      },
+      {
+        "clicks": 3,
+        "ctr": 0.057692307692307696,
+        "impressions": 52,
+        "page": "/race/the-equalizer/",
+        "position": 16.96153846153846,
+        "prior": {
+          "clicks": 5,
+          "ctr": 0.027624309392265192,
+          "impressions": 181,
+          "position": 5.386740331491713
+        },
+        "query": null,
+        "reason": "/race/the-equalizer/ clicks fell from 5 to 3, position worsened 5.4 \u2192 17.0 \u2014 refresh content.",
+        "score": 2.0
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.005,
+        "impressions": 200,
+        "page": "/race/marji-gesick/",
+        "position": 14.035,
+        "prior": {
+          "clicks": 2,
+          "ctr": 0.008032128514056224,
+          "impressions": 249,
+          "position": 9.983935742971887
+        },
+        "query": null,
+        "reason": "/race/marji-gesick/ clicks fell from 2 to 1, position worsened 10.0 \u2192 14.0 \u2014 refresh content.",
+        "score": 1.0
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.0055248618784530384,
+        "impressions": 181,
+        "page": "/race/the-rad/",
+        "position": 12.397790055248619,
+        "prior": {
+          "clicks": 2,
+          "ctr": 0.007905138339920948,
+          "impressions": 253,
+          "position": 6.612648221343873
+        },
+        "query": null,
+        "reason": "/race/the-rad/ clicks fell from 2 to 1, position worsened 6.6 \u2192 12.4 \u2014 refresh content.",
+        "score": 1.0
+      },
+      {
+        "clicks": 3,
+        "ctr": 0.030303030303030304,
+        "impressions": 99,
+        "page": "/race/best-gravel-races-kansas/",
+        "position": 14.1010101010101,
+        "prior": {
+          "clicks": 4,
+          "ctr": 0.05063291139240506,
+          "impressions": 79,
+          "position": 9.721518987341772
+        },
+        "query": null,
+        "reason": "/race/best-gravel-races-kansas/ clicks fell from 4 to 3, position worsened 9.7 \u2192 14.1 \u2014 refresh content.",
+        "score": 1.0
+      },
+      {
+        "clicks": 36,
+        "ctr": 0.021164021164021163,
+        "impressions": 1701,
+        "page": "/guide/",
+        "position": 10.860670194003527,
+        "prior": {
+          "clicks": 33,
+          "ctr": 0.03241650294695481,
+          "impressions": 1018,
+          "position": 6.93418467583497
+        },
+        "query": null,
+        "reason": "/guide/ clicks fell from 33 to 36, position worsened 6.9 \u2192 10.9 \u2014 refresh content.",
+        "score": 0.0
+      },
+      {
+        "clicks": 15,
+        "ctr": 0.015479876160990712,
+        "impressions": 969,
+        "page": "/gravel-races/",
+        "position": 36.21981424148607,
+        "prior": {
+          "clicks": 10,
+          "ctr": 0.04,
+          "impressions": 250,
+          "position": 24.236
+        },
+        "query": null,
+        "reason": "/gravel-races/ clicks fell from 10 to 15, position worsened 24.2 \u2192 36.2 \u2014 refresh content.",
+        "score": 0.0
+      },
+      {
+        "clicks": 11,
+        "ctr": 0.01649175412293853,
+        "impressions": 667,
+        "page": "/articles/sweet-spot-training-cycling/",
+        "position": 16.008995502248876,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 58,
+          "position": 6.068965517241379
+        },
+        "query": null,
+        "reason": "/articles/sweet-spot-training-cycling/ clicks fell from 0 to 11, position worsened 6.1 \u2192 16.0 \u2014 refresh content.",
+        "score": 0.0
+      },
+      {
+        "clicks": 13,
+        "ctr": 0.022146507666098807,
+        "impressions": 587,
+        "page": "/race/the-rift/",
+        "position": 11.896081771720613,
+        "prior": {
+          "clicks": 10,
+          "ctr": 0.016260162601626018,
+          "impressions": 615,
+          "position": 8.009756097560976
+        },
+        "query": null,
+        "reason": "/race/the-rift/ clicks fell from 10 to 13, position worsened 8.0 \u2192 11.9 \u2014 refresh content.",
+        "score": 0.0
+      },
+      {
+        "clicks": 8,
+        "ctr": 0.013888888888888888,
+        "impressions": 576,
+        "page": "/race/unbound-xl/",
+        "position": 16.97048611111111,
+        "prior": {
+          "clicks": 6,
+          "ctr": 0.010676156583629894,
+          "impressions": 562,
+          "position": 10.072953736654805
+        },
+        "query": null,
+        "reason": "/race/unbound-xl/ clicks fell from 6 to 8, position worsened 10.1 \u2192 17.0 \u2014 refresh content.",
+        "score": 0.0
+      },
+      {
+        "clicks": 9,
+        "ctr": 0.02710843373493976,
+        "impressions": 332,
+        "page": "/race/colorado-trail-race/",
+        "position": 12.009036144578314,
+        "prior": {
+          "clicks": 3,
+          "ctr": 0.02127659574468085,
+          "impressions": 141,
+          "position": 8.163120567375888
+        },
+        "query": null,
+        "reason": "/race/colorado-trail-race/ clicks fell from 3 to 9, position worsened 8.2 \u2192 12.0 \u2014 refresh content.",
+        "score": 0.0
+      },
+      {
+        "clicks": 2,
+        "ctr": 0.007246376811594203,
+        "impressions": 276,
+        "page": "/race/badlands/",
+        "position": 13.891304347826088,
+        "prior": {
+          "clicks": 2,
+          "ctr": 0.013071895424836602,
+          "impressions": 153,
+          "position": 7.542483660130719
+        },
+        "query": null,
+        "reason": "/race/badlands/ clicks fell from 2 to 2, position worsened 7.5 \u2192 13.9 \u2014 refresh content.",
+        "score": 0.0
+      },
+      {
+        "clicks": 3,
+        "ctr": 0.011235955056179775,
+        "impressions": 267,
+        "page": "/race/dirty-dino/",
+        "position": 12.722846441947565,
+        "prior": {
+          "clicks": 2,
+          "ctr": 0.013157894736842105,
+          "impressions": 152,
+          "position": 8.592105263157894
+        },
+        "query": null,
+        "reason": "/race/dirty-dino/ clicks fell from 2 to 3, position worsened 8.6 \u2192 12.7 \u2014 refresh content.",
+        "score": 0.0
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.0038022813688212928,
+        "impressions": 263,
+        "page": "/tire/maxxis-rambler/",
+        "position": 18.167300380228138,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 61,
+          "position": 11.475409836065573
+        },
+        "query": null,
+        "reason": "/tire/maxxis-rambler/ clicks fell from 0 to 1, position worsened 11.5 \u2192 18.2 \u2014 refresh content.",
+        "score": 0.0
+      },
+      {
+        "clicks": 5,
+        "ctr": 0.01937984496124031,
+        "impressions": 258,
+        "page": "/race/vermont-overland/",
+        "position": 12.042635658914728,
+        "prior": {
+          "clicks": 1,
+          "ctr": 0.01098901098901099,
+          "impressions": 91,
+          "position": 7.912087912087912
+        },
+        "query": null,
+        "reason": "/race/vermont-overland/ clicks fell from 1 to 5, position worsened 7.9 \u2192 12.0 \u2014 refresh content.",
+        "score": 0.0
+      },
+      {
+        "clicks": 22,
+        "ctr": 0.08695652173913043,
+        "impressions": 253,
+        "page": "/race/best-gravel-races-utah/",
+        "position": 8.043478260869566,
+        "prior": {
+          "clicks": 17,
+          "ctr": 0.08717948717948718,
+          "impressions": 195,
+          "position": 4.523076923076923
+        },
+        "query": null,
+        "reason": "/race/best-gravel-races-utah/ clicks fell from 17 to 22, position worsened 4.5 \u2192 8.0 \u2014 refresh content.",
+        "score": 0.0
+      },
+      {
+        "clicks": 2,
+        "ctr": 0.008064516129032258,
+        "impressions": 248,
+        "page": "/race/hungry-bear-100/",
+        "position": 27.907258064516128,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 146,
+          "position": 14.602739726027398
+        },
+        "query": null,
+        "reason": "/race/hungry-bear-100/ clicks fell from 0 to 2, position worsened 14.6 \u2192 27.9 \u2014 refresh content.",
+        "score": 0.0
+      },
+      {
+        "clicks": 12,
+        "ctr": 0.05194805194805195,
+        "impressions": 231,
+        "page": "/race/torino-nice-rally/",
+        "position": 11.536796536796537,
+        "prior": {
+          "clicks": 8,
+          "ctr": 0.0761904761904762,
+          "impressions": 105,
+          "position": 7.914285714285715
+        },
+        "query": null,
+        "reason": "/race/torino-nice-rally/ clicks fell from 8 to 12, position worsened 7.9 \u2192 11.5 \u2014 refresh content.",
+        "score": 0.0
+      },
+      {
+        "clicks": 4,
+        "ctr": 0.0182648401826484,
+        "impressions": 219,
+        "page": "/race/le-grand-du-nord/",
+        "position": 11.39269406392694,
+        "prior": {
+          "clicks": 2,
+          "ctr": 0.014598540145985401,
+          "impressions": 137,
+          "position": 7.934306569343065
+        },
+        "query": null,
+        "reason": "/race/le-grand-du-nord/ clicks fell from 2 to 4, position worsened 7.9 \u2192 11.4 \u2014 refresh content.",
+        "score": 0.0
+      },
+      {
+        "clicks": 3,
+        "ctr": 0.01507537688442211,
+        "impressions": 199,
+        "page": "/tire/continental-terra-trail/",
+        "position": 17.386934673366834,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 74,
+          "position": 10.472972972972974
+        },
+        "query": null,
+        "reason": "/tire/continental-terra-trail/ clicks fell from 0 to 3, position worsened 10.5 \u2192 17.4 \u2014 refresh content.",
+        "score": 0.0
+      },
+      {
+        "clicks": 2,
+        "ctr": 0.012121212121212121,
+        "impressions": 165,
+        "page": "/race/ned-gravel/",
+        "position": 9.16969696969697,
+        "prior": {
+          "clicks": 1,
+          "ctr": 0.008849557522123894,
+          "impressions": 113,
+          "position": 5.707964601769912
+        },
+        "query": null,
+        "reason": "/race/ned-gravel/ clicks fell from 1 to 2, position worsened 5.7 \u2192 9.2 \u2014 refresh content.",
+        "score": 0.0
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 107,
+        "page": "/race/chino-grinder/",
+        "position": 13.476635514018692,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 78,
+          "position": 9.243589743589743
+        },
+        "query": null,
+        "reason": "/race/chino-grinder/ clicks fell from 0 to 0, position worsened 9.2 \u2192 13.5 \u2014 refresh content.",
+        "score": 0.0
+      },
+      {
+        "clicks": 3,
+        "ctr": 0.03125,
+        "impressions": 96,
+        "page": "/race/kettle-mettle/",
+        "position": 12.729166666666666,
+        "prior": {
+          "clicks": 1,
+          "ctr": 0.012195121951219513,
+          "impressions": 82,
+          "position": 6.7560975609756095
+        },
+        "query": null,
+        "reason": "/race/kettle-mettle/ clicks fell from 1 to 3, position worsened 6.8 \u2192 12.7 \u2014 refresh content.",
+        "score": 0.0
+      },
+      {
+        "clicks": 2,
+        "ctr": 0.021052631578947368,
+        "impressions": 95,
+        "page": "/race/the-grit-adventure/",
+        "position": 16.178947368421053,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 62,
+          "position": 9.387096774193548
+        },
+        "query": null,
+        "reason": "/race/the-grit-adventure/ clicks fell from 0 to 2, position worsened 9.4 \u2192 16.2 \u2014 refresh content.",
+        "score": 0.0
+      },
+      {
+        "clicks": 5,
+        "ctr": 0.058823529411764705,
+        "impressions": 85,
+        "page": "/race/spring-valley-100/",
+        "position": 7.588235294117647,
+        "prior": {
+          "clicks": 4,
+          "ctr": 0.06666666666666667,
+          "impressions": 60,
+          "position": 4.433333333333334
+        },
+        "query": null,
+        "reason": "/race/spring-valley-100/ clicks fell from 4 to 5, position worsened 4.4 \u2192 7.6 \u2014 refresh content.",
+        "score": 0.0
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.015151515151515152,
+        "impressions": 66,
+        "page": "/race/chequamegon-mtb/",
+        "position": 16.772727272727273,
+        "prior": {
+          "clicks": 1,
+          "ctr": 0.018867924528301886,
+          "impressions": 53,
+          "position": 10.622641509433961
+        },
+        "query": null,
+        "reason": "/race/chequamegon-mtb/ clicks fell from 1 to 1, position worsened 10.6 \u2192 16.8 \u2014 refresh content.",
+        "score": 0.0
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.016129032258064516,
+        "impressions": 62,
+        "page": "/race/crusher-in-the-tushar/",
+        "position": 20.193548387096776,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 52,
+          "position": 14.25
+        },
+        "query": null,
+        "reason": "/race/crusher-in-the-tushar/ clicks fell from 0 to 1, position worsened 14.2 \u2192 20.2 \u2014 refresh content.",
+        "score": 0.0
+      },
+      {
+        "clicks": 2,
+        "ctr": 0.03225806451612903,
+        "impressions": 62,
+        "page": "/race/wild-horse-gravel/",
+        "position": 12.209677419354838,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 53,
+          "position": 7.471698113207547
+        },
+        "query": null,
+        "reason": "/race/wild-horse-gravel/ clicks fell from 0 to 2, position worsened 7.5 \u2192 12.2 \u2014 refresh content.",
+        "score": 0.0
+      },
+      {
+        "clicks": 2,
+        "ctr": 0.03773584905660377,
+        "impressions": 53,
+        "page": "/race/gravel-revival/",
+        "position": 12.867924528301886,
+        "prior": {
+          "clicks": 2,
+          "ctr": 0.03225806451612903,
+          "impressions": 62,
+          "position": 9.274193548387096
+        },
+        "query": null,
+        "reason": "/race/gravel-revival/ clicks fell from 2 to 2, position worsened 9.3 \u2192 12.9 \u2014 refresh content.",
+        "score": 0.0
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.02,
+        "impressions": 50,
+        "page": "/race/best-gravel-races-india/",
+        "position": 9.92,
+        "prior": {
+          "clicks": 1,
+          "ctr": 0.016666666666666666,
+          "impressions": 60,
+          "position": 5.916666666666667
+        },
+        "query": null,
+        "reason": "/race/best-gravel-races-india/ clicks fell from 1 to 1, position worsened 5.9 \u2192 9.9 \u2014 refresh content.",
+        "score": 0.0
+      }
+    ],
+    "striking_distance": [
+      {
+        "clicks": 7,
+        "ctr": 0.018469656992084433,
+        "impressions": 379,
+        "page": "/race/gravel-locos/",
+        "position": 5.928759894459103,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 36,
+          "position": 7.0
+        },
+        "query": "gravel locos",
+        "reason": "'gravel locos' ranks 5.9 on /race/gravel-locos/ with 379 impressions/28d \u2014 pushing to top 3 could add ~31 clicks.",
+        "score": 30.900000000000002
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 208,
+        "page": "/race/gravel-locos/",
+        "position": 8.033653846153847,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 22,
+          "position": 9.227272727272727
+        },
+        "query": "gravel locos 2027",
+        "reason": "'gravel locos 2027' ranks 8.0 on /race/gravel-locos/ with 208 impressions/28d \u2014 pushing to top 3 could add ~21 clicks.",
+        "score": 20.8
+      },
+      {
+        "clicks": 2,
+        "ctr": 0.009950248756218905,
+        "impressions": 201,
+        "page": "/race/grasshopper-series/",
+        "position": 5.830845771144278,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 53,
+          "position": 7.30188679245283
+        },
+        "query": "grasshopper adventure series",
+        "reason": "'grasshopper adventure series' ranks 5.8 on /race/grasshopper-series/ with 201 impressions/28d \u2014 pushing to top 3 could add ~18 clicks.",
+        "score": 18.1
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 169,
+        "page": "/race/paris-to-ancaster/",
+        "position": 5.911242603550296,
+        "query": "paris to ancaster 2027",
+        "reason": "'paris to ancaster 2027' ranks 5.9 on /race/paris-to-ancaster/ with 169 impressions/28d \u2014 pushing to top 3 could add ~17 clicks.",
+        "score": 16.900000000000002
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.006535947712418301,
+        "impressions": 153,
+        "page": "/race/mid-south/",
+        "position": 7.5359477124183005,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 45,
+          "position": 7.622222222222222
+        },
+        "query": "midsouth gravel 2027",
+        "reason": "'midsouth gravel 2027' ranks 7.5 on /race/mid-south/ with 153 impressions/28d \u2014 pushing to top 3 could add ~14 clicks.",
+        "score": 14.3
+      },
+      {
+        "clicks": 2,
+        "ctr": 0.014705882352941176,
+        "impressions": 136,
+        "page": "/race/hazel-valley-rally/",
+        "position": 8.720588235294118,
+        "query": "hazel valley rally",
+        "reason": "'hazel valley rally' ranks 8.7 on /race/hazel-valley-rally/ with 136 impressions/28d \u2014 pushing to top 3 could add ~12 clicks.",
+        "score": 11.6
+      },
+      {
+        "clicks": 2,
+        "ctr": 0.015384615384615385,
+        "impressions": 130,
+        "page": "/race/croatan-buck-fifty/",
+        "position": 4.7615384615384615,
+        "prior": {
+          "clicks": 3,
+          "ctr": 0.02097902097902098,
+          "impressions": 143,
+          "position": 4.034965034965035
+        },
+        "query": "croatan buck fifty 2027",
+        "reason": "'croatan buck fifty 2027' ranks 4.8 on /race/croatan-buck-fifty/ with 130 impressions/28d \u2014 pushing to top 3 could add ~11 clicks.",
+        "score": 11.0
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 107,
+        "page": "/race/mid-south/",
+        "position": 8.130841121495326,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 34,
+          "position": 6.970588235294118
+        },
+        "query": "mid south gravel 2027",
+        "reason": "'mid south gravel 2027' ranks 8.1 on /race/mid-south/ with 107 impressions/28d \u2014 pushing to top 3 could add ~11 clicks.",
+        "score": 10.700000000000001
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 99,
+        "page": "/race/mid-south/",
+        "position": 8.171717171717173,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 21,
+          "position": 8.238095238095237
+        },
+        "query": "midsouth 2027",
+        "reason": "'midsouth 2027' ranks 8.2 on /race/mid-south/ with 99 impressions/28d \u2014 pushing to top 3 could add ~10 clicks.",
+        "score": 9.9
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 94,
+        "page": "/race/series/grasshopper-adventure-series/",
+        "position": 8.53191489361702,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 109,
+          "position": 8.110091743119266
+        },
+        "query": "grasshopper adventure series",
+        "reason": "'grasshopper adventure series' ranks 8.5 on /race/series/grasshopper-adventure-series/ with 94 impressions/28d \u2014 pushing to top 3 could add ~9 clicks.",
+        "score": 9.4
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 94,
+        "page": "/race/series/gravel-earth-series/",
+        "position": 6.808510638297872,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 102,
+          "position": 6.990196078431373
+        },
+        "query": "gravel earth series",
+        "reason": "'gravel earth series' ranks 6.8 on /race/series/gravel-earth-series/ with 94 impressions/28d \u2014 pushing to top 3 could add ~9 clicks.",
+        "score": 9.4
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 91,
+        "page": "/race/dead-swede-gravel/",
+        "position": 4.32967032967033,
+        "prior": {
+          "clicks": 2,
+          "ctr": 0.031746031746031744,
+          "impressions": 63,
+          "position": 3.4603174603174605
+        },
+        "query": "dead swede 2027",
+        "reason": "'dead swede 2027' ranks 4.3 on /race/dead-swede-gravel/ with 91 impressions/28d \u2014 pushing to top 3 could add ~9 clicks.",
+        "score": 9.1
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 75,
+        "page": "/race/eislek-gravel/",
+        "position": 7.733333333333333,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 46,
+          "position": 6.891304347826087
+        },
+        "query": "eislek gravel 2027",
+        "reason": "'eislek gravel 2027' ranks 7.7 on /race/eislek-gravel/ with 75 impressions/28d \u2014 pushing to top 3 could add ~8 clicks.",
+        "score": 7.5
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 70,
+        "page": "/race/bwr-arizona/",
+        "position": 9.085714285714285,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 26,
+          "position": 9.692307692307692
+        },
+        "query": "bwr arizona 2027",
+        "reason": "'bwr arizona 2027' ranks 9.1 on /race/bwr-arizona/ with 70 impressions/28d \u2014 pushing to top 3 could add ~7 clicks.",
+        "score": 7.0
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 69,
+        "page": "/race/mid-south/",
+        "position": 8.623188405797102,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 7,
+          "position": 14.428571428571429
+        },
+        "query": "mid south gravel",
+        "reason": "'mid south gravel' ranks 8.6 on /race/mid-south/ with 69 impressions/28d \u2014 pushing to top 3 could add ~7 clicks.",
+        "score": 6.9
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 62,
+        "page": "/race/grusk/",
+        "position": 6.17741935483871,
+        "prior": {
+          "clicks": 1,
+          "ctr": 0.018518518518518517,
+          "impressions": 54,
+          "position": 4.981481481481481
+        },
+        "query": "grusk 2027",
+        "reason": "'grusk 2027' ranks 6.2 on /race/grusk/ with 62 impressions/28d \u2014 pushing to top 3 could add ~6 clicks.",
+        "score": 6.2
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.014285714285714285,
+        "impressions": 70,
+        "page": "/race/vermont-overland/",
+        "position": 5.628571428571429,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 16,
+          "position": 3.25
+        },
+        "query": "vermont overland 2027",
+        "reason": "'vermont overland 2027' ranks 5.6 on /race/vermont-overland/ with 70 impressions/28d \u2014 pushing to top 3 could add ~6 clicks.",
+        "score": 6.0
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 60,
+        "page": "/race/dalby-grit/",
+        "position": 5.433333333333334,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 13,
+          "position": 4.0
+        },
+        "query": "dalby grit 2027",
+        "reason": "'dalby grit 2027' ranks 5.4 on /race/dalby-grit/ with 60 impressions/28d \u2014 pushing to top 3 could add ~6 clicks.",
+        "score": 6.0
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.014492753623188406,
+        "impressions": 69,
+        "page": "/race/southern-cross-gravel/",
+        "position": 5.463768115942029,
+        "prior": {
+          "clicks": 1,
+          "ctr": 0.037037037037037035,
+          "impressions": 27,
+          "position": 7.111111111111111
+        },
+        "query": "southern cross gravel race",
+        "reason": "'southern cross gravel race' ranks 5.5 on /race/southern-cross-gravel/ with 69 impressions/28d \u2014 pushing to top 3 could add ~6 clicks.",
+        "score": 5.9
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 59,
+        "page": "/race/seven/",
+        "position": 5.508474576271187,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 20,
+          "position": 4.4
+        },
+        "query": "seven gravel 2027",
+        "reason": "'seven gravel 2027' ranks 5.5 on /race/seven/ with 59 impressions/28d \u2014 pushing to top 3 could add ~6 clicks.",
+        "score": 5.9
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 58,
+        "page": "/race/sunday-creek-classic/",
+        "position": 9.362068965517242,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 14,
+          "position": 8.428571428571429
+        },
+        "query": "sunday creek classic",
+        "reason": "'sunday creek classic' ranks 9.4 on /race/sunday-creek-classic/ with 58 impressions/28d \u2014 pushing to top 3 could add ~6 clicks.",
+        "score": 5.800000000000001
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.014705882352941176,
+        "impressions": 68,
+        "page": "/race/marji-gesick/",
+        "position": 8.485294117647058,
+        "prior": {
+          "clicks": 1,
+          "ctr": 0.007518796992481203,
+          "impressions": 133,
+          "position": 6.56390977443609
+        },
+        "query": "marji gesick 2027",
+        "reason": "'marji gesick 2027' ranks 8.5 on /race/marji-gesick/ with 68 impressions/28d \u2014 pushing to top 3 could add ~6 clicks.",
+        "score": 5.8
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 57,
+        "page": "/the-big-three-frequency-duration-and-intensity/",
+        "position": 7.543859649122807,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 43,
+          "position": 7.209302325581396
+        },
+        "query": "frequency vs duration",
+        "reason": "'frequency vs duration' ranks 7.5 on /the-big-three-frequency-duration-and-intensity/ with 57 impressions/28d \u2014 pushing to top 3 could add ~6 clicks.",
+        "score": 5.7
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 55,
+        "page": "/race/d2r2/",
+        "position": 5.290909090909091,
+        "prior": {
+          "clicks": 1,
+          "ctr": 0.04,
+          "impressions": 25,
+          "position": 4.68
+        },
+        "query": "d2r2 2027",
+        "reason": "'d2r2 2027' ranks 5.3 on /race/d2r2/ with 55 impressions/28d \u2014 pushing to top 3 could add ~6 clicks.",
+        "score": 5.5
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.015873015873015872,
+        "impressions": 63,
+        "page": "/race/wollombi-gravel-fest/",
+        "position": 9.174603174603174,
+        "query": "wollombi gravel",
+        "reason": "'wollombi gravel' ranks 9.2 on /race/wollombi-gravel-fest/ with 63 impressions/28d \u2014 pushing to top 3 could add ~5 clicks.",
+        "score": 5.300000000000001
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 51,
+        "page": "/race/dirty-dino/",
+        "position": 5.490196078431373,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 46,
+          "position": 7.782608695652174
+        },
+        "query": "dirty dino",
+        "reason": "'dirty dino' ranks 5.5 on /race/dirty-dino/ with 51 impressions/28d \u2014 pushing to top 3 could add ~5 clicks.",
+        "score": 5.1000000000000005
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.016666666666666666,
+        "impressions": 60,
+        "page": "/race/bighorn-gravel/",
+        "position": 6.55,
+        "prior": {
+          "clicks": 1,
+          "ctr": 0.058823529411764705,
+          "impressions": 17,
+          "position": 6.470588235294118
+        },
+        "query": "bighorn gravel",
+        "reason": "'bighorn gravel' ranks 6.5 on /race/bighorn-gravel/ with 60 impressions/28d \u2014 pushing to top 3 could add ~5 clicks.",
+        "score": 5.000000000000001
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 50,
+        "page": "/race/gravel-burn/",
+        "position": 7.3,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 128,
+          "position": 7.3671875
+        },
+        "query": "gravel burn 2027",
+        "reason": "'gravel burn 2027' ranks 7.3 on /race/gravel-burn/ with 50 impressions/28d \u2014 pushing to top 3 could add ~5 clicks.",
+        "score": 5.0
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.017543859649122806,
+        "impressions": 57,
+        "page": "/race/gravel-locos/",
+        "position": 5.052631578947368,
+        "query": "gravellocos",
+        "reason": "'gravellocos' ranks 5.1 on /race/gravel-locos/ with 57 impressions/28d \u2014 pushing to top 3 could add ~5 clicks.",
+        "score": 4.7
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 47,
+        "page": "/race/bwr-cedar-city/",
+        "position": 9.212765957446809,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 12,
+          "position": 9.583333333333334
+        },
+        "query": "bwr utah",
+        "reason": "'bwr utah' ranks 9.2 on /race/bwr-cedar-city/ with 47 impressions/28d \u2014 pushing to top 3 could add ~5 clicks.",
+        "score": 4.7
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 46,
+        "page": "/race/best-gravel-races-utah/",
+        "position": 6.8478260869565215,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 10,
+          "position": 7.7
+        },
+        "query": "utah gravel series",
+        "reason": "'utah gravel series' ranks 6.8 on /race/best-gravel-races-utah/ with 46 impressions/28d \u2014 pushing to top 3 could add ~5 clicks.",
+        "score": 4.6000000000000005
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 44,
+        "page": "/race/croatan-buck-fifty/",
+        "position": 8.65909090909091,
+        "prior": {
+          "clicks": 1,
+          "ctr": 0.02127659574468085,
+          "impressions": 47,
+          "position": 8.851063829787234
+        },
+        "query": "croatan buck fifty",
+        "reason": "'croatan buck fifty' ranks 8.7 on /race/croatan-buck-fifty/ with 44 impressions/28d \u2014 pushing to top 3 could add ~4 clicks.",
+        "score": 4.4
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 44,
+        "page": "/race/fuego-mtb/",
+        "position": 7.0,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 1,
+          "position": 10.0
+        },
+        "query": "sea otter 2027",
+        "reason": "'sea otter 2027' ranks 7.0 on /race/fuego-mtb/ with 44 impressions/28d \u2014 pushing to top 3 could add ~4 clicks.",
+        "score": 4.4
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 44,
+        "page": "/race/the-range/",
+        "position": 6.363636363636363,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 5,
+          "position": 7.8
+        },
+        "query": "the range gravel race",
+        "reason": "'the range gravel race' ranks 6.4 on /race/the-range/ with 44 impressions/28d \u2014 pushing to top 3 could add ~4 clicks.",
+        "score": 4.4
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 43,
+        "page": "/i-opened-a-fascat-ai-coaching-email-so-you-dont-have-to/",
+        "position": 7.0,
+        "prior": {
+          "clicks": 1,
+          "ctr": 0.045454545454545456,
+          "impressions": 22,
+          "position": 6.590909090909091
+        },
+        "query": "fast cat coaching",
+        "reason": "'fast cat coaching' ranks 7.0 on /i-opened-a-fascat-ai-coaching-email-so-you-dont-have-to/ with 43 impressions/28d \u2014 pushing to top 3 could add ~4 clicks.",
+        "score": 4.3
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 41,
+        "page": "/race/cow-pie-classic/",
+        "position": 7.414634146341464,
+        "query": "cowpie classic 2027",
+        "reason": "'cowpie classic 2027' ranks 7.4 on /race/cow-pie-classic/ with 41 impressions/28d \u2014 pushing to top 3 could add ~4 clicks.",
+        "score": 4.1000000000000005
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 41,
+        "page": "/race/og-classique/",
+        "position": 6.560975609756097,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 14,
+          "position": 5.714285714285714
+        },
+        "query": "og classique 2027",
+        "reason": "'og classique 2027' ranks 6.6 on /race/og-classique/ with 41 impressions/28d \u2014 pushing to top 3 could add ~4 clicks.",
+        "score": 4.1000000000000005
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 41,
+        "page": "/race/series/the-traka-world-series/",
+        "position": 4.2439024390243905,
+        "query": "traka world series",
+        "reason": "'traka world series' ranks 4.2 on /race/series/the-traka-world-series/ with 41 impressions/28d \u2014 pushing to top 3 could add ~4 clicks.",
+        "score": 4.1000000000000005
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 40,
+        "page": "/race/big-sugar/",
+        "position": 8.025,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 14,
+          "position": 8.0
+        },
+        "query": "big sugar gravel 2027",
+        "reason": "'big sugar gravel 2027' ranks 8.0 on /race/big-sugar/ with 40 impressions/28d \u2014 pushing to top 3 could add ~4 clicks.",
+        "score": 4.0
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 40,
+        "page": "/race/grasshopper-series/",
+        "position": 6.3,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 10,
+          "position": 5.7
+        },
+        "query": "grasshopper series",
+        "reason": "'grasshopper series' ranks 6.3 on /race/grasshopper-series/ with 40 impressions/28d \u2014 pushing to top 3 could add ~4 clicks.",
+        "score": 4.0
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 40,
+        "page": "/race/kowtown-gravel/",
+        "position": 5.7,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 19,
+          "position": 5.7368421052631575
+        },
+        "query": "kowtown gravel",
+        "reason": "'kowtown gravel' ranks 5.7 on /race/kowtown-gravel/ with 40 impressions/28d \u2014 pushing to top 3 could add ~4 clicks.",
+        "score": 4.0
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 40,
+        "page": "/race/mid-south/",
+        "position": 8.05,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 13,
+          "position": 7.230769230769231
+        },
+        "query": "mid south 2027",
+        "reason": "'mid south 2027' ranks 8.1 on /race/mid-south/ with 40 impressions/28d \u2014 pushing to top 3 could add ~4 clicks.",
+        "score": 4.0
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 40,
+        "page": "/race/unbound-xl/",
+        "position": 4.025,
+        "prior": {
+          "clicks": 1,
+          "ctr": 0.02040816326530612,
+          "impressions": 49,
+          "position": 6.285714285714286
+        },
+        "query": "unbound xl 2027",
+        "reason": "'unbound xl 2027' ranks 4.0 on /race/unbound-xl/ with 40 impressions/28d \u2014 pushing to top 3 could add ~4 clicks.",
+        "score": 4.0
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.02040816326530612,
+        "impressions": 49,
+        "page": "/race/unbound-100/",
+        "position": 5.857142857142857,
+        "prior": {
+          "clicks": 2,
+          "ctr": 0.02564102564102564,
+          "impressions": 78,
+          "position": 8.782051282051281
+        },
+        "query": "unbound 100",
+        "reason": "'unbound 100' ranks 5.9 on /race/unbound-100/ with 49 impressions/28d \u2014 pushing to top 3 could add ~4 clicks.",
+        "score": 3.9000000000000004
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 39,
+        "page": "/race/crooked-gravel/",
+        "position": 9.64102564102564,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 10,
+          "position": 10.7
+        },
+        "query": "crooked gravel",
+        "reason": "'crooked gravel' ranks 9.6 on /race/crooked-gravel/ with 39 impressions/28d \u2014 pushing to top 3 could add ~4 clicks.",
+        "score": 3.9000000000000004
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 38,
+        "page": "/race/dirty-dino/",
+        "position": 5.026315789473684,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 27,
+          "position": 6.555555555555555
+        },
+        "query": "dirty dino gravel race",
+        "reason": "'dirty dino gravel race' ranks 5.0 on /race/dirty-dino/ with 38 impressions/28d \u2014 pushing to top 3 could add ~4 clicks.",
+        "score": 3.8000000000000003
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 38,
+        "page": "/race/sasquatch-duro/",
+        "position": 5.7368421052631575,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 19,
+          "position": 7.2105263157894735
+        },
+        "query": "sasquatch duro",
+        "reason": "'sasquatch duro' ranks 5.7 on /race/sasquatch-duro/ with 38 impressions/28d \u2014 pushing to top 3 could add ~4 clicks.",
+        "score": 3.8000000000000003
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 38,
+        "page": "/race/the-watermoo/",
+        "position": 9.052631578947368,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 27,
+          "position": 8.481481481481481
+        },
+        "query": "watermoo",
+        "reason": "'watermoo' ranks 9.1 on /race/the-watermoo/ with 38 impressions/28d \u2014 pushing to top 3 could add ~4 clicks.",
+        "score": 3.8000000000000003
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.02127659574468085,
+        "impressions": 47,
+        "page": "/race/usa-cycling-gravel-nationals/",
+        "position": 7.553191489361702,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 6,
+          "position": 8.5
+        },
+        "query": "usa cycling gravel nationals 2027",
+        "reason": "'usa cycling gravel nationals 2027' ranks 7.6 on /race/usa-cycling-gravel-nationals/ with 47 impressions/28d \u2014 pushing to top 3 could add ~4 clicks.",
+        "score": 3.7
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 37,
+        "page": "/race/maap-beechworth-granite-classic/",
+        "position": 8.27027027027027,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 3,
+          "position": 9.333333333333334
+        },
+        "query": "beechworth gravel 2027",
+        "reason": "'beechworth gravel 2027' ranks 8.3 on /race/maap-beechworth-granite-classic/ with 37 impressions/28d \u2014 pushing to top 3 could add ~4 clicks.",
+        "score": 3.7
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 37,
+        "page": "/race/mid-south/",
+        "position": 8.864864864864865,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 2,
+          "position": 11.5
+        },
+        "query": "midsouth gravel",
+        "reason": "'midsouth gravel' ranks 8.9 on /race/mid-south/ with 37 impressions/28d \u2014 pushing to top 3 could add ~4 clicks.",
+        "score": 3.7
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 37,
+        "page": "/race/the-crusher/",
+        "position": 7.378378378378378,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 19,
+          "position": 8.263157894736842
+        },
+        "query": "the crusher bike race",
+        "reason": "'the crusher bike race' ranks 7.4 on /race/the-crusher/ with 37 impressions/28d \u2014 pushing to top 3 could add ~4 clicks.",
+        "score": 3.7
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 37,
+        "page": "/race/the-traka/",
+        "position": 9.027027027027026,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 35,
+          "position": 13.028571428571428
+        },
+        "query": "traka 200",
+        "reason": "'traka 200' ranks 9.0 on /race/the-traka/ with 37 impressions/28d \u2014 pushing to top 3 could add ~4 clicks.",
+        "score": 3.7
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.021739130434782608,
+        "impressions": 46,
+        "page": "/race/big-sugar/",
+        "position": 8.326086956521738,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 10,
+          "position": 17.8
+        },
+        "query": "big sugar gravel",
+        "reason": "'big sugar gravel' ranks 8.3 on /race/big-sugar/ with 46 impressions/28d \u2014 pushing to top 3 could add ~4 clicks.",
+        "score": 3.6
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 36,
+        "page": "/race/melting-mann/",
+        "position": 6.555555555555555,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 41,
+          "position": 6.414634146341464
+        },
+        "query": "melting mann 2027",
+        "reason": "'melting mann 2027' ranks 6.6 on /race/melting-mann/ with 36 impressions/28d \u2014 pushing to top 3 could add ~4 clicks.",
+        "score": 3.6
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 36,
+        "page": "/race/series/grasshopper-adventure-series/",
+        "position": 5.194444444444445,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 23,
+          "position": 5.565217391304348
+        },
+        "query": "grasshopper race series",
+        "reason": "'grasshopper race series' ranks 5.2 on /race/series/grasshopper-adventure-series/ with 36 impressions/28d \u2014 pushing to top 3 could add ~4 clicks.",
+        "score": 3.6
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 34,
+        "page": "/race/bwr-california/",
+        "position": 7.382352941176471,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 24,
+          "position": 6.75
+        },
+        "query": "bwr san diego 2027",
+        "reason": "'bwr san diego 2027' ranks 7.4 on /race/bwr-california/ with 34 impressions/28d \u2014 pushing to top 3 could add ~3 clicks.",
+        "score": 3.4000000000000004
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 34,
+        "page": "/race/bwr-cedar-city/",
+        "position": 7.5588235294117645,
+        "query": "bwr cedar city",
+        "reason": "'bwr cedar city' ranks 7.6 on /race/bwr-cedar-city/ with 34 impressions/28d \u2014 pushing to top 3 could add ~3 clicks.",
+        "score": 3.4000000000000004
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 34,
+        "page": "/race/grasshopper-series/",
+        "position": 6.264705882352941,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 8,
+          "position": 6.875
+        },
+        "query": "grasshopper adventure series 2027",
+        "reason": "'grasshopper adventure series 2027' ranks 6.3 on /race/grasshopper-series/ with 34 impressions/28d \u2014 pushing to top 3 could add ~3 clicks.",
+        "score": 3.4000000000000004
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.022727272727272728,
+        "impressions": 44,
+        "page": "/race/maap-beechworth-granite-classic/",
+        "position": 8.65909090909091,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 29,
+          "position": 8.862068965517242
+        },
+        "query": "beechworth granite classic 2027",
+        "reason": "'beechworth granite classic 2027' ranks 8.7 on /race/maap-beechworth-granite-classic/ with 44 impressions/28d \u2014 pushing to top 3 could add ~3 clicks.",
+        "score": 3.4
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.022727272727272728,
+        "impressions": 44,
+        "page": "/race/real-west-gravel/",
+        "position": 9.477272727272727,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 27,
+          "position": 10.11111111111111
+        },
+        "query": "real west gravel",
+        "reason": "'real west gravel' ranks 9.5 on /race/real-west-gravel/ with 44 impressions/28d \u2014 pushing to top 3 could add ~3 clicks.",
+        "score": 3.4
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 33,
+        "page": "/race/cow-pie-classic/",
+        "position": 6.696969696969697,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 3,
+          "position": 5.666666666666667
+        },
+        "query": "cow pie classic",
+        "reason": "'cow pie classic' ranks 6.7 on /race/cow-pie-classic/ with 33 impressions/28d \u2014 pushing to top 3 could add ~3 clicks.",
+        "score": 3.3000000000000003
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 33,
+        "page": "/race/hot-springs-gravel-gauntlet/",
+        "position": 6.2727272727272725,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 15,
+          "position": 8.666666666666668
+        },
+        "query": "hot springs gravel gauntlet",
+        "reason": "'hot springs gravel gauntlet' ranks 6.3 on /race/hot-springs-gravel-gauntlet/ with 33 impressions/28d \u2014 pushing to top 3 could add ~3 clicks.",
+        "score": 3.3000000000000003
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.023809523809523808,
+        "impressions": 42,
+        "page": "/race/oregon-coast-gravel-epic/",
+        "position": 6.4523809523809526,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 27,
+          "position": 7.62962962962963
+        },
+        "query": "oregon coast gravel epic",
+        "reason": "'oregon coast gravel epic' ranks 6.5 on /race/oregon-coast-gravel-epic/ with 42 impressions/28d \u2014 pushing to top 3 could add ~3 clicks.",
+        "score": 3.2
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 32,
+        "page": "/the-big-three-frequency-duration-and-intensity/",
+        "position": 6.96875,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 44,
+          "position": 8.568181818181818
+        },
+        "query": "duration vs frequency",
+        "reason": "'duration vs frequency' ranks 7.0 on /the-big-three-frequency-duration-and-intensity/ with 32 impressions/28d \u2014 pushing to top 3 could add ~3 clicks.",
+        "score": 3.2
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 104,
+        "page": "/race/bear-100/",
+        "position": 10.365384615384615,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 78,
+          "position": 12.333333333333334
+        },
+        "query": "bear 100 gravel",
+        "reason": "'bear 100 gravel' ranks 10.4 on /race/bear-100/ with 104 impressions/28d \u2014 pushing to top 8 could add ~3 clicks.",
+        "score": 3.12
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 31,
+        "page": "/race/best-gravel-races-texas/",
+        "position": 8.32258064516129,
+        "query": "gravel locos 2027",
+        "reason": "'gravel locos 2027' ranks 8.3 on /race/best-gravel-races-texas/ with 31 impressions/28d \u2014 pushing to top 3 could add ~3 clicks.",
+        "score": 3.1
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 31,
+        "page": "/race/salida-76/",
+        "position": 4.516129032258064,
+        "prior": {
+          "clicks": 2,
+          "ctr": 0.15384615384615385,
+          "impressions": 13,
+          "position": 2.0769230769230766
+        },
+        "query": "salida 76 2027",
+        "reason": "'salida 76 2027' ranks 4.5 on /race/salida-76/ with 31 impressions/28d \u2014 pushing to top 3 could add ~3 clicks.",
+        "score": 3.1
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 31,
+        "page": "/race/series/grasshopper-adventure-series/",
+        "position": 5.193548387096774,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 34,
+          "position": 5.647058823529412
+        },
+        "query": "grasshopper gravel series",
+        "reason": "'grasshopper gravel series' ranks 5.2 on /race/series/grasshopper-adventure-series/ with 31 impressions/28d \u2014 pushing to top 3 could add ~3 clicks.",
+        "score": 3.1
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 31,
+        "page": "/race/unbound-200/",
+        "position": 9.612903225806452,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 6,
+          "position": 17.333333333333332
+        },
+        "query": "unbound 200",
+        "reason": "'unbound 200' ranks 9.6 on /race/unbound-200/ with 31 impressions/28d \u2014 pushing to top 3 could add ~3 clicks.",
+        "score": 3.1
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.02564102564102564,
+        "impressions": 39,
+        "page": "/i-opened-a-fascat-ai-coaching-email-so-you-dont-have-to/",
+        "position": 8.564102564102564,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 40,
+          "position": 7.6
+        },
+        "query": "fascat",
+        "reason": "'fascat' ranks 8.6 on /i-opened-a-fascat-ai-coaching-email-so-you-dont-have-to/ with 39 impressions/28d \u2014 pushing to top 3 could add ~3 clicks.",
+        "score": 2.9000000000000004
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.02631578947368421,
+        "impressions": 38,
+        "page": "/race/maap-beechworth-granite-classic/",
+        "position": 8.736842105263158,
+        "prior": {
+          "clicks": 1,
+          "ctr": 0.045454545454545456,
+          "impressions": 22,
+          "position": 9.045454545454545
+        },
+        "query": "beechworth granite classic",
+        "reason": "'beechworth granite classic' ranks 8.7 on /race/maap-beechworth-granite-classic/ with 38 impressions/28d \u2014 pushing to top 3 could add ~3 clicks.",
+        "score": 2.8000000000000003
+      },
+      {
+        "clicks": 1,
+        "ctr": 0.02702702702702703,
+        "impressions": 37,
+        "page": "/race/usa-cycling-gravel-nationals/",
+        "position": 8.18918918918919,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 9,
+          "position": 11.555555555555555
+        },
+        "query": "gravel nationals 2027",
+        "reason": "'gravel nationals 2027' ranks 8.2 on /race/usa-cycling-gravel-nationals/ with 37 impressions/28d \u2014 pushing to top 3 could add ~3 clicks.",
+        "score": 2.7
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 68,
+        "page": "/tire/specialized-pathfinder-pro-47/",
+        "position": 19.794117647058822,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 50,
+          "position": 24.24
+        },
+        "query": "specialized pathfinder pro",
+        "reason": "'specialized pathfinder pro' ranks 19.8 on /tire/specialized-pathfinder-pro-47/ with 68 impressions/28d \u2014 pushing to top 8 could add ~2 clicks.",
+        "score": 2.04
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 61,
+        "page": "/race/hungry-bear-100/",
+        "position": 18.9672131147541,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 43,
+          "position": 11.767441860465116
+        },
+        "query": "hungry bear gravel race",
+        "reason": "'hungry bear gravel race' ranks 19.0 on /race/hungry-bear-100/ with 61 impressions/28d \u2014 pushing to top 8 could add ~2 clicks.",
+        "score": 1.8299999999999998
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 59,
+        "page": "/race/tour-de-nebraska/",
+        "position": 16.305084745762713,
+        "query": "gravel race nebraska",
+        "reason": "'gravel race nebraska' ranks 16.3 on /race/tour-de-nebraska/ with 59 impressions/28d \u2014 pushing to top 8 could add ~2 clicks.",
+        "score": 1.77
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 44,
+        "page": "/race/edition-zero/",
+        "position": 10.636363636363637,
+        "query": "edition zero results",
+        "reason": "'edition zero results' ranks 10.6 on /race/edition-zero/ with 44 impressions/28d \u2014 pushing to top 8 could add ~1 clicks.",
+        "score": 1.3199999999999998
+      },
+      {
+        "clicks": 2,
+        "ctr": 0.06060606060606061,
+        "impressions": 33,
+        "page": "/race/best-gravel-races-australia/",
+        "position": 4.151515151515151,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 6,
+          "position": 3.1666666666666665
+        },
+        "query": "gravel races australia 2027",
+        "reason": "'gravel races australia 2027' ranks 4.2 on /race/best-gravel-races-australia/ with 33 impressions/28d \u2014 pushing to top 3 could add ~1 clicks.",
+        "score": 1.3
+      },
+      {
+        "clicks": 2,
+        "ctr": 0.0625,
+        "impressions": 32,
+        "page": "/tire/vittoria-terreno-pro-t30/",
+        "position": 9.25,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 7,
+          "position": 9.857142857142858
+        },
+        "query": "vittoria terreno t30 review",
+        "reason": "'vittoria terreno t30 review' ranks 9.2 on /tire/vittoria-terreno-pro-t30/ with 32 impressions/28d \u2014 pushing to top 3 could add ~1 clicks.",
+        "score": 1.2000000000000002
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 39,
+        "page": "/race/ride-the-gravel-trails/tires/",
+        "position": 12.820512820512821,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 112,
+          "position": 18.464285714285715
+        },
+        "query": "gravel tires",
+        "reason": "'gravel tires' ranks 12.8 on /race/ride-the-gravel-trails/tires/ with 39 impressions/28d \u2014 pushing to top 8 could add ~1 clicks.",
+        "score": 1.17
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 38,
+        "page": "/race/best-gravel-races-arkansas/",
+        "position": 16.263157894736842,
+        "query": "gravel race arkansas",
+        "reason": "'gravel race arkansas' ranks 16.3 on /race/best-gravel-races-arkansas/ with 38 impressions/28d \u2014 pushing to top 8 could add ~1 clicks.",
+        "score": 1.14
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 35,
+        "page": "/race/best-gravel-races-arizona/",
+        "position": 17.085714285714285,
+        "query": "gravel race arizona",
+        "reason": "'gravel race arizona' ranks 17.1 on /race/best-gravel-races-arizona/ with 35 impressions/28d \u2014 pushing to top 8 could add ~1 clicks.",
+        "score": 1.05
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 34,
+        "page": "/articles/sweet-spot-training-cycling/",
+        "position": 16.441176470588236,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 4,
+          "position": 9.25
+        },
+        "query": "sweet spot training",
+        "reason": "'sweet spot training' ranks 16.4 on /articles/sweet-spot-training-cycling/ with 34 impressions/28d \u2014 pushing to top 8 could add ~1 clicks.",
+        "score": 1.02
+      },
+      {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 31,
+        "page": "/race/uwharrie-forest-gravel-grinder/",
+        "position": 10.67741935483871,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 2,
+          "position": 10.0
+        },
+        "query": "uwharrie gravel grinder",
+        "reason": "'uwharrie gravel grinder' ranks 10.7 on /race/uwharrie-forest-gravel-grinder/ with 31 impressions/28d \u2014 pushing to top 8 could add ~1 clicks.",
+        "score": 0.9299999999999999
+      },
+      {
+        "clicks": 3,
+        "ctr": 0.07692307692307693,
+        "impressions": 39,
+        "page": "/race/le-grand-du-nord/",
+        "position": 5.794871794871795,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 8,
+          "position": 3.375
+        },
+        "query": "le grand du nord 2027",
+        "reason": "'le grand du nord 2027' ranks 5.8 on /race/le-grand-du-nord/ with 39 impressions/28d \u2014 pushing to top 3 could add ~1 clicks.",
+        "score": 0.9
+      },
+      {
+        "clicks": 3,
+        "ctr": 0.08823529411764706,
+        "impressions": 34,
+        "page": "/race/best-gravel-races-canada/",
+        "position": 5.882352941176471,
+        "prior": {
+          "clicks": 1,
+          "ctr": 0.1,
+          "impressions": 10,
+          "position": 7.2
+        },
+        "query": "ghost of gravel 2027",
+        "reason": "'ghost of gravel 2027' ranks 5.9 on /race/best-gravel-races-canada/ with 34 impressions/28d \u2014 pushing to top 3 could add ~0 clicks.",
+        "score": 0.4
+      },
+      {
+        "clicks": 2,
+        "ctr": 0.06060606060606061,
+        "impressions": 33,
+        "page": "/guide/",
+        "position": 11.181818181818182,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 12,
+          "position": 20.5
+        },
+        "query": "gravel race training plan",
+        "reason": "'gravel race training plan' ranks 11.2 on /guide/ with 33 impressions/28d \u2014 pushing to top 8 could add ~0 clicks.",
+        "score": 0.0
+      },
+      {
+        "clicks": 4,
+        "ctr": 0.13333333333333333,
+        "impressions": 30,
+        "page": "/race/colorado-trail-race/",
+        "position": 9.066666666666666,
+        "prior": {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 11,
+          "position": 12.636363636363637
+        },
+        "query": "colorado trail race",
+        "reason": "'colorado trail race' ranks 9.1 on /race/colorado-trail-race/ with 30 impressions/28d \u2014 pushing to top 3 could add ~0 clicks.",
+        "score": 0.0
+      }
+    ]
+  },
+  "cooldown_excluded": [],
+  "current_window": {
+    "end": "2026-12-19",
+    "start": "2026-11-22"
+  },
+  "data_boundary": "2026-12-19",
+  "generated_at_utc": "2026-12-21T11:23:25.138841Z",
+  "noncanonical": {
+    "http://gravelgodcycling.com": 1
+  },
+  "overall": {
+    "clicks": 2286,
+    "ctr": 0.03242369227277885,
+    "impressions": 70504,
+    "position": 10.64662997844094,
+    "prior": {
+      "clicks": 1735,
+      "ctr": 0.04064850174542558,
+      "impressions": 42683,
+      "position": 9.072066162172293
+    }
+  },
+  "prior_window": {
+    "end": "2026-11-21",
+    "start": "2026-10-25"
+  },
+  "pulls": [
+    {
+      "dimensions": [],
+      "requests": 1,
+      "rows": 1,
+      "window": "current"
+    },
+    {
+      "dimensions": [
+        "query"
+      ],
+      "requests": 1,
+      "rows": 2869,
+      "window": "current"
+    },
+    {
+      "dimensions": [
+        "query",
+        "page"
+      ],
+      "requests": 1,
+      "rows": 3670,
+      "window": "current"
+    },
+    {
+      "dimensions": [
+        "page"
+      ],
+      "requests": 1,
+      "rows": 1391,
+      "window": "current"
+    },
+    {
+      "dimensions": [],
+      "requests": 1,
+      "rows": 1,
+      "window": "prior"
+    },
+    {
+      "dimensions": [
+        "query"
+      ],
+      "requests": 1,
+      "rows": 1691,
+      "window": "prior"
+    },
+    {
+      "dimensions": [
+        "query",
+        "page"
+      ],
+      "requests": 1,
+      "rows": 2107,
+      "window": "prior"
+    },
+    {
+      "dimensions": [
+        "page"
+      ],
+      "requests": 1,
+      "rows": 1350,
+      "window": "prior"
+    }
+  ],
+  "schema_version": 1,
+  "score_version": 1,
+  "site": "sc-domain:gravelgodcycling.com",
+  "top_candidates": [
+    {
+      "action": "improve_ranking",
+      "bucket": "striking_distance",
+      "clicks": 7,
+      "combined_upside": 64.98,
+      "ctr": 0.018469656992084433,
+      "impressions": 379,
+      "page": "/race/gravel-locos/",
+      "position": 5.928759894459103,
+      "prior": {
+        "clicks": 0,
+        "ctr": 0.0,
+        "impressions": 36,
+        "position": 7.0
+      },
+      "query": "gravel locos",
+      "rank": 1,
+      "reason": "'gravel locos' ranks 5.9 on /race/gravel-locos/ with 379 impressions/28d \u2014 pushing to top 3 could add ~31 clicks.",
+      "score": 30.900000000000002,
+      "source_hint": "race-data/<slug>.json \u2192 seo.title/seo.description (+ profile fields for content); regenerate, preflight, deploy",
+      "supporting_queries": [
+        {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 208,
+          "position": 8.033653846153847,
+          "query": "gravel locos 2027"
+        },
+        {
+          "clicks": 0,
+          "ctr": 0.0,
+          "impressions": 208,
+          "position": 8.033653846153847,
+          "query": "gravel locos 2027"
+        },
+        {
+          "clicks": 1,
+          "ctr": 0.017543859649122806,
+          "impressions": 57,
+          "position": 5.052631578947368,
+          "query": "gravellocos"
+        },
+        {
+          "clicks": 1,
+          "ctr": 0.017543859649122806,
+          "impressions": 57,
+          "position": 5.052631578947368,
+          "query": "gravellocos"
+        }
+      ],
+      "target_path": "/race/gravel-locos/"
+    },
+    {
+      "action": "refresh_content",
+      "bucket": "decliners",
+      "clicks": 3,
+      "combined_upside": 22.0,
+      "ctr": 0.0196078431372549,
+      "impressions": 153,
+      "page": "/race/uci-gravel-dustman/",
+      "position": 7.150326797385621,
+      "prior": {
+        "clicks": 25,
+        "ctr": 0.040983606557377046,
+        "impressions": 610,
+        "position": 7.89344262295082
+      },
+      "query": null,
+      "rank": 2,
+      "reason": "/race/uci-gravel-dustman/ clicks fell from 25 to 3 \u2014 refresh content.",
+      "score": 22.0,
+      "source_hint": "race-data/<slug>.json \u2192 seo.title/seo.description (+ profile fields for content); regenerate, preflight, deploy",
+      "supporting_queries": [],
+      "target_path": "/race/uci-gravel-dustman/"
+    },
+    {
+      "action": "refresh_content",
+      "bucket": "decliners",
+      "clicks": 2,
+      "combined_upside": 20.0,
+      "ctr": 0.0058997050147492625,
+      "impressions": 339,
+      "page": "/race/iceman-cometh/",
+      "position": 10.309734513274336,
+      "prior": {
+        "clicks": 22,
+        "ctr": 0.018471872376154493,
+        "impressions": 1191,
+        "position": 8.203190596137699
+      },
+      "query": null,
+      "rank": 3,
+      "reason": "/race/iceman-cometh/ clicks fell from 22 to 2 \u2014 refresh content.",
+      "score": 20.0,
+      "source_hint": "race-data/<slug>.json \u2192 seo.title/seo.description (+ profile fields for content); regenerate, preflight, deploy",
+      "supporting_queries": [],
+      "target_path": "/race/iceman-cometh/"
+    },
+    {
+      "action": "refresh_content",
+      "bucket": "decliners",
+      "clicks": 6,
+      "combined_upside": 19.0,
+      "ctr": 0.008620689655172414,
+      "impressions": 696,
+      "page": "/race/calendar/2026/",
+      "position": 33.91379310344828,
+      "prior": {
+        "clicks": 25,
+        "ctr": 0.043936731107205626,
+        "impressions": 569,
+        "position": 27.64323374340949
+      },
+      "query": null,
+      "rank": 4,
+      "reason": "/race/calendar/2026/ clicks fell from 25 to 6, position worsened 27.6 \u2192 33.9 \u2014 refresh content.",
+      "score": 19.0,
+      "source_hint": "race-data/<slug>.json \u2192 seo.title/seo.description (+ profile fields for content); regenerate, preflight, deploy",
+      "supporting_queries": [],
+      "target_path": "/race/calendar/2026/"
+    },
+    {
+      "action": "rewrite_title_meta",
+      "bucket": "ctr_underperformers",
+      "clicks": 3,
+      "combined_upside": 18.970000000000002,
+      "ctr": 0.03296703296703297,
+      "impressions": 91,
+      "page": "/race/best-gravel-races-colorado/",
+      "position": 1.2967032967032968,
+      "prior": {
+        "clicks": 3,
+        "ctr": 0.2,
+        "impressions": 15,
+        "position": 1.4666666666666668
+      },
+      "query": "gravel race colorado",
+      "rank": 5,
+      "reason": "'gravel race colorado' on /race/best-gravel-races-colorado/ gets 3.3% CTR at position 1.3, well below the 24.1% expected \u2014 rewrite title/meta.",
+      "score": 18.970000000000002,
+      "source_hint": "race-data/<slug>.json \u2192 seo.title/seo.description (+ profile fields for content); regenerate, preflight, deploy",
+      "supporting_queries": [],
+      "target_path": "/race/best-gravel-races-colorado/"
+    }
+  ]
+}

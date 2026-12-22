@@ -10,10 +10,8 @@
   "location": "Turin, Italy to Nice, France",
   "aid_stations": null,
   "cutoff_time": null,
-  "distances_offered": [
-    "620-700 km"
-  ],
+  "distances_offered": null,
   "source_url_title": "The Torino-Nice Rally",
   "extraction_model": "thinkingmachines/inkling-2-mini",
-  "extraction_cost_usd": 0.001754325
+  "extraction_cost_usd": 0.00174765
 }

@@ -11,9 +11,11 @@
   "aid_stations": null,
   "cutoff_time": null,
   "distances_offered": [
-    "300 km"
+    "600 km (373 mi)",
+    "75 km-150 km (47-93 mi)",
+    "300 km (186 mi)"
   ],
   "source_url_title": "Home - Jeroboam",
   "extraction_model": "thinkingmachines/inkling-2-mini",
-  "extraction_cost_usd": 0.002372475
+  "extraction_cost_usd": 0.002409975
 }

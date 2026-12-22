@@ -9,7 +9,7 @@
   "official_site_confirmed": true,
   "location": "Otepää to Elva, Estonia",
   "aid_stations": null,
-  "cutoff_time": null,
+  "cutoff_time": "Finish closed 20:00",
   "distances_offered": [
     "123 km",
     "83 km",
@@ -18,5 +18,5 @@
   ],
   "source_url_title": "Events",
   "extraction_model": "thinkingmachines/inkling-2-mini",
-  "extraction_cost_usd": 0.001292475
+  "extraction_cost_usd": 0.001296
 }

@@ -108,7 +108,9 @@ class TestCustomPlanPreview:
         assert html.count('data-preset="') == 3
         assert 'data-preset="committed-8"' in html
         assert html.count('class="tp-sim-day"') == 7
-        assert "TRAININGPEAKS" in html
+        assert "INSIDE ENDURE LABS" in html
+        assert "INSIDE TRAININGPEAKS" not in html
+        assert "<span>TRAININGPEAKS</span>" not in html
 
     def test_plan_modules_keep_gravel_grit_included(self, html):
         assert 'data-role="modules-toggle"' in html
@@ -116,6 +118,11 @@ class TestCustomPlanPreview:
         assert "Gravel Grit" in html
         assert "It stays included—not an extra charge." in html
         assert "plan_modules_open" in html
+
+    def test_tags_search_arrivals_for_the_endure_funnel(self, html):
+        assert "gg_search_arrival" in html
+        assert "utm_campaign',c+'_search'" in html
+        assert "document.referrer" in html
 
     def test_hands_preferences_to_questionnaire(self, html):
         assert 'data-cta="tpp_preview_build"' in html

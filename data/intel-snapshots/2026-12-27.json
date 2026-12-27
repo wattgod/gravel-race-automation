@@ -1,0 +1,252 @@
+{
+ "date": "2026-12-27",
+ "report": "## TOP LINE\n- Gravel God: sessions 125.\n- Roadie Labs: sessions 39.\n- XC Ski Labs: sessions 38.\n\n## CHECKOUT\n- Gravel God: healthy.\n- Roadie Labs: healthy.\n- XC Ski Labs: plan purchases intentionally gated.\n\n## OPERATIONS\n- New leads (24h): 5.\n- Emails sent (24h): 4.\n- Order processing records: 1.\n- Processing failures: 0.\n- Paid orders awaiting delivery: 0.",
+ "measurement_epochs": [],
+ "interpretation_ok": null,
+ "ga4": {
+  "gravelgod": {
+   "ok": true,
+   "sessions": 125,
+   "users": 104,
+   "pageviews": 228,
+   "sessions_7d_avg": 184.6,
+   "yesterday_last_hour": 23,
+   "sessions_28d": 6136,
+   "yesterday_provisional": false,
+   "funnel": {
+    "cta_click": 7,
+    "form_start": 0,
+    "form_submit": 0,
+    "begin_checkout": 0,
+    "purchase": 0,
+    "refund": 0
+   },
+   "funnel_28d": {
+    "cta_click": 106,
+    "form_start": 5,
+    "form_submit": 1,
+    "begin_checkout": 1,
+    "purchase": 3,
+    "refund": 0
+   },
+   "channel_mix": {
+    "Organic Search": 72,
+    "Direct": 41,
+    "Unassigned": 12
+   },
+   "plan_funnel": {
+    "available": true,
+    "yesterday": {
+     "race_offer_seen_users": 0,
+     "plan_cta_users": 2,
+     "cta_unlabelled_users": 0,
+     "questionnaire_users": 3,
+     "form_start_users": 0,
+     "form_submit_users": 0,
+     "checkout_users": 0,
+     "plan_purchase_users": 0
+    },
+    "28d": {
+     "race_offer_seen_users": 118,
+     "plan_cta_users": 17,
+     "cta_unlabelled_users": 0,
+     "questionnaire_users": 142,
+     "form_start_users": 4,
+     "form_submit_users": 1,
+     "checkout_users": 1,
+     "plan_purchase_users": 2
+    }
+   }
+  },
+  "roadielabs": {
+   "ok": true,
+   "sessions": 39,
+   "users": 39,
+   "pageviews": 39,
+   "sessions_7d_avg": 40.6,
+   "yesterday_last_hour": 23,
+   "sessions_28d": 1213,
+   "yesterday_provisional": false,
+   "funnel": {
+    "cta_click": 0,
+    "form_start": 0,
+    "form_submit": 0,
+    "begin_checkout": 0,
+    "purchase": 0,
+    "refund": 0
+   },
+   "funnel_28d": {
+    "cta_click": 4,
+    "form_start": 3,
+    "form_submit": 0,
+    "begin_checkout": 0,
+    "purchase": 0,
+    "refund": 0
+   },
+   "channel_mix": {
+    "Direct": 38,
+    "Organic Search": 1
+   },
+   "plan_funnel": {
+    "available": false,
+    "yesterday": {},
+    "28d": {}
+   }
+  },
+  "xcski": {
+   "ok": true,
+   "sessions": 38,
+   "users": 36,
+   "pageviews": 45,
+   "sessions_7d_avg": 19.9,
+   "yesterday_last_hour": 23,
+   "sessions_28d": 658,
+   "yesterday_provisional": false,
+   "funnel": {
+    "cta_click": 0,
+    "form_start": 0,
+    "form_submit": 0,
+    "begin_checkout": 0,
+    "purchase": 0,
+    "refund": 0
+   },
+   "funnel_28d": {
+    "cta_click": 0,
+    "form_start": 0,
+    "form_submit": 0,
+    "begin_checkout": 0,
+    "purchase": 0,
+    "refund": 0
+   },
+   "channel_mix": {
+    "Direct": 32,
+    "Organic Search": 4,
+    "Unassigned": 3
+   },
+   "plan_funnel": {
+    "available": false,
+    "yesterday": {},
+    "28d": {}
+   }
+  }
+ },
+ "ga4_revisions": {},
+ "checkout": {
+  "gravelgod": {
+   "ok": true,
+   "health_ok": true,
+   "stripe_checkout_ok": true
+  },
+  "roadielabs": {
+   "ok": true,
+   "health_ok": true,
+   "stripe_checkout_ok": true
+  },
+  "xcski": {
+   "ok": true,
+   "health_ok": true,
+   "stripe_checkout_ok": true,
+   "plans_gated": true
+  }
+ },
+ "mission_control": {
+  "ok": true,
+  "new_leads_24h": 5,
+  "countdown_enrollments": 5,
+  "emails_sent_24h": 4,
+  "opens_24h": 3,
+  "clicks_24h": 0,
+  "bounces_24h": 0,
+  "leads_by_brand": {
+   "gravelgod": 5,
+   "roadielabs": 0
+  }
+ },
+ "commerce_ledger": {
+  "ok": true,
+  "order_processing_records": 1,
+  "failed_processing_records": 0,
+  "recovery_records": 0,
+  "questionnaire_starts": 0,
+  "awaiting_delivery_records": 0,
+  "overdue_delivery_records": 0
+ },
+ "constraint": {
+  "assessment": "plan_funnel"
+ },
+ "aeo": {
+  "ok": true,
+  "brands": {
+   "gravelgod": {
+    "ai_referral_sessions": 5,
+    "ai_referral_delta": 1,
+    "user_fetch": 0,
+    "user_fetch_delta": 0,
+    "training_crawl": 0,
+    "llms_2xx": 0,
+    "llms_non_2xx": 0
+   },
+   "roadie": {
+    "ai_referral_sessions": 0,
+    "ai_referral_delta": 0,
+    "user_fetch": 0,
+    "user_fetch_delta": 0,
+    "training_crawl": 0,
+    "llms_2xx": 0,
+    "llms_non_2xx": 0
+   },
+   "xcski": {
+    "user_fetch": 0,
+    "user_fetch_delta": 0,
+    "training_crawl": 0,
+    "llms_2xx": 0,
+    "llms_non_2xx": 0
+   }
+  }
+ },
+ "workflows": {
+  "runs": {
+   "gravel-race-automation/link-check.yml": {
+    "conclusion": "success",
+    "last_success_at": "2026-12-22T12:16:11+00:00",
+    "age_hours": 119.8
+   },
+   "road-race-automation/link-check.yml": {
+    "conclusion": "success",
+    "last_success_at": "2026-12-25T20:16:47+00:00",
+    "age_hours": 39.8
+   },
+   "road-race-automation/checkout-monitor.yml": {
+    "conclusion": "success",
+    "last_success_at": "2026-12-27T08:11:41+00:00",
+    "age_hours": 3.9
+   },
+   "gravel-race-automation/regression-tests.yml": {
+    "conclusion": "success",
+    "last_success_at": "2026-12-19T15:50:12+00:00",
+    "age_hours": 188.3
+   },
+   "gravel-race-automation/aeo-weekly.yml": {
+    "conclusion": "success",
+    "last_success_at": "2026-12-21T10:33:20+00:00",
+    "age_hours": 145.5
+   },
+   "gravel-race-automation/seo-weekly.yml": {
+    "conclusion": "success",
+    "last_success_at": "2026-12-21T11:23:58+00:00",
+    "age_hours": 144.7
+   }
+  }
+ },
+ "since_yesterday": {
+  "merged_prs_count": 0,
+  "closed_issues_count": 0,
+  "review_queue_count": 9,
+  "run_totals": {
+   "success": 46,
+   "failure": 0,
+   "other": 0
+  }
+ },
+ "report_issues": []
+}

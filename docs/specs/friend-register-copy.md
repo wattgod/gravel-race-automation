@@ -282,3 +282,23 @@ BODY:
 Are you racing it, or still deciding?
 
 — Matti
+
+### guide_2027 · day 2 · guide_2027_followup   (DRAFT, wattgod/endurelabs#6449 slice B — `active: False`, nothing enrolls yet; sent after someone leaves their email on a 2027 guide; `guide_dates` is set only for the dates guide; Endure is offered in the reply, docs/specs/guide-2027-reply-drafts.md)
+SUBJECT: which race is it?
+BODY:
+{{#guide_dates}}
+{greeting} thanks for reading the 2027 lottery and registration dates.
+
+Send me the race you're trying to get into and I'll tell you what I'd do with the weeks before it.
+
+Which race is it?
+{{/guide_dates}}
+{{^guide_dates}}
+{greeting} thanks for reading the guide on picking your 2027 races.
+
+If you're stuck between two, send me both and I'll tell you which one I'd pick for you.
+
+Have you landed on one yet?
+{{/guide_dates}}
+
+— Matti

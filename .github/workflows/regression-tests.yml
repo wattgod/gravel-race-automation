@@ -5,6 +5,12 @@ on:
     branches: [main, master]
   push:
     branches: [main, master]
+  schedule:
+    # Bot-authored pushes (GITHUB_TOKEN) never fire the push trigger above
+    # (GitHub Actions anti-recursion), and main gets long bot-only streaks
+    # (daily intel/social commits) with no human push or PR in between —
+    # this schedule is the fallback so the suite still runs daily.
+    - cron: "30 7 * * *"   # 07:30 UTC, clear of the 06:00/12:00 daily jobs
   workflow_dispatch:
 
 concurrency:

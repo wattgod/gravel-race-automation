@@ -10,6 +10,10 @@ passing a phrase linter alone is not approval.
 
 ## Baseline editorial and citation rules
 
+## Tribal Anti-Cringe Calibration (Marketing, CTAs & Reels)
+
+Before drafting or editing any marketing copy, race CTA, email, or reel script in this repo, read `docs/TRIBAL_ANTI_CRINGE_CALIBRATION.md` (mirrors global skill `tribal-anti-cringe-marketing`, calibrated on 138 Bonk Bros episodes / 2.12M words). Run every line through the Bonk Bros 5-Question Roast Test + Normie Test; never play to the camera; use real organic footage only (for XC Ski Labs, `/Users/mattidev/glide-labs-platform/output/learn/media/`).
+
 These rules apply to every agent and every public-facing race, rating, article,
 email, and product surface:
 

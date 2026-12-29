@@ -1,7 +1,7 @@
 {
   "next_edition_date": null,
-  "distance_mi": null,
-  "elevation_ft": null,
+  "distance_mi": 435,
+  "elevation_ft": 65600,
   "registration_status": null,
   "registration_cost": null,
   "field_size": null,
@@ -15,5 +15,5 @@
   ],
   "source_url_title": "The Torino-Nice Rally",
   "extraction_model": "thinkingmachines/inkling-2-mini",
-  "extraction_cost_usd": 0.001754325
+  "extraction_cost_usd": 0.00171075
 }

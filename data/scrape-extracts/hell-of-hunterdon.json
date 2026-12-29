@@ -1,20 +1,17 @@
 {
   "next_edition_date": null,
-  "distance_mi": 73,
+  "distance_mi": null,
   "elevation_ft": null,
-  "registration_status": "open",
+  "registration_status": null,
   "registration_cost": null,
   "field_size": null,
-  "start_time": "8:30 AM",
+  "start_time": null,
   "official_site_confirmed": true,
-  "location": "Lambertville, NJ",
-  "aid_stations": "2 (Long Course), 1 (Medium Course)",
+  "location": null,
+  "aid_stations": null,
   "cutoff_time": null,
-  "distances_offered": [
-    "73 mi",
-    "50 mi"
-  ],
-  "source_url_title": null,
+  "distances_offered": null,
+  "source_url_title": "One moment, please...",
   "extraction_model": "thinkingmachines/inkling-2-mini",
-  "extraction_cost_usd": 0.0007491
+  "extraction_cost_usd": 0.00053445
 }

@@ -1,19 +1,17 @@
 {
-  "next_edition_date": null,
-  "distance_mi": 882,
-  "elevation_ft": 83000,
-  "registration_status": "closed",
+  "next_edition_date": "2027-09-04",
+  "distance_mi": 880,
+  "elevation_ft": 90300,
+  "registration_status": null,
   "registration_cost": null,
   "field_size": null,
-  "start_time": null,
+  "start_time": "Sunrise",
   "official_site_confirmed": true,
   "location": null,
   "aid_stations": null,
-  "cutoff_time": "September 12, 2025 (Sunset)",
-  "distances_offered": [
-    "1,420 km"
-  ],
-  "source_url_title": "Bohemian Border Bash Race",
+  "cutoff_time": "September 11, 2027 (Sunset)",
+  "distances_offered": null,
+  "source_url_title": "Bohemian Border Bash 2027",
   "extraction_model": "thinkingmachines/inkling-2-mini",
-  "extraction_cost_usd": 0.0028917
+  "extraction_cost_usd": 0.0019545375
 }

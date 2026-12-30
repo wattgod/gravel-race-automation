@@ -6,14 +6,15 @@ import copy
 import itertools
 import json
 import re
+import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 import pytest
 
 from mission_control.sequences import get_sequence
-from mission_control.sequences.planner_result import BY_BRAND
-from mission_control.services import planner_result as pr
-from mission_control.services import sequence_engine as engine
+from mission_control.sequences.planner_result import BY_BRAND, is_waiting
+from mission_control.services import lead_nurture, planner_result as pr, sequence_engine as engine, win_back
 
 OWN = "gravelgodcoaching+planner@gmail.com"
 RIDER = "rider@riders.test"
@@ -231,7 +232,7 @@ def test_until_approved_only_our_own_mailbox_can_receive(outbox):
 
 def test_reserved_addresses_and_a_missing_key_send_nothing(outbox, live, monkeypatch):
     for email in ("a@example.com", "a@mail.example.org"):
-        with pytest.raises(pr.NotSent):
+        with pytest.raises(pr.BadResult):
             send(email=email)
     monkeypatch.setattr(pr, "RESEND_API_KEY", "")
     with pytest.raises(pr.NotSent):
@@ -260,9 +261,14 @@ def test_a_refused_send_starts_nothing(outbox, live):
     with pytest.raises(pr.NotSent) as e:
         send()
     assert e.value.status == 503
+    assert not outbox.db["gg_sequence_enrollments"] and not outbox.db["gg_sequence_sends"]
+    outbox.fail = None
+    send()
+    outbox.fail = ResendRefused("bad address")
+    with pytest.raises(pr.NotSent):
+        send()
     row, = outbox.db["gg_sequence_enrollments"]
-    assert row["status"] == "paused" and row["source_data"] == {"brand": "roadielabs"}
-    assert not outbox.db["gg_sequence_sends"], "no email, so nothing that counts as one"
+    assert row["status"] == "completed", "an earlier result that did go is kept"
 
 
 def test_an_opt_out_made_during_the_send_is_kept(outbox, live, monkeypatch):
@@ -289,7 +295,8 @@ def test_an_unknown_send_is_kept_and_a_retry_cannot_double_it(outbox, live):
     held, = outbox.db["gg_sequence_sends"]
     assert held["status"] == "sending" and not held.get("resend_id")
     assert "race_slug" not in row["source_data"], "no race-date emails for someone we sent nothing"
-    assert row["status"] == "paused"
+    assert is_waiting(row)
+    assert lead_nurture.get_sync_candidates() == [], "nor any other lead work"
 
     outbox.fail = None
     assert send(request_id=REQ)["is_new"] is True
@@ -415,8 +422,39 @@ def test_our_own_test_sends_start_nothing_else(outbox):
     send(email=OWN)
     row, = outbox.db["gg_sequence_enrollments"]
     assert "race_slug" not in row["source_data"] and row["status"] == "paused"
-    pr.open_deal(OWN, "roadielabs", row["source_data"])
-    assert not outbox.db["gg_deals"]
+    assert not outbox.db["gg_deals"] and lead_nurture.get_sync_candidates() == []
+
+
+def test_a_waiting_row_does_not_hold_back_win_back():
+    lead = {"id": "e1", "sequence_id": "welcome_v1", "contact_email": RIDER, "status": "completed",
+            "source_data": {}, "enrolled_at": "2026-09-01T00:00:00+00:00"}
+    waiting = {"id": "e2", "sequence_id": BY_BRAND["roadielabs"]["id"], "contact_email": RIDER, "status": "paused",
+               "source_data": {"brand": "roadielabs"}, "enrolled_at": "2026-12-01T00:00:00+00:00"}
+
+    def picked(*rows):
+        now = datetime(2026, 12, 30, tzinfo=timezone.utc)
+        return [c["email"] for c in win_back.select_cold_leads(list(rows), [], [], set(), now)[0]]
+    assert picked(lead) == picked(lead, waiting) == [RIDER]
+    assert picked(lead, {**waiting, "status": "unsubscribed"}) == [], "an opt-out still counts"
+
+
+def test_two_claims_at_once_cannot_pass_a_cap_of_one(outbox, live, monkeypatch):
+    monkeypatch.setattr(pr, "MAX_ALL_BRANDS", 1)
+    counted = pr._recent_sends
+
+    def slow(*args):
+        n = counted(*args)
+        time.sleep(0.05)
+        return n
+    monkeypatch.setattr(pr, "_recent_sends", slow)
+
+    def claim(n):
+        try:
+            return pr._claim(f"r{n}@riders.test", "roadielabs", f"token-{n}", "s")
+        except pr.NotSent:
+            return None
+    with ThreadPoolExecutor(4) as pool:
+        assert len([c for c in pool.map(claim, range(4)) if c]) == 1
 
 
 def test_every_brand_has_its_definition():
@@ -461,7 +499,9 @@ def test_webhook_a_broken_alert_does_not_unsend(client, outbox, live, monkeypatc
     async def alert(*args, **kwargs):
         raise RuntimeError("alert broke")
     monkeypatch.setattr("mission_control.routers.webhooks._send_enrollment_alert", alert)
+    client._transport.raise_server_exceptions = False
     assert post(client).json()["sent"] is True
+    assert len(outbox.db["gg_deals"]) == 1, "the lead is saved before the answer"
 
 
 def test_webhook_opted_out_people_open_no_deal(client, outbox, live):

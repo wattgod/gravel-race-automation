@@ -26,7 +26,7 @@ which it does only when Resend returned a message id.
 | bad result, race, request id or email | 400 | 400 `{sent:false}` | That didn't send. Try again in a minute. |
 | 5 sent to this address in 24 h | 429 | 429 `{sent:false}` | That address has had five today. Try again tomorrow. |
 | Resend failed, not live yet, site-wide cap | 503 | 503 `{sent:false}` | That didn't send. Try again in a minute. |
-| Mission Control unreachable, or answered without a reason | n/a | 503, plus the existing lost-lead alert to Matti | same |
+| Any other failure except a limit | n/a | 503, plus the existing lost-lead alert to Matti | same |
 
 Worker timeout for this source: 28 s (`MC_STORAGE_TIMEOUT_MS`).
 
@@ -71,7 +71,8 @@ the visitor tries again after a failure. See "Retries".
   emails. While inactive, only our own shared mailbox (the brand's `reply_to`, any +tag) can receive.
 - One row per person per brand. It starts `paused` with no race on it, which every other email job leaves
   alone. After the email went it becomes `completed` and gets the race slug and headline time; a race on a
-  row is what starts the race-date emails. Our own mailbox's row stays paused with no race.
+  row is what starts the race-date emails. Our own mailbox's row stays paused with no race. While a row is
+  waiting (`sequences/planner_result.is_waiting`) it is not a lead and holds nothing else back.
 - `next_send_at` is always null, so the 15-minute job never sends one. If a dashboard reset or resume
   requeues a row, the engine closes it unsent, and `resend_first_step` refuses it.
 - Repeat submissions update the race and send again. They never change a status of `unsubscribed` and
@@ -91,7 +92,8 @@ the visitor tries again after a failure. See "Retries".
 The send token is a hash of request id, address, race and result. It is the row's `reply_token` and
 Resend's idempotency key, so the same request is the same email and Resend sends it once in 24 hours.
 
-- Resend refused (4xx except 409): nothing went. The claim is deleted.
+- Resend refused (4xx except 409): nothing went. The claim is deleted, and the person's row too if it was
+  only waiting on this one and nobody has opted out on it meanwhile.
 - No answer, 5xx or 409: unknown. The claim stays as `sending`. The page says it did not send; trying again
   uses the same claim and key, so it cannot go twice. After 23 hours the claim is not retried, because
   Resend forgets keys after 24.

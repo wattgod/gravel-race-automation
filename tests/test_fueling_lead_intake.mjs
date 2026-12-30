@@ -1026,8 +1026,8 @@ test('planner_result: the address cap has its own message', async () => {
 test('planner_result: Mission Control down or broken is a failure and alerts the owner', async () => {
   const alertEnv = { ...PLANNER_ENV, RESEND_API_KEY: 'k', NOTIFICATION_EMAIL: 'owner@owner.test' };
   const lost = [
-    () => { throw new Error('down'); }, mcJson(500, {}), mcJson(401, { detail: 'Invalid secret' }), mcJson(404, {}),
-    () => new Response('upstream unavailable', { status: 503 }),
+    () => { throw new Error('down'); }, mcJson(500, {}), mcJson(401, { detail: 'Invalid secret' }),
+    () => new Response('upstream unavailable', { status: 503 }), mcJson(503, { detail: 'no Resend key' }),
   ];
   for (const reply of lost) {
     const { response, body, requests } = await postPlanner(reply, PLANNER, alertEnv);

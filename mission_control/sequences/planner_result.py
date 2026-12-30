@@ -29,3 +29,11 @@ ROAD = _definition("road_planner_result_v1", "Roadie Labs", "roadielabs", "road_
 XC = _definition("xc_planner_result_v1", "XC Ski Labs", "xcskilabs", "xc_planner_result")
 
 BY_BRAND = {s["brand"]: s for s in (GG, ROAD, XC)}
+_IDS = {s["id"] for s in BY_BRAND.values()}
+
+
+def is_waiting(enrollment: dict) -> bool:
+    """A planner row whose email has not gone (or went to our own mailbox).
+    Not a lead, and not a reason to hold back that person's other emails."""
+    return (enrollment.get("sequence_id") in _IDS and enrollment.get("status") == "paused"
+            and "planner_time" not in (enrollment.get("source_data") or {}))

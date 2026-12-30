@@ -1025,6 +1025,7 @@ async function sendPlannerResult(env, data, origin) {
   }
   if (!env.MC_WEBHOOK_URL) {
     console.error('Planner result NOT sent: MC_WEBHOOK_URL is unset');
+    await alertLeadNotSaved(env, data, 'planner_result', 0);
     return fail(503);
   }
   let status = 0;
@@ -1059,12 +1060,8 @@ async function sendPlannerResult(env, data, origin) {
   console.error('Planner result NOT sent:', { brand: data.brand, status, reason: body && body.detail });
   if (status === 429 && body && body.detail === 'address cap') return fail(429, PLANNER_CAPPED);
   if (status === 400) return fail(400);
-  // Mission Control says why when it chooses not to send. Any other answer
-  // means it never got the address, which then exists nowhere else.
-  const refused = status === 429 || (status === 503 && body && typeof body.detail === 'string');
-  if (!refused) {
-    await alertLeadNotSaved(env, data, 'planner_result', status);
-  }
+  // Unless that was a limit, someone asked for their result and did not get it.
+  if (status !== 429) await alertLeadNotSaved(env, data, 'planner_result', status);
   return fail(503);
 }
 

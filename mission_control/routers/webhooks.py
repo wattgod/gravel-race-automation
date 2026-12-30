@@ -765,21 +765,13 @@ async def planner_result_webhook(
         logger.warning("planner result not sent (%s): %s", brand, e)
         raise HTTPException(status_code=e.status, detail=str(e))
 
-    background.add_task(_after_planner_result, email, brand, sent)
+    # The email and the lead record are done; these two can wait for the answer.
+    if sent["is_new"]:
+        background.add_task(_send_enrollment_alert, email, "", brand, "planner_result",
+                            sent["source_data"], [sent["sequence_id"]])
+    background.add_task(db.log_action, "subscriber_received", "webhook", email,
+                        f"Brand: {brand}, source: planner_result, result sent")
     return {"status": "ok", "sent": True}
-
-
-async def _after_planner_result(email: str, brand: str, sent: dict) -> None:
-    """The lead records and Matti's alert, once the visitor has their answer."""
-    try:
-        db.log_action("subscriber_received", "webhook", email,
-                      f"Brand: {brand}, source: planner_result, result sent")
-        if sent["is_new"] and not planner_result.is_own_mailbox(email, brand):
-            planner_result.open_deal(email, brand, sent["source_data"])
-            await _send_enrollment_alert(email, "", brand, "planner_result", sent["source_data"],
-                                         [sent["sequence_id"]])
-    except Exception:
-        logger.exception("planner result sent; the follow-on record or alert failed")
 
 
 def _pickem_merge(existing: dict, new: dict) -> dict:

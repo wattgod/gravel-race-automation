@@ -18,6 +18,7 @@ import hashlib
 import json
 import logging
 import re
+import threading
 import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -26,7 +27,7 @@ from pathlib import Path
 
 from mission_control import supabase_client as db
 from mission_control.config import BRAND_SEQUENCE_SENDERS, BRAND_SITE_URLS, RESEND_API_KEY
-from mission_control.sequences.planner_result import BY_BRAND
+from mission_control.sequences.planner_result import BY_BRAND, is_waiting
 from mission_control.services import race_countdown, sequence_engine as engine
 
 logger = logging.getLogger(__name__)
@@ -41,7 +42,7 @@ MAX_ALL_BRANDS = 200     # per 24 hours, across every address
 _WINDOW = timedelta(hours=24)
 _RETRY_FOR = timedelta(hours=23)  # Resend forgets an idempotency key after 24
 _MARKER = "<!--PLANNER_RESULT-->"
-_send_lock = asyncio.Lock()
+_claim_lock = threading.Lock()
 
 
 class BadResult(ValueError):
@@ -325,7 +326,22 @@ def _claim(email: str, brand: str, token: str, subject: str) -> tuple[dict, dict
     """(the person's planner row, the send row, was that send row already here).
 
     The planner row starts "paused" with no race on it. Every other email job
-    leaves it alone until _record says the email went."""
+    leaves it alone until _record says the email went. One claim at a time, so
+    a burst cannot slip past a cap."""
+    with _claim_lock:
+        return _claim_one(email, brand, token, subject)
+
+
+def _drop(row: dict, send: dict) -> None:
+    """Resend refused, so there was no email. The person's row goes too when it
+    was only waiting on this one; an opt-out made meanwhile changed its status,
+    and then it stays."""
+    db.delete("gg_sequence_sends", {"id": send["id"]})
+    if is_waiting(row) and not db.select("gg_sequence_sends", match={"enrollment_id": row["id"]}):
+        db.delete("gg_sequence_enrollments", {"id": row["id"], "status": "paused"})
+
+
+def _claim_one(email: str, brand: str, token: str, subject: str) -> tuple[dict, dict, bool]:
     seq = BY_BRAND[brand]
     send = db.select_one("gg_sequence_sends", match={"reply_token": token})
     if send:
@@ -358,9 +374,9 @@ def _record(row: dict, send: dict, resend_id: str, html: str, new_data: dict, ow
 
     Weight and FTP are not kept. The row is read again so an opt-out made
     meanwhile survives, and only a row still waiting on its first email changes
-    status. Our own test sends keep no race and stay paused, so they start
-    nothing else. The send is marked last: if any of this fails, asking again
-    gets the same id from Resend and finishes the job."""
+    status. Our own test sends keep no race or time and stay paused, so they
+    start nothing else. The send is marked last: if any of this fails, asking
+    again gets the same id from Resend and finishes the job."""
     from mission_control.services.lead_nurture import classify_question
 
     now = db.select_one("gg_sequence_enrollments", match={"id": row["id"]}) or row
@@ -368,7 +384,9 @@ def _record(row: dict, send: dict, resend_id: str, html: str, new_data: dict, ow
     data = {**before, **new_data}
     if own:
         data.pop("race_slug", None)
-    if not own and "planner_time" not in before:
+        data.pop("planner_time", None)
+    elif "planner_time" not in before:
+        open_deal(email=row["contact_email"], brand=new_data["brand"], source_data=data)
         db.update("gg_sequence_enrollments",
                   {"status": "completed", "completed_at": datetime.now(timezone.utc).isoformat()},
                   {"id": row["id"], "status": "paused"})
@@ -392,7 +410,7 @@ async def deliver(email: str, brand: str, race_slug, raw_result, request_id) -> 
 
     domain = email.rpartition("@")[2].strip().lower().rstrip(".")
     if any(domain == base or domain.endswith("." + base) for base in engine._RESERVED_RECIPIENT_DOMAINS):
-        raise NotSent("reserved example address")
+        raise BadResult("reserved example address")
     seq = BY_BRAND[brand]
     own = is_own_mailbox(email, brand)
     if not seq["active"] and not own:
@@ -405,9 +423,7 @@ async def deliver(email: str, brand: str, race_slug, raw_result, request_id) -> 
     result = await asyncio.to_thread(use_page_names, result, brand, slug)
     subject, html = build_email(result, brand, slug, name, email)
 
-    # One at a time while counting and claiming, so a burst cannot slip past a cap.
-    async with _send_lock:
-        row, send, seen = await asyncio.to_thread(_claim, email, brand, token, subject)
+    row, send, seen = await asyncio.to_thread(_claim, email, brand, token, subject)
     source_data = row.get("source_data") or {}
     if send.get("resend_id"):
         return {"sequence_id": seq["id"], "source_data": source_data, "is_new": False}
@@ -424,18 +440,21 @@ async def deliver(email: str, brand: str, race_slug, raw_result, request_id) -> 
         # Refused: drop the claim, there was no email. Unknown: keep it, so it
         # counts towards the cap and a retry picks it up.
         if _surely_not_sent(e) and not seen:
-            db.delete("gg_sequence_sends", {"id": send["id"]})
-        db.log_action("sequence_send_error", "enrollment", str(row["id"]), f"planner result: {e}"[:500])
+            await asyncio.to_thread(_drop, row, send)
+        await asyncio.to_thread(
+            db.log_action, "sequence_send_error", "enrollment", str(row["id"]), f"planner result: {e}"[:500])
         raise NotSent("send failed") from e
 
     # It went. A failed bookkeeping write must not turn that into "not sent".
-    is_new = "planner_time" not in source_data
-    try:
-        source_data = await asyncio.to_thread(
-            _record, row, send, resend_id, html,
-            {"brand": brand, "race_name": name, "race_slug": slug, "planner_time": headline}, own)
-    except Exception:
-        logger.exception("planner result sent but not fully recorded (%s)", resend_id)
+    is_new = not own and "planner_time" not in source_data
+    new_data = {"brand": brand, "race_name": name, "race_slug": slug, "planner_time": headline}
+    for tries_left in (1, 0):
+        try:
+            source_data = await asyncio.to_thread(_record, row, send, resend_id, html, new_data, own)
+            break
+        except Exception:
+            logger.exception("planner result sent but not fully recorded (%s), tries left %d", resend_id, tries_left)
+            source_data = {**source_data, **new_data}
     return {"sequence_id": seq["id"], "source_data": source_data, "is_new": is_new}
 
 

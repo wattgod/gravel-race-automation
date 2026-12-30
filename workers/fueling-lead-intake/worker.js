@@ -11,7 +11,7 @@
  * tagged on the Mission Control payload and the notification email
  * subject/sender so road leads are distinguishable in the shared inbox.
  *
- * Handles 18 capture sources:
+ * Handles 19 capture sources:
  *   - exit_intent:        email only (race profile exit popup)
  *   - race_profile:       email + race context (prep kit CTA)
  *   - prep_kit_gate:      email + race context (content unlock)
@@ -34,6 +34,9 @@
  *   - plan_intake:        a custom-plan questionnaire (xcskilabs.com/questionnaire/): goal_answers +
  *                         race context. A lead, but no automated email: Mission Control stores it,
  *                         alerts Matti, and he replies personally. Storage-required.
+ *   - planner_result:     email + race context + the visitor's own race-planner result. Mission
+ *                         Control emails it to them inside this request; the page is told
+ *                         {sent:true} only when it went (docs/specs/planner-result-email.md).
  *
  * Transactional sources (not leads, never marketed to):
  *   - athlete_review:     a coached athlete's season review (goal_answers + athlete tag)
@@ -56,7 +59,7 @@ const DISPOSABLE_DOMAINS = [
   'yopmail.com', 'temp-mail.org', 'getnada.com', 'mohmal.com'
 ];
 
-const KNOWN_SOURCES = ['exit_intent', 'race_profile', 'prep_kit_gate', 'race_quiz', 'quiz_shared', 'tire_guide', 'race_review', 'state_hub', 'date_reminder', 'race_plan_ladder', 'training_guide', 'bikepacking_guide', 'race_watch', 'gravel_tv_subscribe', 'gravel_weekly_subscribe', 'newsletter_subscribe', 'goal_2027', 'athlete_review', 'athlete_exit', 'plan_debrief', 'plan_intake'];
+const KNOWN_SOURCES = ['exit_intent', 'race_profile', 'prep_kit_gate', 'race_quiz', 'quiz_shared', 'tire_guide', 'race_review', 'state_hub', 'date_reminder', 'race_plan_ladder', 'training_guide', 'bikepacking_guide', 'race_watch', 'gravel_tv_subscribe', 'gravel_weekly_subscribe', 'newsletter_subscribe', 'goal_2027', 'athlete_review', 'athlete_exit', 'plan_debrief', 'plan_intake', 'planner_result'];
 
 // Sources whose questionnaire answers ride along as goal_answers.
 const ANSWER_SOURCES = ['goal_2027', 'athlete_review', 'athlete_exit', 'plan_debrief', 'plan_intake'];
@@ -181,6 +184,10 @@ export default {
       return jsonResponse({ error: validation.error }, 400, origin);
     }
 
+    // A planner result is an email the visitor is waiting for, not a lead to
+    // file: its answer depends on the send, so it never reaches the code below.
+    if (source === 'planner_result') return sendPlannerResult(env, data, origin);
+
     // Without Mission Control there is nowhere to store a questionnaire's
     // answers. Say so before anything else goes out (no alert for answers
     // that were never kept), so the page keeps the draft and shows an error
@@ -296,7 +303,7 @@ const BRAND_LABELS = { gravelgod: 'Gravel God', roadielabs: 'Roadie Labs', xcski
 const SUPPORTED_BRANDS = Object.keys(BRAND_LABELS);
 // Sources whose page must also name its brand explicitly (it must still match
 // the Origin). Mission Control refuses a missing brand from every source.
-const BRAND_REQUIRED = ['plan_intake', 'newsletter_subscribe'];
+const BRAND_REQUIRED = ['plan_intake', 'newsletter_subscribe', 'planner_result'];
 // Which brand each site is. Keyed by hostname so www and apex agree.
 const ORIGIN_BRANDS = {
   'gravelgodcycling.com': 'gravelgod',
@@ -1001,6 +1008,62 @@ const STORAGE_REQUIRED = ['goal_2027', 'athlete_review', 'athlete_exit', 'plan_d
 const MC_TIMEOUT_MS = 8000;
 const MC_STORAGE_TIMEOUT_MS = 28000;
 const RESEND_TIMEOUT_MS = 8000;
+
+// The biggest real result (a 40-hour table) is about 2 KB.
+const PLANNER_RESULT_MAX_CHARS = 8000;
+const PLANNER_NOT_SENT = "That didn't send. Try again in a minute.";
+const PLANNER_CAPPED = 'That address has had five today. Try again tomorrow.';
+
+// Mission Control checks every value, builds the email and sends it. 200 with
+// sent:true is the only answer that means it went; the page trusts nothing else.
+async function sendPlannerResult(env, data, origin) {
+  const fail = (status, error = PLANNER_NOT_SENT) => jsonResponse({ sent: false, error }, status, origin);
+  const result = data.planner_result;
+  if (!result || typeof result !== 'object' || Array.isArray(result)
+      || JSON.stringify(result).length > PLANNER_RESULT_MAX_CHARS) {
+    return fail(400);
+  }
+  if (!env.MC_WEBHOOK_URL) {
+    console.error('Planner result NOT sent: MC_WEBHOOK_URL is unset');
+    await alertLeadNotSaved(env, data, 'planner_result', 0);
+    return fail(503);
+  }
+  let status = 0;
+  let body = {};
+  try {
+    const resp = await fetch(`${env.MC_WEBHOOK_URL}/webhooks/planner-result`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${env.MC_WEBHOOK_SECRET || ''}`,
+      },
+      body: JSON.stringify({
+        email: data.email,
+        brand: data.brand,
+        race_slug: data.race_slug || '',
+        planner_result: result,
+        // The page reuses this when the visitor tries again, so a send we never
+        // heard back about cannot go out twice.
+        request_id: data.request_id || '',
+      }),
+      signal: AbortSignal.timeout(MC_STORAGE_TIMEOUT_MS),
+    });
+    status = resp.status;
+    body = await resp.json().catch(() => ({}));
+    if (resp.ok && body && body.sent === true) {
+      console.log('Planner result sent:', { brand: data.brand, race_slug: data.race_slug || '' });
+      return jsonResponse({ success: true, sent: true }, 200, origin);
+    }
+  } catch (error) {
+    console.error('Planner result: Mission Control unreachable:', error);
+  }
+  console.error('Planner result NOT sent:', { brand: data.brand, status, reason: body && body.detail });
+  if (status === 429 && body && body.detail === 'address cap') return fail(429, PLANNER_CAPPED);
+  if (status === 400) return fail(400);
+  // Unless that was a limit, someone asked for their result and did not get it.
+  if (status !== 429) await alertLeadNotSaved(env, data, 'planner_result', status);
+  return fail(503);
+}
 
 async function notifyMissionControl(env, data, source) {
   try {

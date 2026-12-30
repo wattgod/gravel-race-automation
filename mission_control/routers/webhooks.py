@@ -8,13 +8,13 @@ import secrets
 import time
 from collections import defaultdict
 
-from fastapi import APIRouter, Header, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Header, Request
 
 from mission_control.config import BRAND_SITE_URLS, MC_PUBLIC_URL, WEBHOOK_SECRET
 from mission_control import supabase_client as db
 from mission_control.sequences import get_sequences_for_trigger
 from mission_control.services.athlete_exit import exit_source_data, next_actions
-from mission_control.services import plan_debrief
+from mission_control.services import plan_debrief, planner_result
 from mission_control.services.sequence_engine import enroll, record_event, resend_first_step
 
 logger = logging.getLogger(__name__)
@@ -731,6 +731,47 @@ async def subscriber_webhook(
     if source_data.get("poster_token"):
         response["poster_token"] = source_data["poster_token"]
     return response
+
+
+@router.post("/planner-result")
+async def planner_result_webhook(
+    request: Request, background: BackgroundTasks, authorization: str = Header(""),
+):
+    """Email a visitor the race-planner result on their screen, now.
+
+    Payload: { email, brand, race_slug, planner_result, request_id }
+    (docs/specs/planner-result-email.md). Only 200 means the email was accepted
+    for delivery. The same request_id again never sends a second one.
+    """
+    _check_rate_limit(request)
+    _require_webhook_secret(authorization)
+
+    body = await request.json()
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=400, detail="Invalid payload")
+    email = _validate_email(str(body.get("email") or ""))
+    brand = body.get("brand")
+    if not isinstance(brand, str) or brand.lower() not in _SUPPORTED_BRANDS:
+        raise HTTPException(status_code=400, detail="Unknown brand")
+    brand = brand.lower()
+
+    try:
+        sent = await planner_result.deliver(
+            email, brand, body.get("race_slug"), body.get("planner_result"), body.get("request_id"))
+    except planner_result.BadResult as e:
+        logger.warning("planner result refused (%s): %s", brand, e)
+        raise HTTPException(status_code=400, detail=f"Invalid planner result: {e}")
+    except planner_result.NotSent as e:
+        logger.warning("planner result not sent (%s): %s", brand, e)
+        raise HTTPException(status_code=e.status, detail=str(e))
+
+    # The email and the lead record are done; these two can wait for the answer.
+    if sent["is_new"]:
+        background.add_task(_send_enrollment_alert, email, "", brand, "planner_result",
+                            sent["source_data"], [sent["sequence_id"]])
+    background.add_task(db.log_action, "subscriber_received", "webhook", email,
+                        f"Brand: {brand}, source: planner_result, result sent")
+    return {"status": "ok", "sent": True}
 
 
 def _pickem_merge(existing: dict, new: dict) -> dict:

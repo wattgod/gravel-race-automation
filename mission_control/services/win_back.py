@@ -44,6 +44,7 @@ from datetime import date, datetime, timedelta, timezone
 from mission_control import config
 from mission_control import supabase_client as db
 from mission_control.sequences import get_sequence, sequence_brand
+from mission_control.sequences.planner_result import is_waiting
 from mission_control.services.race_countdown import (
     _MAX_ERRORS_PER_RUN,
     _NOT_LEAD_SOURCES,
@@ -131,7 +132,7 @@ def select_cold_leads(
 
     for e in enrollments:
         key = _norm(e.get("contact_email"))
-        if not key:
+        if not key or is_waiting(e):
             continue
         c = contact(key)
         c["email"] = c["email"] or e.get("contact_email")

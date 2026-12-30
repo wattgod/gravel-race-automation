@@ -32,6 +32,7 @@ from email.utils import parseaddr
 
 from mission_control import supabase_client as db
 from mission_control.sequences import get_sequence
+from mission_control.sequences.planner_result import is_waiting
 
 try:
     from scripts import jev_client
@@ -374,7 +375,7 @@ def get_sync_candidates(limit: int = 500) -> list[dict]:
     }
     for enrollment in db.select("gg_sequence_enrollments", limit=limit):
         email = normalize_email(enrollment.get("contact_email", ""))
-        if not email or email in converted_emails:
+        if not email or email in converted_emails or is_waiting(enrollment):
             continue
         seq = get_sequence(enrollment.get("sequence_id", "")) or {}
         if seq.get("trigger") in _POST_PURCHASE_TRIGGERS:

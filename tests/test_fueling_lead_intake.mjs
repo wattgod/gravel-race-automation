@@ -957,3 +957,114 @@ test('newsletter_subscribe MC 500: the lost-lead alert fires with the Roadie bra
     assert.ok(alerts[0].body.text.includes(want), `alert body lacks ${want}`);
   }
 });
+
+// --- planner_result: the page may say "Sent" only when Mission Control did ---
+
+const PLANNER = {
+  email: 'rider@riders.test',
+  source: 'planner_result',
+  brand: 'roadielabs',
+  race_slug: 'letape-du-tour',
+  race_name: 'Free words the email must not carry',
+  request_id: '3f2a9c1e-7a55-4f0b-9a35-0d9b7a1c2e44',
+  planner_result: { kind: 'road', finish_time: '5h 12m', avg_speed: '17.3 mph', climb_power: '225 W · 3.13 W/kg' },
+};
+const PLANNER_ENV = {
+  ...env,
+  MC_WEBHOOK_URL: 'https://mission-control.example.test',
+  MC_WEBHOOK_SECRET: 'test-secret',
+};
+
+async function postPlanner(mcReply, payload = PLANNER, workerEnv = PLANNER_ENV, origin = undefined) {
+  const originalFetch = globalThis.fetch;
+  const requests = [];
+  globalThis.fetch = async (url, options) => {
+    requests.push({ url, options });
+    if (String(url).includes('mission-control')) return mcReply();
+    return new Response('{"id":"alert"}', { status: 200 });
+  };
+  try {
+    const response = await worker.fetch(intakeRequest(payload, origin), workerEnv);
+    return { response, body: await response.json(), requests };
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+}
+const mcJson = (status, body) => () => new Response(JSON.stringify(body), { status });
+
+test('planner_result: 200 sent:true only when Mission Control sent it', async () => {
+  const { response, body, requests } = await postPlanner(mcJson(200, { status: 'ok', sent: true }));
+  assert.equal(response.status, 200);
+  assert.deepEqual(body, { success: true, sent: true });
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].url, 'https://mission-control.example.test/webhooks/planner-result');
+  assert.equal(requests[0].options.headers.Authorization, 'Bearer test-secret');
+  assert.deepEqual(JSON.parse(requests[0].options.body), {
+    email: PLANNER.email,
+    brand: 'roadielabs',
+    race_slug: 'letape-du-tour',
+    planner_result: PLANNER.planner_result,
+    request_id: PLANNER.request_id,
+  });
+});
+
+test('planner_result: a 200 that does not say sent is a failure', async () => {
+  for (const reply of [mcJson(200, { status: 'ok' }), mcJson(200, { sent: 'true' }), () => new Response('ok', { status: 200 })]) {
+    const { response, body } = await postPlanner(reply);
+    assert.equal(response.status, 503);
+    assert.equal(body.sent, false);
+    assert.equal(body.success, undefined);
+  }
+});
+
+test('planner_result: the address cap has its own message', async () => {
+  const { response, body } = await postPlanner(mcJson(429, { detail: 'address cap' }));
+  assert.equal(response.status, 429);
+  assert.deepEqual(body, { sent: false, error: 'That address has had five today. Try again tomorrow.' });
+});
+
+test('planner_result: Mission Control down or broken is a failure and alerts the owner', async () => {
+  const alertEnv = { ...PLANNER_ENV, RESEND_API_KEY: 'k', NOTIFICATION_EMAIL: 'owner@owner.test' };
+  const lost = [
+    () => { throw new Error('down'); }, mcJson(500, {}), mcJson(401, { detail: 'Invalid secret' }),
+    () => new Response('upstream unavailable', { status: 503 }), mcJson(503, { detail: 'no Resend key' }),
+  ];
+  for (const reply of lost) {
+    const { response, body, requests } = await postPlanner(reply, PLANNER, alertEnv);
+    assert.equal(response.status, 503);
+    assert.equal(body.sent, false);
+    assert.equal(requests.length, 2);
+    assert.match(requests[1].url, /resend/);
+  }
+});
+
+test('planner_result: not live yet is a failure without an owner alert', async () => {
+  const alertEnv = { ...PLANNER_ENV, RESEND_API_KEY: 'k', NOTIFICATION_EMAIL: 'owner@owner.test' };
+  const { response, requests } = await postPlanner(mcJson(503, { detail: 'not switched on yet' }), PLANNER, alertEnv);
+  assert.equal(response.status, 503);
+  assert.equal(requests.length, 1);
+});
+
+test('planner_result: a missing or oversized result never reaches Mission Control', async () => {
+  for (const planner_result of [undefined, null, 'x', [], { kind: 'road', pad: 'x'.repeat(9000) }]) {
+    const { response, body, requests } = await postPlanner(mcJson(200, { sent: true }), { ...PLANNER, planner_result });
+    assert.equal(response.status, 400);
+    assert.equal(body.sent, false);
+    assert.equal(requests.length, 0);
+  }
+});
+
+test('planner_result: the page must name its own brand', async () => {
+  for (const brand of [undefined, 'gravelgod']) {
+    const { response, requests } = await postPlanner(
+      mcJson(200, { sent: true }), { ...PLANNER, brand }, PLANNER_ENV, 'https://roadielabs.com');
+    assert.equal(response.status, 400);
+    assert.equal(requests.length, 0);
+  }
+});
+
+test('planner_result: Mission Control unset is a failure', async () => {
+  const { response, body } = await postPlanner(mcJson(200, { sent: true }), PLANNER, env);
+  assert.equal(response.status, 503);
+  assert.equal(body.sent, false);
+});

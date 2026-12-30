@@ -33,6 +33,11 @@ from mission_control.sequences.athlete_exit import (
     XC as xc_athlete_exit,
 )
 from mission_control.sequences.plan_debrief import GG as plan_debrief, ROAD as road_plan_debrief
+from mission_control.sequences.planner_result import (
+    GG as planner_result,
+    ROAD as road_planner_result,
+    XC as xc_planner_result,
+)
 from mission_control.sequences.goal_2027 import (
     GG as goal_2027,
     ROAD as road_goal_2027,
@@ -77,6 +82,9 @@ SEQUENCES: dict[str, dict] = {
     xc_athlete_exit["id"]: xc_athlete_exit,
     plan_debrief["id"]: plan_debrief,
     road_plan_debrief["id"]: road_plan_debrief,
+    planner_result["id"]: planner_result,
+    road_planner_result["id"]: road_planner_result,
+    xc_planner_result["id"]: xc_planner_result,
 }
 
 

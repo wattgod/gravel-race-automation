@@ -218,7 +218,9 @@ def test_email_box_sends_the_result_on_screen(site):
         # New numbers: the typed address stays, the old "Sent" goes, and the
         # next send is a new request in the units now on screen.
         box.locator("input[name=email]").fill("rider@riders.test")
-        page.locator(q('.gg-planner-units button:has-text("km")')).first.click()
+        page.evaluate("s => document.querySelector(s).focus()", q(".gg-planner-mail input[name=email]"))
+        page.evaluate("s => [...document.querySelectorAll(s)].find(b => /km/.test(b.textContent)).click()", q(".gg-planner-units button"))
+        assert page.evaluate("document.activeElement.name") == "email", "a new result must not interrupt typing"
         assert box.locator("input[name=email]").input_value() == "rider@riders.test"
         assert said.text_content() == ""
         answers.append((200, {"sent": True}))

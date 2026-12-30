@@ -221,6 +221,7 @@
   /* ---------- result ---------- */
   function render(m) {
     stopAnim(); dropMap();
+    var typing = mail && mail.card.contains(document.activeElement) ? document.activeElement : null;
     out.hidden = false; out.removeAttribute("aria-busy"); clear(out);
     var stops = rider().stops;
     var lo = Math.min(m.fast, m.slow), hi = Math.max(m.fast, m.slow);
@@ -247,6 +248,7 @@
     if (geo) out.appendChild(mapCard(m));
     out.appendChild(fuelCard(m, stops));
     out.appendChild(mailCard(m, stops));
+    if (typing) typing.focus({ preventScroll: true });
     out.appendChild(rowsCard(m));
     if (cfg.offer) out.appendChild(offerCard(m));
     out.appendChild(finePrint(m));
@@ -681,8 +683,11 @@
         .then(function (resp) { return resp.json().catch(function () { return {}; }).then(function (d) { return { ok: resp.ok, d: d || {} }; }); })
         .then(function (res) {
           if (!res.ok || res.d.sent !== true) { said.textContent = res.d.error || "That didn't send. Try again in a minute."; return; }
-          said.textContent = "Sent. Check your inbox shortly.";
-          asked = ""; email.value = "";
+          /* They may have run new numbers or typed another address meanwhile. */
+          said.textContent = JSON.stringify(box.result) === JSON.stringify(body.planner_result)
+            ? "Sent. Check your inbox shortly." : "Sent, with the numbers from before you changed them.";
+          asked = "";
+          if (email.value.trim() === to) email.value = "";
           if (typeof gtag === "function") gtag("event", "lead_capture", { lead_source: "planner_result", brand: "gravelgod", race_slug: cfg.slug });
         })
         .catch(function () { said.textContent = "Network error. Please try again."; })

@@ -97,6 +97,7 @@ class TestKitRouting:
         assert not [r for r in fake_db.store["gg_audit_log"] if r["action"] == "lead_unrouted"]
         assert not any("[UNROUTED]" in s for s in alerts)
         rows = {e["sequence_id"]: e for e in fake_db.store["gg_sequence_enrollments"]}
+        assert rows["xc_nurture_v1"]["variant"] == "B"
         assert rows["xc_kit_delivery_v1"]["source_data"]["prep_kit_url"] == (
             "https://xcskilabs.com/race/american-birkebeiner/prep-kit/")
 
@@ -104,14 +105,14 @@ class TestKitRouting:
         resp = self._post(client, "roadielabs", "road-kit@example.com", "mallorca-312", "Mallorca 312")
         assert set(resp.json()["enrolled"]) == {"road_nurture_v1", "road_kit_delivery_v1"}
         rows = {e["sequence_id"]: e for e in fake_db.store["gg_sequence_enrollments"]}
-        assert rows["road_nurture_v1"]["variant"] == "B"
+        assert rows["road_nurture_v1"]["variant"] == "C"
         assert rows["road_kit_delivery_v1"]["variant"] == "B"
 
     def test_gravel_kit_lead_gets_the_endure_variant(self, client, fake_db):
         resp = self._post(client, "gravelgod", "gg-kit@example.com", "unbound-200", "Unbound 200")
         assert set(resp.json()["enrolled"]) == {"nurture_v1", "kit_delivery_v1"}
         rows = {e["sequence_id"]: e for e in fake_db.store["gg_sequence_enrollments"]}
-        assert rows["nurture_v1"]["variant"] == "D"
+        assert rows["nurture_v1"]["variant"] == "E"
 
     def test_each_brand_has_exactly_one_kit_pair(self):
         for brand, pair in (("gravelgod", {"nurture_v1", "kit_delivery_v1"}),
@@ -125,15 +126,15 @@ class TestKitRouting:
         assert len(self._post(client, "xcskilabs", "xc-twice@example.com").json()["enrolled"]) == 2
         assert self._post(client, "xcskilabs", "xc-twice@example.com").json()["enrolled"] == []
 
-    def test_xc_kit_templates_carry_no_endure_or_plan_pitch(self):
+    def test_xc_kit_delivery_and_checkin_stay_clean_while_diag_links_endure(self):
         from pathlib import Path
         tpl_dir = Path(__file__).resolve().parent.parent / "templates" / "emails" / "sequences"
-        for seq_id in ("xc_nurture_v1", "xc_kit_delivery_v1"):
-            for variant in SEQUENCES[seq_id]["variants"].values():
-                for step in variant["steps"]:
-                    src = (tpl_dir / f"{step['template']}.html").read_text().lower()
-                    assert "endure" not in src and "questionnaire" not in src
-                    assert "plan" not in src, step["template"]
+        for tpl in ("xc_prep_kit_delivery", "xc_prep_checkin", "xc_kit_worry"):
+            src = (tpl_dir / f"{tpl}.html").read_text().lower()
+            assert "endure" not in src and "questionnaire" not in src, tpl
+        for tpl in ("xc_diag_system", "xc_diag_fueling", "xc_diag_boundaries"):
+            src = (tpl_dir / f"{tpl}.html").read_text()
+            assert "{endure_plan_url}" in src and "{endure_trial_terms}" in src, tpl
 
 
 class TestBrandSenders:
@@ -212,7 +213,10 @@ class TestConditionalPersonalization:
                         "road_prep_variables",
                         "kit_endure_plan", "kit_worry",
                         "road_prep_kit_delivery_notes", "road_kit_endure_plan", "road_kit_worry",
-                        "xc_prep_kit_delivery", "xc_prep_checkin")
+                        "xc_prep_kit_delivery", "xc_prep_checkin",
+                        "gg_diag_system", "gg_diag_fueling", "gg_diag_boundaries",
+                        "road_diag_system", "road_diag_fueling", "road_diag_boundaries",
+                        "xc_diag_system", "xc_diag_fueling", "xc_diag_boundaries", "xc_kit_worry")
 
     def test_all_race_conditional_templates_render_both_branches(self):
         for tpl in self.RACE_CONDITIONAL:

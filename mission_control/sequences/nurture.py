@@ -65,16 +65,28 @@ _STEPS_ENDURE = [
     {"delay_days": 11, "template": "kit_worry", "subject": "the part that worries you"},
 ]
 
+_STEPS_DIAGNOSTIC = [
+    {"delay_days": 2, "template": "kit_checkin_pilot", "subject": "how'd the prep kit land?"},
+    {"delay_days": 4, "template": "gg_diag_system", "subject": "move Tuesday's ride, watch the week adjust",
+     "race_premise": "upcoming", "requires": "endure_plan_url"},
+    {"delay_days": 7, "template": "gg_diag_fueling", "subject": "what two weeks of quiet under-eating looks like",
+     "race_premise": "upcoming", "requires": "endure_plan_url"},
+    {"delay_days": 10, "template": "gg_diag_boundaries", "subject": "what Endure Labs does not do",
+     "race_premise": "upcoming", "requires": "endure_plan_url"},
+    {"delay_days": 12, "template": "kit_worry", "subject": "the part that worries you"},
+]
+
 SEQUENCE = {
     "id": "nurture_v1",
     "name": "Lead Nurture",
-    "description": "Prep-kit leads — kit check-in, the Endure season offer, one question (variant D, 100%; C in flight).",
+    "description": "Prep-kit leads — check-in, connected-system Endure diagnostic track, closing question (variant E, 100%; C/D in flight).",
     "trigger": "prep_kit_download",
     "active": True,
     "variants": {
         "A": {"weight": 0, "name": "Anti-funnel (retired, in-flight only)", "steps": _STEPS},
         "B": {"weight": 0, "name": "Legacy slot (same steps)", "steps": _STEPS},
         "C": {"weight": 0, "name": "Kit pitch pilot (retired, in-flight only)", "steps": _STEPS_PILOT},
-        "D": {"weight": 100, "name": "Kit Endure offer", "steps": _STEPS_ENDURE},
+        "D": {"weight": 0, "name": "Kit Endure offer (retired, in-flight only)", "steps": _STEPS_ENDURE},
+        "E": {"weight": 100, "name": "Diagnostic Endure track", "steps": _STEPS_DIAGNOSTIC},
     },
 }

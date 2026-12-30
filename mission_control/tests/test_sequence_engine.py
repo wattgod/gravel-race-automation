@@ -1317,11 +1317,14 @@ class TestKitPitchPilot:
         assert [s["template"] for s in v["A"]["steps"]] == ["race_prep_tips"]
         assert [s["template"] for s in v["C"]["steps"]] == ["kit_checkin_pilot", "kit_pitch", "kit_followup"]
         assert [s["delay_days"] for s in v["C"]["steps"]] == [2, 7, 11]
-        # D is the track since 2026-11-22 (the Endure offer); A, B and C
+        # E is the active track (Diagnostic Endure Welcome); A, B, C, and D
         # stay, unchanged, for in-flight rows.
-        assert {k: x["weight"] for k, x in v.items()} == {"A": 0, "B": 0, "C": 0, "D": 100}
+        assert {k: x["weight"] for k, x in v.items()} == {
+            "A": 0, "B": 0, "C": 0, "D": 0, "E": 100
+        }
         assert v["A"]["steps"] is not v["C"]["steps"]
         assert v["D"]["steps"] is not v["C"]["steps"]
+        assert v["E"]["steps"] is not v["D"]["steps"]
 
     def test_single_pitch_plus_one_followup(self, fake_db):
         # Oct 23 2026: recut to Matti's text-a-friend rules (docs/email-voice-model.md).
@@ -1406,14 +1409,22 @@ _NEW_KIT_TEMPLATES = (
     "kit_followup", "kit_endure_plan", "kit_worry",
     "road_prep_kit_delivery_notes", "road_kit_endure_plan", "road_kit_worry",
     "xc_prep_kit_delivery", "xc_prep_checkin",
+    "gg_diag_system", "gg_diag_fueling", "gg_diag_boundaries",
+    "road_diag_system", "road_diag_fueling", "road_diag_boundaries",
+    "xc_diag_system", "xc_diag_fueling", "xc_diag_boundaries", "xc_kit_worry",
 )
-_ENDURE_TEMPLATES = ("kit_endure_plan", "road_kit_endure_plan")
+_DIAG_ENDURE_TEMPLATES = (
+    "gg_diag_system", "gg_diag_fueling", "gg_diag_boundaries",
+    "road_diag_system", "road_diag_fueling", "road_diag_boundaries",
+    "xc_diag_system", "xc_diag_fueling", "xc_diag_boundaries",
+)
+_ENDURE_TEMPLATES = ("kit_endure_plan", "road_kit_endure_plan") + _DIAG_ENDURE_TEMPLATES
 _TPL_DIR = __import__("pathlib").Path(__file__).resolve().parent.parent / "templates" / "emails" / "sequences"
 
 
 class TestKitEndureOffer:
-    """2026-11-22: new kit leads get the Endure season offer (GG nurture D,
-    Roadie nurture B), XC kit leads get the kit link and one check-in."""
+    """Kit nurture tracks across Gravel God (E), Roadie Labs (C), and XC Ski Labs (B).
+    Retired variants stay intact at weight 0 for in-flight enrollments."""
 
     SD = {"race_name": "Unbound 200", "race_slug": "unbound-200"}
 
@@ -1441,15 +1452,34 @@ class TestKitEndureOffer:
         assert [(s["delay_days"], s["template"]) for s in gg["D"]["steps"]] == [
             (2, "kit_checkin_pilot"), (7, "kit_endure_plan"), (11, "kit_worry")]
         assert [s["template"] for s in gg["C"]["steps"]] == ["kit_checkin_pilot", "kit_pitch", "kit_followup"]
+        assert [(s["delay_days"], s["template"]) for s in gg["E"]["steps"]] == [
+            (2, "kit_checkin_pilot"), (4, "gg_diag_system"), (7, "gg_diag_fueling"),
+            (10, "gg_diag_boundaries"), (12, "kit_worry")]
+        assert {k: v["weight"] for k, v in gg.items()} == {
+            "A": 0, "B": 0, "C": 0, "D": 0, "E": 100
+        }
+
         road = SEQUENCES["road_nurture_v1"]["variants"]
         assert [s["template"] for s in road["A"]["steps"]] == ["road_prep_variables"]
-        assert road["A"]["weight"] == 0 and road["B"]["weight"] == 100
         assert [(s["delay_days"], s["template"]) for s in road["B"]["steps"]] == [
             (2, "road_prep_variables"), (7, "road_kit_endure_plan"), (11, "road_kit_worry")]
+        assert [(s["delay_days"], s["template"]) for s in road["C"]["steps"]] == [
+            (2, "road_prep_variables"), (4, "road_diag_system"), (7, "road_diag_fueling"),
+            (10, "road_diag_boundaries"), (12, "road_kit_worry")]
+        assert {k: v["weight"] for k, v in road.items()} == {"A": 0, "B": 0, "C": 100}
+
+        xc = SEQUENCES["xc_nurture_v1"]["variants"]
+        assert [s["template"] for s in xc["A"]["steps"]] == ["xc_prep_checkin"]
+        assert [(s["delay_days"], s["template"]) for s in xc["B"]["steps"]] == [
+            (2, "xc_prep_checkin"), (4, "xc_diag_system"), (7, "xc_diag_fueling"),
+            (10, "xc_diag_boundaries"), (12, "xc_kit_worry")]
+        assert {k: v["weight"] for k, v in xc.items()} == {"A": 0, "B": 100}
+
         delivery = SEQUENCES["road_kit_delivery_v1"]["variants"]
         assert [s["template"] for s in delivery["A"]["steps"]] == ["road_prep_kit_delivery"]
         assert delivery["A"]["weight"] == 0 and delivery["B"]["weight"] == 100
         assert [s["template"] for s in delivery["B"]["steps"]] == ["road_prep_kit_delivery_notes"]
+
         for steps in (gg["D"]["steps"], road["B"]["steps"]):
             offer = steps[1]
             assert offer["subject"] == "your {race_name} plan"
@@ -1457,10 +1487,16 @@ class TestKitEndureOffer:
             assert steps[2]["subject"] == "the part that worries you"
             assert "race_premise" not in steps[2] and "requires" not in steps[2]
 
+        for steps in (gg["E"]["steps"], road["C"]["steps"], xc["B"]["steps"]):
+            for diag in steps[1:4]:
+                assert diag["race_premise"] == "upcoming"
+                assert diag["requires"] == "endure_plan_url"
+            assert "race_premise" not in steps[4] and "requires" not in steps[4]
+
     def test_new_enrollments_land_in_the_new_variants(self, fake_db):
         from mission_control.services.sequence_engine import enroll
-        for seq_id, want in (("nurture_v1", "D"), ("road_nurture_v1", "B"),
-                             ("road_kit_delivery_v1", "B")):
+        for seq_id, want in (("nurture_v1", "E"), ("road_nurture_v1", "C"),
+                             ("xc_nurture_v1", "B"), ("road_kit_delivery_v1", "B")):
             got = {enroll(f"{seq_id}-{i}@example.com", "N", seq_id, source="prep_kit_gate",
                           source_data=self.SD)["variant"] for i in range(100)}
             assert got == {want}, seq_id
@@ -1622,20 +1658,34 @@ class TestKitEndureOffer:
         cases = [(tpl, sd) for tpl in _ENDURE_TEMPLATES
                  for sd in ({}, {"race_slug": "unbound-200"}, {"race_name": "Unbound 200"})]
         cases.append(("kit_endure_plan", {"race_name": "Tour Divide", "race_slug": "tour-divide"}))
-        cases.append(("kit_endure_plan", dict(self.SD, _brand="xcskilabs")))
+        cases.append(("kit_endure_plan", dict(self.SD, _brand="unknown-brand")))
         for tpl, sd in cases:
             sd = dict(sd)
             brand = sd.pop("_brand", None)
             html = self._render(tpl, sd, brand=brand)
-            assert "endurelabs.app" not in html and "Start my" not in html, (tpl, sd)
+            assert "endurelabs.app" not in html and 'class="cta"' not in html, (tpl, sd)
             assert "{endure" not in html and "{{" not in html
 
-    def test_no_xc_template_carries_endure(self, fake_db):
-        for path in sorted(_TPL_DIR.glob("xc_*.html")):
-            assert "endure" not in path.read_text().lower(), path.name
-            html = _render_template_for(path.stem, {"race_name": "Vasaloppet",
-                                                    "race_slug": "vasaloppet"}, "xcskilabs")
-            assert "endurelabs" not in html.lower(), path.name
+    def test_xc_delivery_and_checkin_stay_clean_while_xc_diag_links_endure(self, fake_db):
+        for tpl in ("xc_prep_kit_delivery", "xc_prep_checkin", "xc_kit_worry"):
+            assert "endure" not in (_TPL_DIR / f"{tpl}.html").read_text().lower(), tpl
+            html = _render_template_for(tpl, {"race_name": "Vasaloppet",
+                                              "race_slug": "vasaloppet"}, "xcskilabs")
+            assert "endurelabs" not in html.lower(), tpl
+        for tpl in ("xc_diag_system", "xc_diag_fueling", "xc_diag_boundaries"):
+            html = _render_template_for(tpl, {"race_name": "American Birkebeiner",
+                                              "race_slug": "american-birkebeiner"}, "xcskilabs")
+            assert "https://endurelabs.app/sign-up?" in html, tpl
+            assert "utm_source=xc-ski-labs" in html, tpl
+            assert "discipline=xc_ski" in html, tpl
+            assert "race=american-birkebeiner" in html, tpl
+
+    @pytest.mark.parametrize("tpl", _DIAG_ENDURE_TEMPLATES + ("xc_kit_worry",))
+    def test_diagnostic_copy_respects_product_voice_guardrails(self, fake_db, tpl):
+        html = self._render(tpl)
+        lower = self._text(self._body(html)).lower()
+        for banned in ("strava", "ai coach", "david", "sweet spot", "free trial", "no gimmicks"):
+            assert banned not in lower, f"{tpl} contains banned phrase {banned!r}"
 
 
 def _render_template_for(tpl, source_data, brand):
@@ -1659,7 +1709,7 @@ class TestRetiredVariantsStillSendInFlight:
         sd = {"race_name": "Big Sugar", "race_slug": "big-sugar"}
         variants = {enroll(f"n{i}@example.com", "N", "nurture_v1", source="prep_kit_gate",
                            source_data=sd)["variant"] for i in range(200)}
-        assert variants == {"D"}
+        assert variants == {"E"}
 
     def test_retired_variants_keep_their_steps(self, fake_db):
         from mission_control.sequences import SEQUENCES
@@ -1668,10 +1718,13 @@ class TestRetiredVariantsStillSendInFlight:
             "sober_welcome", "sober_pacing", "sober_scoring",
             "sober_pitch", "sober_repitch", "sober_breathing"]
         assert [s["template"] for s in SEQUENCES["nurture_v1"]["variants"]["A"]["steps"]] == ["race_prep_tips"]
+        assert [s["template"] for s in SEQUENCES["nurture_v1"]["variants"]["D"]["steps"]] == [
+            "kit_checkin_pilot", "kit_endure_plan", "kit_worry"]
 
     @pytest.mark.parametrize("seq_id,variant,step,template", [
         ("welcome_v1", "B", 2, "sober_scoring"),
         ("nurture_v1", "A", 0, "race_prep_tips"),
+        ("nurture_v1", "D", 2, "kit_worry"),
     ])
     def test_in_flight_retired_enrollment_gets_its_next_step(
             self, fake_db, monkeypatch, seq_id, variant, step, template):

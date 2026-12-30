@@ -22,11 +22,12 @@ ENDURE_TRIAL_TERMS = (
 ENDURE_KIT_CAMPAIGN = "kit_endure_plan"
 
 # Brands whose kit leads get the Endure race offer, and the utm_source each
-# one's link carries. XC Ski Labs is absent on purpose: Endure builds gravel,
-# road and mtb seasons only.
+# one's link carries. All three vertical brands (Gravel God, Roadie Labs,
+# XC Ski Labs) now run 100% on Endure Labs onboarding.
 ENDURE_UTM_SOURCES = {
     "gravelgod": "gravel-god",
     "roadielabs": "roadie-labs",
+    "xcskilabs": "xc-ski-labs",
 }
 
 # Race disciplines Endure builds a season for, as the race data spells them.
@@ -36,6 +37,7 @@ ENDURE_DISCIPLINES = {
     "mountain_bike": "mtb",
     "mountain-bike": "mtb",
     "road": "road",
+    "xc_ski": "xc_ski",
 }
 
 # Endure drops race dates more than two years out.

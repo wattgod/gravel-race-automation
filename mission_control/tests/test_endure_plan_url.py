@@ -150,8 +150,29 @@ class TestRoadieLabs:
         assert "distance_mi" not in q and "elevation_ft" not in q
 
 
+class TestXCSkiLabs:
+    def test_xc_ski_link(self, fake_db, dates):
+        dates("xcskilabs", **{"american-birkebeiner": "2027-02-20"})
+        q = _q(_endure_plan_url("xcskilabs", "american-birkebeiner", "American Birkebeiner", today=TODAY))
+        assert q == {
+            "race": "american-birkebeiner",
+            "race_name": "American Birkebeiner",
+            "race_date": "2027-02-20",
+            "discipline": "xc_ski",
+            "utm_source": "xc-ski-labs",
+            "utm_medium": "email",
+            "utm_campaign": "kit_endure_plan",
+        }
+
+    def test_xc_never_reads_gravel_race_data(self, fake_db, dates):
+        dates("xcskilabs")
+        q = _q(_endure_plan_url("xcskilabs", "unbound-200", "Unbound 200", today=TODAY))
+        assert q["discipline"] == "xc_ski"
+        assert "distance_mi" not in q and "elevation_ft" not in q
+
+
 class TestNoLink:
-    @pytest.mark.parametrize("brand", ["xcskilabs", "", None, "gravel-god", "GRAVELGOD"])
+    @pytest.mark.parametrize("brand", ["", None, "gravel-god", "GRAVELGOD", "unknown-brand"])
     def test_brands_without_the_offer(self, fake_db, dates, brand):
         dates(brand or "x", **{"unbound-200": "2027-06-05"})
         assert _endure_plan_url(brand, "unbound-200", "Unbound 200", today=TODAY) is None
@@ -162,12 +183,14 @@ class TestNoLink:
         dates()
         assert _endure_plan_url("gravelgod", slug, "Unbound 200", today=TODAY) is None
         assert _endure_plan_url("roadielabs", slug, "Unbound 200", today=TODAY) is None
+        assert _endure_plan_url("xcskilabs", slug, "American Birkebeiner", today=TODAY) is None
 
     @pytest.mark.parametrize("name", [None, "", "   ", "\n\t"])
     def test_no_race_name(self, fake_db, dates, name):
         dates()
         assert _endure_plan_url("gravelgod", "unbound-200", name, today=TODAY) is None
         assert _endure_plan_url("roadielabs", "mallorca-312", name, today=TODAY) is None
+        assert _endure_plan_url("xcskilabs", "american-birkebeiner", name, today=TODAY) is None
 
     def test_slug_is_normalised(self, fake_db, dates):
         dates()

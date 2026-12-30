@@ -1,0 +1,93 @@
+{
+  "_comment": "What a race page may send for a planner-result email (docs/specs/planner-result-email.md). Every value is the exact text the page shows. A pattern must match the whole value. 'names' and 'name' columns are the only free words; services/planner_result.py cleans them. endure-brand-sites keeps a copy at tests/fixtures/planner-result-contract.json: change both together.",
+  "patterns": {
+    "clock_range": "\\d{1,3}:[0-5]\\d–\\d{1,3}:[0-5]\\d",
+    "words": "(\\d{1,3}h [0-5]\\dm|\\d{1,2}m|\\d{1,2} min)",
+    "climb_time": "(\\d{1,3}h [0-5]\\dm|\\d{1,2}:[0-5]\\d)",
+    "minutes": "\\d{1,3}",
+    "watts": "\\d{2,4}",
+    "if": "[01]\\.\\d{2}",
+    "grams_range": "\\d{1,5}–\\d{1,5} g",
+    "grams": "\\d{1,5} g",
+    "grams_hr": "\\d{1,3} g/hr",
+    "fluid": "[\\d,]{1,5}–[\\d,]{1,5} (oz|ml)",
+    "sodium": "[\\d,]{1,5}–[\\d,]{1,5} mg",
+    "mass": "\\d{1,3}(\\.\\d)? (lb|kg)",
+    "speed": "\\d{1,3}(\\.\\d)? (mph|km/h)",
+    "pace": "\\d{1,2}:[0-5]\\d /(km|mi)",
+    "power": "\\d{2,4} W · \\d{1,2}\\.\\d{2} W/kg",
+    "vam": "[\\d,]{1,6} (ft|m)/h",
+    "distance": "\\d{1,4}(\\.\\d)? (mi|km)",
+    "distance_gain": "\\d{1,4}(\\.\\d)? (mi|km) · [\\d,]{1,6} (ft|m)",
+    "grade": "\\d{1,2}(\\.\\d)?%",
+    "climb_minutes": "(under a minute|about \\d{1,3} minutes?)",
+    "hour": "\\d{1,3}",
+    "ski_course": "(Classic|Skate|Skiathlon) \\(\\d{1,3}(\\.\\d{1,2})? (km|mi)\\)",
+    "snow": "(Fast Corn \\(\\+8%\\)|Groomed Std|Cold Powder \\(−8%\\)|Wet Klister \\(−14%\\))",
+    "wave": "(Front Pack|Strong Pace|Touring Pace|Elite / Wave 1|Wave 1–2|Wave 3–4|Wave 5\\+ / Citizen)"
+  },
+  "kinds": {
+    "gravel": {
+      "brand": "gravelgod",
+      "headline": "riding_time",
+      "required": ["riding_time", "effort_if"],
+      "fields": {
+        "riding_time": "clock_range", "finish_time": "clock_range", "stopped_min": "minutes",
+        "effort_if": "if", "np_w": "watts", "ftp_w": "watts", "weight": "mass",
+        "carbs_hr": "grams_range", "carbs_total": "grams_range", "fluid_hr": "fluid", "sodium_hr": "sodium",
+        "climb_start": "distance", "climb_length": "distance", "climb_grade": "grade",
+        "climb_time": "climb_minutes", "climb_w": "watts"
+      },
+      "names": [],
+      "rows": {"hours": {"max": 40, "columns": ["hour", "distance", "grams_range"]}}
+    },
+    "road": {
+      "brand": "roadielabs",
+      "headline": "finish_time",
+      "required": ["finish_time", "avg_speed", "climb_power"],
+      "fields": {
+        "finish_time": "words", "avg_speed": "speed", "carbs_hr": "grams_hr", "carbs_total": "grams",
+        "stopped_min": "minutes", "climb_power": "power", "vam": "vam",
+        "ftp_w": "watts", "weight": "mass", "bike": "mass"
+      },
+      "names": ["course"],
+      "rows": {
+        "climbs": {"max": 12, "columns": ["name", "distance_gain", "grade", "climb_time", "speed"]},
+        "grades": {"max": 4, "columns": ["grade", "speed", "climb_time"]}
+      }
+    },
+    "road_climbs": {
+      "brand": "roadielabs",
+      "headline": "climbs_total",
+      "required": ["climbs_total", "climb_power", "climbs"],
+      "fields": {
+        "climbs_total": "words", "climb_power": "power", "vam": "vam",
+        "ftp_w": "watts", "weight": "mass", "bike": "mass"
+      },
+      "names": ["course"],
+      "rows": {"climbs": {"max": 12, "columns": ["name", "distance_gain", "grade", "climb_time", "speed"]}}
+    },
+    "road_grades": {
+      "brand": "roadielabs",
+      "headline": "climb_power",
+      "required": ["climb_power", "grades"],
+      "fields": {
+        "climb_power": "power", "vam": "vam", "ftp_w": "watts", "weight": "mass", "bike": "mass"
+      },
+      "names": ["course"],
+      "rows": {"grades": {"max": 4, "columns": ["grade", "speed", "climb_time"]}}
+    },
+    "ski": {
+      "brand": "xcskilabs",
+      "headline": "finish_time",
+      "required": ["finish_time", "avg_speed", "pace"],
+      "fields": {
+        "finish_time": "words", "avg_speed": "speed", "pace": "pace", "wave": "wave",
+        "carbs_hr": "grams_hr", "carbs_total": "grams", "course": "ski_course",
+        "flat_speed": "speed", "snow": "snow", "stopped_min": "minutes"
+      },
+      "names": [],
+      "rows": {}
+    }
+  }
+}

@@ -335,6 +335,14 @@ async def _send_next_step(enrollment: dict) -> bool:
     if not seq:
         return False
 
+    # A planner result is built from numbers we never store, so only
+    # planner_result.deliver() can send one. Close a row that a dashboard
+    # reset or resume put back in the queue.
+    if seq.get("trigger") == "planner_result":
+        db.update("gg_sequence_enrollments",
+                  {"status": "completed", "next_send_at": None}, {"id": enrollment["id"]})
+        return True
+
     # Do-not-email list (coached athletes): close the enrollment unsent.
     if seq.get("trigger") not in _RECEIPT_TRIGGERS and is_suppressed(enrollment["contact_email"]):
         db.update("gg_sequence_enrollments", {
@@ -1088,9 +1096,12 @@ def _inject_utm_params(
 
 def _send_email_sync(
     to_email: str, subject: str, html: str, brand: str = "gravelgod",
-    reply_token: str = "",
+    reply_token: str = "", idempotency_key: str = "",
 ) -> str:
-    """Send an email via Resend. Runs in a thread (called via asyncio.to_thread)."""
+    """Send an email via Resend. Runs in a thread (called via asyncio.to_thread).
+
+    Resend answers a repeat of the same idempotency_key and the same email
+    within 24 hours with the first id, and sends nothing."""
     import resend
     from mission_control.config import BRAND_SEQUENCE_SENDERS
 
@@ -1098,13 +1109,14 @@ def _send_email_sync(
         resend.api_key = RESEND_API_KEY
 
     sender = BRAND_SEQUENCE_SENDERS.get(brand, BRAND_SEQUENCE_SENDERS["gravelgod"])
+    options = {"options": {"idempotency_key": idempotency_key}} if idempotency_key else {}
     result = resend.Emails.send({
         "from": f"{sender['from_name']} <{sender['from_email']}>",
         "reply_to": _tagged_reply_to(sender["reply_to"], reply_token),
         "to": [to_email],
         "subject": subject,
         "html": html,
-    })
+    }, **options)
     return result.get("id", "")
 
 
@@ -1169,7 +1181,8 @@ def record_event(resend_id: str, event_type: str) -> bool:
         enrollment = db.select_one(
             "gg_sequence_enrollments", match={"id": send["enrollment_id"]}
         )
-        if enrollment:
+        # An opt-out outlives a bounce: "paused" can be resumed.
+        if enrollment and enrollment.get("status") != "unsubscribed":
             db.update("gg_sequence_enrollments", {"status": "paused"}, {"id": enrollment["id"]})
     elif event_type == "email.complained":
         updates["status"] = "complained"

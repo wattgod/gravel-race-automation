@@ -67,8 +67,8 @@ the visitor tries again after a failure. See "Retries".
 
 - `mission_control/services/planner_result.py`: validate, store, send, record.
 - One registered sequence per brand (`gg_planner_result_v1`, `road_planner_result_v1`,
-  `xc_planner_result_v1`), trigger `planner_result`, one step. `active: False` until Matti has read the
-  emails. While inactive, only our own shared mailbox (the brand's `reply_to`, any +tag) can receive.
+  `xc_planner_result_v1`), trigger `planner_result`, one step. On once Matti has read the
+  emails. With `active: False`, only our own shared mailbox (the brand's `reply_to`, any +tag) can receive.
 - One row per person per brand. It starts `paused` with no race on it, which every other email job leaves
   alone. After the email went it becomes `completed` and gets the race slug and headline time; a race on a
   row is what starts the race-date emails. Our own mailbox's row stays paused with no race. While a row is

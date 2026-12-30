@@ -200,7 +200,9 @@ def subject_for(r: dict, race_name: str) -> str:
         return f"your {race_name} climbs: {r['climbs_total']}"
     if r["kind"] == "road_grades":
         return f"your {race_name} climbing numbers"
-    return f"your {race_name} time: {r.get('finish_time') or r['riding_time']}"
+    if r.get("finish_time"):
+        return f"your {race_name} time: {r['finish_time']}"
+    return f"your {race_name} riding time: {r['riding_time']}"
 
 
 def build_email(r: dict, brand: str, race_slug: str, race_name: str, email: str) -> tuple[str, str]:

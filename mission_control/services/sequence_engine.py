@@ -339,8 +339,8 @@ async def _send_next_step(enrollment: dict) -> bool:
     # planner_result.deliver() can send one. Close a row that a dashboard
     # reset or resume put back in the queue.
     if seq.get("trigger") == "planner_result":
-        db.update("gg_sequence_enrollments",
-                  {"status": "completed", "next_send_at": None}, {"id": enrollment["id"]})
+        db.update("gg_sequence_enrollments", {"status": "completed", "next_send_at": None},
+                  {"id": enrollment["id"], "status": "active"})  # never over an opt-out made since
         return True
 
     # Do-not-email list (coached athletes): close the enrollment unsent.
@@ -645,6 +645,8 @@ async def resend_first_step(enrollment: dict, subject: str | None = None) -> boo
     if enrollment.get("status") not in ("active", "completed"):
         return False
     seq = get_sequence(enrollment["sequence_id"])
+    if (seq or {}).get("trigger") == "planner_result":
+        return False  # only planner_result.deliver() can build one
     if (seq or {}).get("trigger") not in _RECEIPT_TRIGGERS and is_suppressed(enrollment.get("contact_email")):
         return False
     variant = (seq or {}).get("variants", {}).get(enrollment.get("variant"))

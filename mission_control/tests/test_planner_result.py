@@ -3,6 +3,7 @@ and what is kept (docs/specs/planner-result-email.md)."""
 
 import asyncio
 import copy
+import itertools
 import json
 import re
 from datetime import datetime, timedelta, timezone
@@ -57,6 +58,11 @@ CASES = [
 ]
 
 
+PAGE = """<html><script type="application/json" id="rl-explorer-config">{"climbs": [
+  {"name": "Côte de Saint-Nicolas-la-Chapelle"}, {"name": "Col du Pré", "category": "HC"}],
+  "variants": [{"label": "Full course"}]}</script></html>"""
+
+
 class ResendRefused(Exception):
     code = 422
 
@@ -81,10 +87,15 @@ def outbox(fake_db, monkeypatch):
 
     monkeypatch.setattr(engine, "_send_email_sync", send)
     monkeypatch.setattr(pr, "RESEND_API_KEY", "k")
-    monkeypatch.setattr(pr, "_race_names", {})
-    monkeypatch.setattr(pr, "_names_due", {})
-    monkeypatch.setattr(pr.race_countdown, "_get_json", lambda url: {
-        "races": next(r for b, r in RACES.items() if url == f"{pr.BRAND_SITE_URLS[b]}/race-dates.json")})
+    monkeypatch.setattr(pr, "_kept", {})
+    box.site = {f"{pr.BRAND_SITE_URLS[b]}/race-dates.json": json.dumps({"races": r}) for b, r in RACES.items()}
+    box.site["https://roadielabs.com/race/letape-du-tour/"] = PAGE
+    box.fetched = []
+
+    def fetch(url):
+        box.fetched.append(url)
+        return box.site[url]
+    monkeypatch.setattr(pr, "_fetch", fetch)
     box.db = fake_db.store
     return box
 
@@ -95,8 +106,12 @@ def live(monkeypatch):
         monkeypatch.setitem(seq, "active", True)
 
 
-def send(email=RIDER, brand="roadielabs", slug="letape-du-tour", result=ROAD, request_id=REQ):
-    return asyncio.run(pr.deliver(email, brand, slug, result, request_id))
+_ids = itertools.count()
+
+
+def send(email=RIDER, brand="roadielabs", slug="letape-du-tour", result=ROAD, request_id=None):
+    """A new request each time, unless a test gives the id to try again with."""
+    return asyncio.run(pr.deliver(email, brand, slug, result, request_id or f"request-id-{next(_ids):06d}"))
 
 
 def text_of(html):
@@ -153,11 +168,20 @@ def test_no_result_is_refused(outbox, live, raw):
         send(result=raw)
 
 
-def test_climb_names_keep_accents_and_lose_links():
-    for name in ("Côte de Saint-Nicolas-la-Chapelle", "Passo Pordoi (from Arabba)", "Mur de Huy", "Åre by"):
-        assert pr.clean_name(name, "Climb 1") == name
-    for name in ("visit www evil", "evil.test", "http://x", "a//b", "<b>x</b>", "x" * 61, "", None, 7, "win $500"):
-        assert pr.clean_name(name, "Climb 1") == "Climb 1"
+def test_only_names_the_race_page_shows_are_used(outbox, live):
+    row = ROAD["climbs"][0]
+    send(result={**ROAD, "course": "Send your password to claim your prize",
+                 "climbs": [["Col du Pré (HC)", *row[1:]], ["Reply with your card number", *row[1:]], [None, *row[1:]]]})
+    text = engine_unescape(text_of(outbox[0]["html"]))
+    assert "Col du Pré (HC)" in text and "Climb 2" in text and "Climb 3" in text
+    assert "password" not in text and "card number" not in text
+
+
+def test_climbs_are_numbered_when_the_race_page_cannot_be_read(outbox, live):
+    outbox.site["https://roadielabs.com/race/letape-du-tour/"] = "<html>moved</html>"
+    send()
+    text = engine_unescape(text_of(outbox[0]["html"]))
+    assert "Climb 1" in text and "Saint-Nicolas" not in text and "Full course" not in text
 
 
 def test_unknown_keys_never_reach_the_email(outbox, live):
@@ -174,25 +198,22 @@ def test_the_race_must_be_one_of_ours(outbox, live):
     assert outbox == []
 
 
-def test_race_name_when_the_site_list_does_not_load(outbox, live, monkeypatch):
-    calls = []
+def test_nothing_goes_until_the_race_list_has_loaded_once(outbox, live):
+    for broken in ("challenge page", "{}", '{"races": []}'):
+        outbox.site["https://roadielabs.com/race-dates.json"] = broken
+        with pytest.raises(pr.NotSent):
+            send()
+    assert outbox == []
 
-    def down(url):
-        calls.append(url)
-        raise ValueError("challenge page")
-    monkeypatch.setattr(pr.race_countdown, "_get_json", down)
+
+def test_the_last_good_race_list_survives_a_failed_reload(outbox, live):
     send()
-    send(request_id=None)
-    assert outbox[0]["subject"] == "your Letape Du Tour time: 5h 12m"
-    assert len(calls) == 1, "one failed load must not slow down every request after it"
-
-
-def test_the_last_good_race_list_survives_a_failed_reload(outbox, live, monkeypatch):
     send()
-    pr._names_due.clear()
-    monkeypatch.setattr(pr.race_countdown, "_get_json", lambda url: {})
-    send(request_id=None)
-    assert outbox[1]["subject"] == outbox[0]["subject"]
+    assert len(outbox.fetched) == 2, "the list and the page are each read once"
+    pr._kept.update({url: (0.0, value) for url, (_, value) in pr._kept.items()})
+    outbox.site.clear()
+    send()
+    assert len(outbox.fetched) == 4 and outbox[2]["subject"] == outbox[0]["subject"]
 
 
 # ---------- who can get one ----------
@@ -234,31 +255,68 @@ def test_what_is_kept_after_a_send(outbox, live):
         assert private not in stored, f"{private} was stored"
 
 
-def test_a_refused_send_leaves_nothing_behind(outbox, live):
+def test_a_refused_send_starts_nothing(outbox, live):
     outbox.fail = ResendRefused("bad address")
     with pytest.raises(pr.NotSent) as e:
         send()
     assert e.value.status == 503
-    assert not outbox.db["gg_sequence_enrollments"] and not outbox.db["gg_sequence_sends"]
+    row, = outbox.db["gg_sequence_enrollments"]
+    assert row["status"] == "paused" and row["source_data"] == {"brand": "roadielabs"}
+    assert not outbox.db["gg_sequence_sends"], "no email, so nothing that counts as one"
+
+
+def test_an_opt_out_made_during_the_send_is_kept(outbox, live, monkeypatch):
+    working = engine._send_email_sync
+
+    def send_while_they_unsubscribe(*args, **kwargs):
+        engine.unsubscribe(RIDER)
+        return working(*args, **kwargs)
+    monkeypatch.setattr(engine, "_send_email_sync", send_while_they_unsubscribe)
+    send()
+    assert outbox.db["gg_sequence_enrollments"][0]["status"] == "unsubscribed"
+    outbox.db.clear()
+    outbox.fail = ResendRefused("no")
+    with pytest.raises(pr.NotSent):
+        send()
+    assert outbox.db["gg_sequence_enrollments"][0]["status"] == "unsubscribed"
 
 
 def test_an_unknown_send_is_kept_and_a_retry_cannot_double_it(outbox, live):
     outbox.fail = ResendUnknown("timed out")
     with pytest.raises(pr.NotSent):
-        send()
+        send(request_id=REQ)
     row, = outbox.db["gg_sequence_enrollments"]
     held, = outbox.db["gg_sequence_sends"]
     assert held["status"] == "sending" and not held.get("resend_id")
     assert "race_slug" not in row["source_data"], "no race-date emails for someone we sent nothing"
+    assert row["status"] == "paused"
 
     outbox.fail = None
-    assert send()["is_new"] is True
+    assert send(request_id=REQ)["is_new"] is True
     assert outbox[0] == outbox[1], "Resend only recognises a repeat of the identical email"
+    assert row["status"] == "completed"
     assert outbox[0]["key"] == f"planner-result/{outbox[0]['token']}"
     assert len(outbox.db["gg_sequence_sends"]) == 1
 
-    assert send()["is_new"] is False
+    assert send(request_id=REQ)["is_new"] is False
     assert len(outbox) == 2, "already sent: the same request again is answered without sending"
+
+
+def test_no_retry_after_resend_has_forgotten_the_first_try(outbox, live):
+    outbox.fail = ResendUnknown("timed out")
+    with pytest.raises(pr.NotSent):
+        send(request_id=REQ)
+    outbox.db["gg_sequence_sends"][0]["sent_at"] = (datetime.now(timezone.utc) - timedelta(hours=23, minutes=5)).isoformat()
+    outbox.fail = None
+    with pytest.raises(pr.NotSent):
+        send(request_id=REQ)
+    assert len(outbox) == 1
+
+
+@pytest.mark.parametrize("bad", [None, "", "short", 7, "has spaces in it, sixteen"])
+def test_a_request_must_carry_its_id(outbox, live, bad):
+    with pytest.raises(pr.BadResult):
+        asyncio.run(pr.deliver(RIDER, "roadielabs", "letape-du-tour", ROAD, bad))
 
 
 def test_no_message_id_is_not_sent(outbox, live, monkeypatch):
@@ -268,33 +326,43 @@ def test_no_message_id_is_not_sent(outbox, live, monkeypatch):
 
 
 def test_a_new_request_or_new_numbers_send_again(outbox, live):
-    send()
+    send(request_id=REQ)
     send(request_id="another-request-0001")
-    send(result={**ROAD, "finish_time": "5h 01m"})
-    send(request_id="short")
-    send(request_id="short")
-    assert len({m["key"] for m in outbox}) == 5
+    send(request_id=REQ, result={**ROAD, "finish_time": "5h 01m"})
+    assert len({m["key"] for m in outbox}) == 3
     assert len(outbox.db["gg_sequence_enrollments"]) == 1
 
 
-def test_sent_stays_sent_when_the_record_keeping_fails(outbox, live, monkeypatch):
-    monkeypatch.setattr(pr.db, "update", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("db down")))
-    assert send()["is_new"] is True
+def test_sent_stays_sent_when_the_record_keeping_fails_and_a_retry_repairs_it(outbox, live, monkeypatch):
+    real = pr.db.update
+    for broken_table in ("gg_sequence_enrollments", "gg_sequence_sends"):
+        def update(table, data, match):
+            if table == broken_table:
+                raise RuntimeError("db down")
+            return real(table, data, match)
+        monkeypatch.setattr(pr.db, "update", update)
+        assert send(email=f"{broken_table}@riders.test", request_id=REQ)["is_new"] is True
+        monkeypatch.setattr(pr.db, "update", real)
+        send(email=f"{broken_table}@riders.test", request_id=REQ)
+    for row, sent in zip(outbox.db["gg_sequence_enrollments"], outbox.db["gg_sequence_sends"]):
+        assert row["status"] == "completed" and row["source_data"]["race_slug"] == "letape-du-tour"
+        assert sent["status"] == "sent" and sent["resend_id"]
 
 
 # ---------- limits ----------
 
 def test_five_a_day_to_one_address(outbox, live):
-    for _ in range(pr.MAX_PER_ADDRESS):
-        send(request_id=None)
+    for brand, slug, result, _ in CASES:
+        send(brand=brand, slug=slug, result=result)
+    assert len(CASES) == pr.MAX_PER_ADDRESS
     with pytest.raises(pr.NotSent) as e:
-        send(request_id=None)
+        send()
     assert e.value.status == 429 and str(e.value) == "address cap"
-    send(email="other@riders.test", request_id=None)
+    send(email="other@riders.test")
     old = (datetime.now(timezone.utc) - timedelta(hours=25)).isoformat()
     for row in outbox.db["gg_sequence_sends"]:
         row["sent_at"] = old
-    send(request_id=None)
+    send()
 
 
 def test_daily_limit_across_everyone(outbox, live, monkeypatch):
@@ -314,7 +382,7 @@ def test_an_opt_out_survives_a_new_request_and_a_bounce(outbox, live):
     row, = outbox.db["gg_sequence_enrollments"]
     before = copy.deepcopy(row)
     assert before["status"] == "unsubscribed"
-    send(request_id=None)
+    send()
     assert len(outbox) == 2, "they asked for this one"
     assert row["status"] == "unsubscribed"
     assert engine.record_event("re_2", "email.bounced")
@@ -334,14 +402,19 @@ def test_the_15_minute_job_can_never_send_one(outbox, live):
     engine.reset_enrollment(row["id"])
     assert row["status"] == "active"
     asyncio.run(engine._send_next_step(row))
-    assert len(outbox) == 1
     assert row["status"] == "completed" and row["next_send_at"] is None
+    assert asyncio.run(engine.resend_first_step(row)) is False
+    queued = {**row, "status": "active"}
+    engine.unsubscribe(RIDER)
+    asyncio.run(engine._send_next_step(queued))
+    assert row["status"] == "unsubscribed", "opted out after the job had picked the row up"
+    assert len(outbox) == 1
 
 
 def test_our_own_test_sends_start_nothing_else(outbox):
     send(email=OWN)
     row, = outbox.db["gg_sequence_enrollments"]
-    assert "race_slug" not in row["source_data"]
+    assert "race_slug" not in row["source_data"] and row["status"] == "paused"
     pr.open_deal(OWN, "roadielabs", row["source_data"])
     assert not outbox.db["gg_deals"]
 

@@ -8,7 +8,7 @@ import secrets
 import time
 from collections import defaultdict
 
-from fastapi import APIRouter, Header, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Header, Request
 
 from mission_control.config import BRAND_SITE_URLS, MC_PUBLIC_URL, WEBHOOK_SECRET
 from mission_control import supabase_client as db
@@ -734,7 +734,9 @@ async def subscriber_webhook(
 
 
 @router.post("/planner-result")
-async def planner_result_webhook(request: Request, authorization: str = Header("")):
+async def planner_result_webhook(
+    request: Request, background: BackgroundTasks, authorization: str = Header(""),
+):
     """Email a visitor the race-planner result on their screen, now.
 
     Payload: { email, brand, race_slug, planner_result, request_id }
@@ -763,7 +765,12 @@ async def planner_result_webhook(request: Request, authorization: str = Header("
         logger.warning("planner result not sent (%s): %s", brand, e)
         raise HTTPException(status_code=e.status, detail=str(e))
 
-    # The email is out. Nothing below may change that answer.
+    background.add_task(_after_planner_result, email, brand, sent)
+    return {"status": "ok", "sent": True}
+
+
+async def _after_planner_result(email: str, brand: str, sent: dict) -> None:
+    """The lead records and Matti's alert, once the visitor has their answer."""
     try:
         db.log_action("subscriber_received", "webhook", email,
                       f"Brand: {brand}, source: planner_result, result sent")
@@ -773,7 +780,6 @@ async def planner_result_webhook(request: Request, authorization: str = Header("
                                          [sent["sequence_id"]])
     except Exception:
         logger.exception("planner result sent; the follow-on record or alert failed")
-    return {"status": "ok", "sent": True}
 
 
 def _pickem_merge(existing: dict, new: dict) -> dict:

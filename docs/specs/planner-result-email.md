@@ -23,10 +23,10 @@ which it does only when Resend returned a message id.
 | Case | Mission Control | Worker to page | Page says |
 |---|---|---|---|
 | sent | 200 `{sent:true}` | 200 `{success:true,sent:true}` | Sent. Check your inbox. |
-| bad result or email | 400 | 400 `{sent:false}` | That didn't send. Try again in a minute. |
+| bad result, race, request id or email | 400 | 400 `{sent:false}` | That didn't send. Try again in a minute. |
 | 5 sent to this address in 24 h | 429 | 429 `{sent:false}` | That address has had five today. Try again tomorrow. |
 | Resend failed, not live yet, site-wide cap | 503 | 503 `{sent:false}` | That didn't send. Try again in a minute. |
-| Mission Control unreachable | n/a | 503, plus the existing lost-lead alert to Matti | same |
+| Mission Control unreachable, or answered without a reason | n/a | 503, plus the existing lost-lead alert to Matti | same |
 
 Worker timeout for this source: 28 s (`MC_STORAGE_TIMEOUT_MS`).
 
@@ -54,16 +54,14 @@ copy that its tests run every page formatter against.
 - ski: `finish_time`, `avg_speed`, `pace`, `wave`, `carbs_hr`, `carbs_total`, `course`, `flat_speed`,
   `snow`, `stopped_min`
 
-The race's name never comes from the page: Mission Control looks the slug up in the site's own
-`race-dates.json` (kept 6 hours, last good copy after that) and refuses a slug that is not in it. If the
-list has never loaded, the name is the slug in title case.
+No free words come from the page. The race's name is looked up by slug in the site's own
+`race-dates.json`; a slug that is not in it is refused, and nothing sends until the list has loaded once.
+A Roadie climb or course name is used only when the site's own page for that race shows it (read from the
+planner's settings on that page). Any other climb becomes "Climb 1", "Climb 2"; any other course name is
+left out. Both are kept 6 hours, last good copy after that.
 
-Climb and course names are the only words from the page. Letters, digits, spaces and light punctuation,
-60 characters at most, refused if they contain `http`, `www`, `//` or a dot followed by a letter. A
-refused climb name becomes "Climb 1", "Climb 2".
-
-`request_id` is made by the page (`crypto.randomUUID()`) for each new request and reused when the
-visitor tries again after a failure. See "Retries".
+`request_id` is required. The page makes one (`crypto.randomUUID()`) for each new request and reuses it when
+the visitor tries again after a failure. See "Retries".
 
 ## Mission Control
 
@@ -71,15 +69,15 @@ visitor tries again after a failure. See "Retries".
 - One registered sequence per brand (`gg_planner_result_v1`, `road_planner_result_v1`,
   `xc_planner_result_v1`), trigger `planner_result`, one step. `active: False` until Matti has read the
   emails. While inactive, only our own shared mailbox (the brand's `reply_to`, any +tag) can receive.
-- One row per person per brand, written as `completed` with `next_send_at` null, so the 15-minute job
-  never sends it. The engine also closes these rows unsent if a dashboard reset or resume requeues one.
-- The race slug and headline time go on the row only after the email went. A race on a row is what starts
-  the race-date emails, so someone we sent nothing is never enrolled in them, and neither is our own mailbox.
+- One row per person per brand. It starts `paused` with no race on it, which every other email job leaves
+  alone. After the email went it becomes `completed` and gets the race slug and headline time; a race on a
+  row is what starts the race-date emails. Our own mailbox's row stays paused with no race.
+- `next_send_at` is always null, so the 15-minute job never sends one. If a dashboard reset or resume
+  requeues a row, the engine closes it unsent, and `resend_first_step` refuses it.
 - Repeat submissions update the race and send again. They never change a status of `unsubscribed` and
   never drop an opt-out flag. A bounce no longer turns `unsubscribed` into `paused` (it did for every email).
-- `gg_sequence_sends` gets a `sending` row first. Caps count these rows: 5 per address and 200 overall in
-  24 hours.
-
+- `gg_sequence_sends` gets a `sending` row first. Caps count these rows over 24 hours: 5 per address across
+  all three brands, 200 overall.
 - No email to example.com, .net, .org.
 - They asked for this email a second ago, so unsubscribed and do-not-email contacts still get it. It
   carries no pitch. It never adds them back to anything.
@@ -93,10 +91,16 @@ visitor tries again after a failure. See "Retries".
 The send token is a hash of request id, address, race and result. It is the row's `reply_token` and
 Resend's idempotency key, so the same request is the same email and Resend sends it once in 24 hours.
 
-- Resend refused (4xx except 409): nothing went. The claim, and a row made for it, are deleted.
+- Resend refused (4xx except 409): nothing went. The claim is deleted.
 - No answer, 5xx or 409: unknown. The claim stays as `sending`. The page says it did not send; trying again
-  uses the same claim and key, so it cannot go twice.
+  uses the same claim and key, so it cannot go twice. After 23 hours the claim is not retried, because
+  Resend forgets keys after 24.
 - Already sent: the same request again answers `sent: true` without sending.
+- Sent but not fully recorded: the visitor is told it went. The send is marked last, so asking again repairs
+  the record.
+
+Known and left alone: when someone has several rows with different races, the countdown job follows the
+last row it reads, not the newest race. That is true of every sign-up today.
 
 ## Pages
 

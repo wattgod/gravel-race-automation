@@ -5,11 +5,12 @@ One request, one email, sent before the page is answered
 back a message id; anything else raises NotSent, so the page never says "Sent"
 about an email that did not go.
 
-The page sends the exact text it shows. Every value must match its own pattern
-in planner_result_contract.json; climb and course names are the only free words
-and are cleaned here, and the race's name comes from the site's own race list.
-The Origin check in the Worker can be faked outside a browser, so this is what
-stops anyone sending their own words from our domain.
+The page sends the exact text it shows, and nothing it sends is free words.
+Every value must match its own pattern in planner_result_contract.json; the
+race's name comes from the site's own race list, and a climb or course name is
+used only when the site's own page for that race shows it. The Origin check in
+the Worker can be faked outside a browser, so this is what stops anyone sending
+their own words from our domain.
 """
 
 import asyncio
@@ -17,8 +18,8 @@ import hashlib
 import json
 import logging
 import re
-import secrets
 import time
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
@@ -38,6 +39,7 @@ _PATTERNS = {name: re.compile(p, re.ASCII) for name, p in CONTRACT["patterns"].i
 MAX_PER_ADDRESS = 5      # per 24 hours
 MAX_ALL_BRANDS = 200     # per 24 hours, across every address
 _WINDOW = timedelta(hours=24)
+_RETRY_FOR = timedelta(hours=23)  # Resend forgets an idempotency key after 24
 _MARKER = "<!--PLANNER_RESULT-->"
 _send_lock = asyncio.Lock()
 
@@ -55,14 +57,6 @@ class NotSent(Exception):
 
 
 # ---------- reading what the page sent ----------
-
-def clean_name(value, fallback: str) -> str:
-    """A climb or course name with nothing in it that could be a link or markup."""
-    name = re.sub(r"\s+", " ", value).strip() if isinstance(value, str) else ""
-    allowed = re.fullmatch(r"[\w '’()\[\].,:&/+·%!–—\-]{1,60}", name)
-    linky = re.search(r"https?|www|//|\.[^\W\d_]", name, re.IGNORECASE)
-    return name if allowed and not linky else fallback
-
 
 def _value(pattern: str, value, key: str) -> str:
     text = str(value) if isinstance(value, int) and not isinstance(value, bool) else value
@@ -84,9 +78,8 @@ def read_result(raw, brand: str) -> dict:
         if raw.get(key) not in (None, ""):
             result[key] = _value(pattern, raw[key], key)
     for key in rules["names"]:
-        name = clean_name(raw.get(key), "")
-        if name:
-            result[key] = name
+        if isinstance(raw.get(key), str):
+            result[key] = raw[key]  # checked against the race page in use_page_names
     for key, table in rules["rows"].items():
         rows = raw.get(key)
         if not rows:
@@ -94,11 +87,11 @@ def read_result(raw, brand: str) -> dict:
         if not isinstance(rows, list) or len(rows) > table["max"]:
             raise BadResult(f"{key} is not a planner table")
         kept = []
-        for i, row in enumerate(rows, 1):
+        for row in rows:
             if not isinstance(row, list) or len(row) != len(table["columns"]):
                 raise BadResult(f"{key} is not a planner table")
             kept.append([
-                clean_name(cell, f"Climb {i}") if column == "name" else _value(column, cell, key)
+                str(cell) if column == "name" else _value(column, cell, key)
                 for column, cell in zip(table["columns"], row)
             ])
         result[key] = kept
@@ -224,40 +217,72 @@ def build_email(r: dict, brand: str, race_slug: str, race_name: str, email: str)
     return subject_for(r, race_name), engine._inject_unsubscribe(html, email, brand)
 
 
-# ---------- the race ----------
+# ---------- the race, in the site's own words ----------
 
-_NAMES_TTL = 6 * 3600
-_NAMES_RETRY = 600
-_race_names: dict[str, dict[str, str]] = {}
-_names_due: dict[str, float] = {}
+_KEEP = 6 * 3600
+_FETCH_TIMEOUT = 5
+_kept: dict[str, tuple[float, object]] = {}
 
 
-def _names_for(brand: str) -> dict[str, str]:
-    """{slug: name} from the brand site's own race list, last good copy kept.
-    Empty only when the list has never loaded in this process."""
-    if time.monotonic() >= _names_due.get(brand, 0):
+def _fetch(url: str) -> str:
+    req = urllib.request.Request(url, headers=race_countdown._fetch_headers())
+    with urllib.request.urlopen(req, timeout=_FETCH_TIMEOUT) as resp:
+        return resp.read().decode("utf-8")
+
+
+def _from_site(url: str, read):
+    """read(the text at url), kept 6 hours. When it cannot be had, the last
+    good copy, or None if there never was one."""
+    until, value = _kept.get(url, (0.0, None))
+    if value is None or time.monotonic() >= until:
         try:
-            races = race_countdown._get_json(f"{BRAND_SITE_URLS[brand]}/race-dates.json")["races"]
-            names = {r["slug"]: r["name"] for r in races if r.get("slug") and r.get("name")}
-            if not names:
-                raise ValueError("no races in it")
-            _race_names[brand] = names
-            _names_due[brand] = time.monotonic() + _NAMES_TTL
+            value = read(_fetch(url))
+            _kept[url] = (time.monotonic() + _KEEP, value)
         except Exception as e:
-            logger.warning("race names for %s did not load: %r", brand, e)
-            _names_due[brand] = time.monotonic() + _NAMES_RETRY
-    return _race_names.get(brand, {})
+            logger.warning("%s could not be read: %r", url, e)
+    return value
+
+
+def _race_list(text: str) -> dict[str, str]:
+    names = {r["slug"]: r["name"] for r in json.loads(text)["races"] if r.get("slug") and r.get("name")}
+    if not names:
+        raise ValueError("no races in it")
+    return names
+
+
+def _names_on_page(html: str) -> set[str]:
+    """Every climb and course name in the Roadie planner's own settings."""
+    cfg = json.loads(re.search(r'id="rl-explorer-config"[^>]*>(.*?)</script>', html, re.S).group(1))
+    climbs = [(c["name"], c.get("category")) for c in cfg.get("climbs") or []]
+    return ({name + (f" ({category})" if category else "") for name, category in climbs}
+            | {v["label"] for v in cfg.get("variants") or []})
 
 
 def race_for(brand: str, race_slug) -> tuple[str, str]:
-    """(slug, name) of a race this brand really has a page for."""
+    """(slug, name) of a race this brand has a page for."""
     slug = race_slug.strip().lower() if isinstance(race_slug, str) else ""
-    if not engine._SLUG_RE.match(slug) or len(slug) > 100:
+    names = _from_site(f"{BRAND_SITE_URLS[brand]}/race-dates.json", _race_list)
+    if names is None:
+        raise NotSent("the race list could not be read")
+    if slug not in names:
         raise BadResult("no such race")
-    names = _names_for(brand)
-    if names and slug not in names:
-        raise BadResult("no such race")
-    return slug, names.get(slug) or slug.replace("-", " ").title()
+    return slug, names[slug]
+
+
+def use_page_names(result: dict, brand: str, slug: str) -> dict:
+    """The result with only names the race's own page shows. Any other climb
+    becomes "Climb 1", "Climb 2"; any other course name is left out."""
+    rules = CONTRACT["kinds"][result["kind"]]
+    named = {key for key, table in rules["rows"].items() if table["columns"][0] == "name" and result.get(key)}
+    given = [key for key in rules["names"] if key in result]
+    if not named and not given:
+        return result
+    known = _from_site(f"{BRAND_SITE_URLS[brand]}/race/{slug}/", _names_on_page) or set()
+    out = {k: v for k, v in result.items() if k not in given or v in known}
+    for key in named:
+        out[key] = [[row[0] if row[0] in known else f"Climb {i}", *row[1:]]
+                    for i, row in enumerate(result[key], 1)]
+    return out
 
 
 # ---------- sending ----------
@@ -273,68 +298,95 @@ def is_own_mailbox(email: str, brand: str) -> bool:
     return bool(own_local) and domain == own_domain and local.split("+", 1)[0] == own_local.split("+", 1)[0]
 
 
-def _send_token(request_id, email: str, brand: str, slug: str, result: dict) -> str:
+def _send_token(request_id: str, email: str, brand: str, slug: str, result: dict) -> str:
     """The same token for a retry of the same request, so it can neither send
-    nor count twice. Random when the page gave no usable request id."""
-    if not isinstance(request_id, str) or not _REQUEST_ID.fullmatch(request_id):
-        return secrets.token_hex(16)
+    nor count twice."""
     same = json.dumps([request_id, email.lower(), brand, slug, result], sort_keys=True)
     return hashlib.sha256(same.encode()).hexdigest()[:32]
 
 
 def _surely_not_sent(error: Exception) -> bool:
-    """True when Resend answered and refused. A timeout, a 5xx or a 409 (the
-    same request is still running) leaves it unknown."""
+    """True when Resend answered and refused. A timeout, a 5xx or a 409 (this
+    key is in use, or was used for a slightly different email) leaves it unknown."""
     code = str(getattr(error, "code", ""))
     return code.startswith("4") and code != "409"
 
 
-def _recent_sends(match: dict | None = None) -> int:
+def _recent_sends(enrollment_ids: list | None = None) -> int:
     templates = [s["variants"]["A"]["steps"][0]["template"] for s in BY_BRAND.values()]
     cutoff = (datetime.now(timezone.utc) - _WINDOW).isoformat()
     q = db._table("gg_sequence_sends").select("id").in_("template", templates).gte("sent_at", cutoff)
-    for key, val in (match or {}).items():
-        q = q.eq(key, val)
+    if enrollment_ids is not None:
+        q = q.in_("enrollment_id", enrollment_ids)
     return len(q.execute().data or [])
 
 
-def _row_for(email: str, brand: str) -> tuple[dict, bool]:
-    """The person's one planner row for this brand, and whether it was just made.
+def _claim(email: str, brand: str, token: str, subject: str) -> tuple[dict, dict, bool]:
+    """(the person's planner row, the send row, was that send row already here).
 
-    Written as completed with nothing due, so the 15-minute job never sends it.
-    It names no race yet: a race on the row starts the race-date emails, and
-    this person has not been sent anything (see _record_sent)."""
-    seq_id = BY_BRAND[brand]["id"]
-    existing = db.select_one("gg_sequence_enrollments", match={"sequence_id": seq_id, "contact_email": email})
-    if existing:
-        return existing, False
-    return db.insert("gg_sequence_enrollments", {
-        "sequence_id": seq_id, "variant": "A", "contact_email": email, "contact_name": "",
-        "source": SOURCE, "source_data": {"brand": brand}, "current_step": 1, "status": "completed",
-        "completed_at": datetime.now(timezone.utc).isoformat(), "next_send_at": None,
-    }), True
+    The planner row starts "paused" with no race on it. Every other email job
+    leaves it alone until _record says the email went."""
+    seq = BY_BRAND[brand]
+    send = db.select_one("gg_sequence_sends", match={"reply_token": token})
+    if send:
+        return db.select_one("gg_sequence_enrollments", match={"id": send["enrollment_id"]}), send, True
+
+    if _recent_sends() >= MAX_ALL_BRANDS:
+        db.log_action("planner_result_capped", "webhook", brand, f"{MAX_ALL_BRANDS} sent in 24 hours")
+        raise NotSent("daily cap")
+    ours = {s["id"] for s in BY_BRAND.values()}
+    rows = [r for r in db.select("gg_sequence_enrollments", match={"contact_email": email})
+            if r.get("sequence_id") in ours]
+    if rows and _recent_sends([r["id"] for r in rows]) >= MAX_PER_ADDRESS:
+        raise NotSent("address cap", status=429)
+
+    now = datetime.now(timezone.utc).isoformat()
+    row = next((r for r in rows if r["sequence_id"] == seq["id"]), None) or db.insert("gg_sequence_enrollments", {
+        "sequence_id": seq["id"], "variant": "A", "contact_email": email, "contact_name": "",
+        "source": SOURCE, "source_data": {"brand": brand}, "current_step": 1, "status": "paused",
+        "next_send_at": None,
+    })
+    return row, db.insert("gg_sequence_sends", {
+        "enrollment_id": row["id"], "step_index": 0, "subject": subject,
+        "template": seq["variants"]["A"]["steps"][0]["template"],
+        "status": "sending", "reply_token": token, "sent_at": now,
+    }), False
 
 
-def _record_sent(enrollment: dict, email: str, brand: str, slug: str, name: str, headline: str) -> dict:
-    """Put the race and the headline time on the row, now that the email went.
+def _record(row: dict, send: dict, resend_id: str, html: str, new_data: dict, own: bool) -> dict:
+    """The email went: put the race and headline time on the person's row.
 
-    Weight and FTP are not kept. The status is never touched, and the row is
-    read again so an opt-out made meanwhile survives. Our own test sends get no
-    race, so they never start the race-date emails."""
-    now = db.select_one("gg_sequence_enrollments", match={"id": enrollment["id"]}) or enrollment
-    data = {**(now.get("source_data") or {}), "brand": brand, "race_name": name, "planner_time": headline}
-    if not is_own_mailbox(email, brand):
-        data["race_slug"] = slug
-    db.update("gg_sequence_enrollments", {"source_data": data}, {"id": enrollment["id"]})
+    Weight and FTP are not kept. The row is read again so an opt-out made
+    meanwhile survives, and only a row still waiting on its first email changes
+    status. Our own test sends keep no race and stay paused, so they start
+    nothing else. The send is marked last: if any of this fails, asking again
+    gets the same id from Resend and finishes the job."""
+    from mission_control.services.lead_nurture import classify_question
+
+    now = db.select_one("gg_sequence_enrollments", match={"id": row["id"]}) or row
+    before = now.get("source_data") or {}
+    data = {**before, **new_data}
+    if own:
+        data.pop("race_slug", None)
+    if not own and "planner_time" not in before:
+        db.update("gg_sequence_enrollments",
+                  {"status": "completed", "completed_at": datetime.now(timezone.utc).isoformat()},
+                  {"id": row["id"], "status": "paused"})
+    db.update("gg_sequence_enrollments", {"source_data": data}, {"id": row["id"]})
+    db.update("gg_sequence_sends",
+              {"resend_id": resend_id, "status": "sent", "question_type": classify_question(html)},
+              {"id": send["id"]})
     return data
 
 
-async def deliver(email: str, brand: str, race_slug, raw_result, request_id=None) -> dict:
+async def deliver(email: str, brand: str, race_slug, raw_result, request_id) -> dict:
     """Send the result now. Returns {"sequence_id", "source_data", "is_new"}.
 
     Raises BadResult for a request the page could not have made, NotSent when
     nothing went out or we cannot tell. Asking again with the same request_id
     is always safe."""
+    if not isinstance(request_id, str) or not _REQUEST_ID.fullmatch(request_id):
+        raise BadResult("no request id")
     result = read_result(raw_result, brand)
     headline = result[CONTRACT["kinds"][result["kind"]]["headline"]]
 
@@ -342,34 +394,25 @@ async def deliver(email: str, brand: str, race_slug, raw_result, request_id=None
     if any(domain == base or domain.endswith("." + base) for base in engine._RESERVED_RECIPIENT_DOMAINS):
         raise NotSent("reserved example address")
     seq = BY_BRAND[brand]
-    if not seq["active"] and not is_own_mailbox(email, brand):
+    own = is_own_mailbox(email, brand)
+    if not seq["active"] and not own:
         raise NotSent("not switched on yet")
     if not RESEND_API_KEY:
         raise NotSent("no Resend key")
 
     slug, name = await asyncio.to_thread(race_for, brand, race_slug)
-    subject, html = build_email(result, brand, slug, name, email)
-    template = seq["variants"]["A"]["steps"][0]["template"]
     token = _send_token(request_id, email, brand, slug, result)
+    result = await asyncio.to_thread(use_page_names, result, brand, slug)
+    subject, html = build_email(result, brand, slug, name, email)
 
     # One at a time while counting and claiming, so a burst cannot slip past a cap.
     async with _send_lock:
-        claim = earlier = db.select_one("gg_sequence_sends", match={"reply_token": token})
-        if not earlier and _recent_sends() >= MAX_ALL_BRANDS:
-            db.log_action("planner_result_capped", "webhook", brand, f"{MAX_ALL_BRANDS} sent in 24 hours")
-            raise NotSent("daily cap")
-        enrollment, made_row = _row_for(email, brand)
-        is_new = "planner_time" not in (enrollment.get("source_data") or {})
-        if earlier and earlier.get("resend_id"):
-            return {"sequence_id": seq["id"], "source_data": enrollment.get("source_data") or {}, "is_new": False}
-        if not earlier:
-            if _recent_sends({"enrollment_id": enrollment["id"]}) >= MAX_PER_ADDRESS:
-                raise NotSent("address cap", status=429)
-            claim = db.insert("gg_sequence_sends", {
-                "enrollment_id": enrollment["id"], "step_index": 0, "template": template,
-                "subject": subject, "status": "sending", "reply_token": token,
-                "sent_at": datetime.now(timezone.utc).isoformat(),
-            })
+        row, send, seen = await asyncio.to_thread(_claim, email, brand, token, subject)
+    source_data = row.get("source_data") or {}
+    if send.get("resend_id"):
+        return {"sequence_id": seq["id"], "source_data": source_data, "is_new": False}
+    if seen and datetime.fromisoformat(str(send["sent_at"]).replace("Z", "+00:00")) < datetime.now(timezone.utc) - _RETRY_FOR:
+        raise NotSent("too late to try this one again")
 
     try:
         resend_id = await asyncio.to_thread(
@@ -378,23 +421,19 @@ async def deliver(email: str, brand: str, race_slug, raw_result, request_id=None
             raise RuntimeError("Resend returned no message id")
     except Exception as e:
         logger.exception("planner result not sent (%s)", brand)
-        # Refused: leave no trace of an email that never was. Unknown: keep the
-        # claim, so it counts towards the cap and a retry picks it up.
-        if _surely_not_sent(e) and not earlier:
-            db.delete("gg_sequence_sends", {"id": claim["id"]})
-            if made_row:
-                db.delete("gg_sequence_enrollments", {"id": enrollment["id"]})
-        db.log_action("sequence_send_error", "enrollment", str(enrollment["id"]), f"planner result: {e}"[:500])
+        # Refused: drop the claim, there was no email. Unknown: keep it, so it
+        # counts towards the cap and a retry picks it up.
+        if _surely_not_sent(e) and not seen:
+            db.delete("gg_sequence_sends", {"id": send["id"]})
+        db.log_action("sequence_send_error", "enrollment", str(row["id"]), f"planner result: {e}"[:500])
         raise NotSent("send failed") from e
 
     # It went. A failed bookkeeping write must not turn that into "not sent".
-    source_data = enrollment.get("source_data") or {}
+    is_new = "planner_time" not in source_data
     try:
-        from mission_control.services.lead_nurture import classify_question
-        db.update("gg_sequence_sends", {
-            "resend_id": resend_id, "status": "sent", "question_type": classify_question(html),
-        }, {"id": claim["id"]})
-        source_data = _record_sent(enrollment, email, brand, slug, name, headline)
+        source_data = await asyncio.to_thread(
+            _record, row, send, resend_id, html,
+            {"brand": brand, "race_name": name, "race_slug": slug, "planner_time": headline}, own)
     except Exception:
         logger.exception("planner result sent but not fully recorded (%s)", resend_id)
     return {"sequence_id": seq["id"], "source_data": source_data, "is_new": is_new}

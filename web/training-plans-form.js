@@ -748,12 +748,16 @@
         sections_reached: Object.keys(sectionsSeen).length,
         source: 'questionnaire'
       });
-      // Use sendBeacon for reliability (fires even on page close)
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon(API_BASE + '/questionnaire-started', new Blob([payload], {type: 'application/json'}));
-      } else {
-        fetch(API_BASE + '/questionnaire-started', {method: 'POST', body: payload, headers: {'Content-Type': 'application/json'}, keepalive: true}).catch(function() {});
-      }
+      // Use keepalive fetch with credentials omitted so cross-origin POST to
+      // Railway does not fail CORS preflight (sendBeacon sends credentials:
+      // 'include', which requires Access-Control-Allow-Credentials: true).
+      fetch(API_BASE + '/questionnaire-started', {
+        method: 'POST',
+        body: payload,
+        headers: {'Content-Type': 'application/json'},
+        keepalive: true,
+        credentials: 'omit'
+      }).catch(function() {});
     }
   }
 
@@ -802,7 +806,8 @@
       sendIntentBeacon();  // Capture contact info on abandon if available
       track('tp_form_abandon', {
         sections_reached: Object.keys(sectionsSeen).length,
-        last_section: Object.keys(sectionsSeen).pop() || '0'
+        last_section: Object.keys(sectionsSeen).pop() || '0',
+        transport_type: 'beacon'
       });
     }
   });
@@ -933,7 +938,8 @@
           price: pricing ? pricing.firstCents / 100 : 0,
           payments: pricing ? pricing.payments : 0,
           total: pricing ? pricing.totalCents / 100 : 0,
-          weeks: pricing ? pricing.weeks : 0
+          weeks: pricing ? pricing.weeks : 0,
+          transport_type: 'beacon'
         });
         // Marks the next pageload here as a genuine return from Stripe, so
         // resolveEntrySurface/resolveOfferVariant/resolveEntrySrc know

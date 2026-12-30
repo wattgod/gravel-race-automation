@@ -81,9 +81,11 @@ def test_footer_links_free_race_guides_and_second_opinion_wedges():
 # account gets 14 days with no card (wattgod/endurelabs docs/PRICING.md).
 OLD_CARD_TRIAL = re.compile(
     r"(?<!no )card required|\(card required\)|bills automatically|unless you cancel"
-    r"|avoid a charge|before (?:the |your )?trial ends|7 days free|for 7 days\b",
+    r"|avoid a charge|before (?:the |your )?trial ends|7 days free|Endure for 7 days",
     re.I,
 )
+# Only text about the offer counts, never race prose ("time trial", "credit card required").
+OFFER = re.compile(r"free trial|full-access trial|days free|endure labs|endurelabs|try endure", re.I)
 
 
 def test_no_page_source_describes_the_old_card_trial():
@@ -94,7 +96,6 @@ def test_no_page_source_describes_the_old_card_trial():
                 continue
             text = path.read_text(encoding="utf-8", errors="ignore")
             for m in OLD_CARD_TRIAL.finditer(text):
-                around = text[max(0, m.start() - 200):m.end() + 200].lower()
-                if "endure" in around or "trial" in around:
+                if OFFER.search(text[max(0, m.start() - 200):m.end() + 200]):
                     found.append(f"{path.relative_to(ROOT)}: {m.group(0)}")
     assert found == []

@@ -1483,8 +1483,8 @@ class TestKitEndureOffer:
         assert text == (
             "Test — if Unbound 200 is the one you're building toward, Endure will build your "
             "season for it. Your race is already filled in, so it asks for your hours, the days "
-            "you ride and a few things about you. The first 14 days are free, and nothing is "
-            "charged until the plan is on your calendar. Start my Unbound 200 plan "
+            "you ride and a few things about you. The first 14 days are free, and you don't need "
+            "a card. Start my Unbound 200 plan "
             f"{ENDURE_TRIAL_TERMS} How many hours a week do you really have?")
         assert html.count("https://endurelabs.app/sign-up?") == 1
 
@@ -1495,8 +1495,8 @@ class TestKitEndureOffer:
         assert self._text(self._body(html)) == (
             "Test — if Mallorca 312 is the target, Endure will build your season for it. The "
             "race is already filled in, so it asks for your hours, the days you ride and a few "
-            "things about you. The first 14 days are free. Nothing is charged until the plan is "
-            f"on your calendar. Start my Mallorca 312 plan {ENDURE_TRIAL_TERMS} "
+            "things about you. The first 14 days are free, and you don't need a card. "
+            f"Start my Mallorca 312 plan {ENDURE_TRIAL_TERMS} "
             "Where is the training at right now?")
         assert "utm_source=roadie-labs" in html and "discipline=road" in html
 
@@ -1608,7 +1608,7 @@ class TestKitEndureOffer:
             assert buttons == src.count("endure_plan_url}") - src.count("{{#endure_plan_url}}") \
                 - src.count("{{/endure_plan_url}}"), path.name
             assert "endurelabs.app" not in src, f"{path.name}: hard-coded Endure link"
-            assert "14 days free. Card required" not in src, f"{path.name}: hard-coded terms"
+            assert "14 days free. No card required" not in src, f"{path.name}: hard-coded terms"
             for m in _re.finditer(r'<a href="\{endure_plan_url\}">[^<]*</a></p>\s*', src):
                 assert src[m.end():].startswith('<p class="terms">{endure_trial_terms}</p>'), path.name
         for tpl in _ENDURE_TEMPLATES:

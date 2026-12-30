@@ -247,7 +247,6 @@ class TestTemplateTokens:
         assert after[0].count("utm_source=") == 1 and "utm_content" not in after[0]
 
 
-@pytest.mark.xfail(strict=True, reason="site wording changed 2026-12-30; the email wording waits for Matt's OK")
 def test_endure_offer_terms_match_the_site_wording():
     """One disclosure for every brand: Mission Control's copy must equal the
     approved wording in wordpress/endure_offer.py (read as text, not

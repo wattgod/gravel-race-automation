@@ -45,7 +45,7 @@ def get_endure_offer_html() -> str:
 <h4>ENDURE</h4>
 <p>Your training, in one place.</p>
 <nav aria-label="Endure"><a href="{SIGNUP_URL.replace('&', '&amp;')}" data-ga="endure_plan_click" data-ga-surface="site-footer" data-ga-discipline="gravel">Try Endure for 14 days</a><a href="{RACE_GUIDES_URL.replace('&', '&amp;')}" data-ga="endure_race_guides_click" data-ga-label="site_footer">Race guides &amp; pacing preview</a><a href="{SECOND_OPINION_URL.replace('&', '&amp;')}" data-ga="endure_second_opinion_click" data-ga-label="site_footer">Free training second opinion</a><a href="https://endurelabs.app/help">Endure Help Center</a></nav>
-<p class="endure-trial-terms">14 days free. Card required. Then your selected plan bills automatically unless you cancel. Cancel online before your trial ends to avoid a charge. Available to eligible new subscribers.</p>
+<p class="endure-trial-terms">14 days free. No card required. Nothing is charged when the trial ends unless you choose a plan. For new Endure accounts.</p>
 </aside>'''
 
 
@@ -64,8 +64,8 @@ ENDURE_CTA_PRICE = "$24/MO"
 ENDURE_TRIAL_NOTE = "Start free 14-day trial \u00b7 $24/month after 14 days free"
 
 ENDURE_TERMS_SHORT = (
-    "14-day free trial, then $24/mo (or $199/yr). Card required. "
-    "Cancel before the trial ends to avoid a charge."
+    "14-day free trial, no card required. Nothing is charged when it ends "
+    "unless you choose a plan: $24/mo or $199/yr."
 )
 
 ENDURE_PLAN_COPY = "Or train in Endure: $24/month, 14 days free"

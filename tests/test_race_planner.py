@@ -498,8 +498,9 @@ def test_replay_ui_is_built_without_markup_strings_and_respects_reduced_motion()
     assert "prefers-reduced-motion" in js and "requestAnimationFrame" in js
     assert 'role", "slider"' in js.replace("'", '"') or 'setAttribute("role", "slider")' in js
     assert "not a forecast" in js and "race day" in js
-    # the replay never fires analytics: only the result and the plan button do
-    assert js.count("gtag(") == 2
+    # the replay never fires analytics: only the result, the plan button and an
+    # emailed result do
+    assert js.count("gtag(") == 3
 
 
 def test_gear_choices_are_maker_listed():

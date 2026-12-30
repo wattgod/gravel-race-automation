@@ -63,6 +63,8 @@ EVENT_CTA = "plan_cta_click"
 # Base map for the planner's Replay panel: Leaflet (pinned to 1.9.4 with SRI)
 # over keyless OpenTopoMap tiles for terrain and hill shading. Only the library
 # and the tiles load from other sites; no key or token is involved.
+# Emails a rider their own result (docs/specs/planner-result-email.md).
+LEAD_WORKER_URL = "https://fueling-lead-intake.gravelgodcoaching.workers.dev"
 PLANNER_MAP = {
     "js": "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
     "js_sri": "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=",
@@ -415,6 +417,7 @@ def planner_config(rd: dict, show_offer: bool) -> dict | None:
         "offer": ({"href": endure_href, "endure": True, "label": ENDURE_RACE_CTA} if endure_href else None),
         "events": {"result": EVENT_RESULT, "cta": EVENT_CTA},
         "map": PLANNER_MAP,
+        "lead_url": LEAD_WORKER_URL,
         "cite": planner_source_numbers(rd),
     }
 
@@ -551,6 +554,10 @@ def get_race_planner_css() -> str:
 {p}-edit {{ justify-self: start; min-height: 40px; padding: 0 var(--gg-spacing-sm); border: 2px solid var(--gg-color-dark-brown); background: var(--gg-color-white); color: var(--gg-color-dark-brown); font-family: var(--gg-font-data); font-size: var(--gg-font-size-xs); text-transform: uppercase; letter-spacing: .08em; cursor: pointer; }}
 {p}-units button {{ min-height: 36px; border: 2px solid var(--gg-color-dark-brown); background: var(--gg-color-white); font-family: var(--gg-font-data); font-size: var(--gg-font-size-xs); cursor: pointer; }}
 {p}-units button[aria-pressed="true"] {{ background: var(--gg-color-dark-brown); color: var(--gg-color-warm-paper); }}
+{p}-mail {{ display: grid; gap: var(--gg-spacing-xs); }}
+{p}-trap {{ position: absolute; left: -9999px; width: 1px; height: 1px; }}
+{p}-said {{ font-family: var(--gg-font-data); font-size: var(--gg-font-size-xs); margin: 0; }}
+{p}-said:empty {{ display: none; }}
 {p}-need {{ font-family: var(--gg-font-data); font-size: var(--gg-font-size-xs); margin: 0; }}
 {p}-out {{ display: grid; gap: var(--gg-spacing-md); margin-top: var(--gg-spacing-md); }}
 {p}-card {{ border: 3px solid var(--gg-color-dark-brown); background: var(--gg-color-white); padding: var(--gg-spacing-md); display: grid; gap: var(--gg-spacing-xs); min-width: 0; scroll-margin-top: calc(var(--gg-header-height, 80px) + var(--gg-spacing-sm)); }}

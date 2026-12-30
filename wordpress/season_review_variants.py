@@ -464,7 +464,7 @@ GOAL_2027 = {
         "plans": [
             {
                 "key": "race",
-                "price": f"Endure Labs: {ENDURE_PRICE_SHORT} after a 14-day free trial",
+                "price": f"Endure Labs: {ENDURE_PRICE_SHORT} if you choose a plan after the 14-day free trial",
                 "cta": f"Train for {NEXT} in Endure",
                 "cta_href": endure_signup_url(medium="goals", campaign="endure_plan"),
             },

@@ -85,7 +85,8 @@ the visitor tries again after a failure. See "Retries".
 - Not enrolled in welcome (WS-E: one opener track per person). The stored race slug means the existing
   16-week, 8-week and after-race emails apply, as they do for a prep-kit sign-up, and an opt-out stops them.
 - Same deal record and new-lead alert to Matti as any new lead; neither for our own test mailbox.
-- Privacy: weight and FTP go in the email only. The stored record keeps the race and the headline time.
+- Privacy: weight and FTP go in the email only. The stored record keeps the race and the headline time. A `road_grades`
+  result has no time and stores an empty one, because its headline (W and W/kg) gives the weight away.
 
 ### Retries
 

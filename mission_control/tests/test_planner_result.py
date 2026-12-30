@@ -258,6 +258,23 @@ def test_what_is_kept_after_a_send(outbox, live):
         assert private not in stored, f"{private} was stored"
 
 
+def test_no_kind_of_result_leaves_weight_or_watts_behind(outbox, live):
+    import re
+    for i, (brand, slug, result, _) in enumerate(CASES):
+        out = send(email=f"rider{i}@riders.test", brand=brand, slug=slug, result=result)
+        assert out["is_new"] is True
+    stored = json.dumps(list(outbox.db.values()), default=str, ensure_ascii=False)
+    assert not re.search(r"\d ?(W|kg|lb)\b|W/kg|IF 0", stored), stored
+
+
+def test_a_page_with_no_time_counts_as_new_once(outbox, live):
+    first = send(result=ROAD_GRADES, request_id="a" * 20)
+    again = send(result=ROAD_GRADES, request_id="b" * 20)
+    row, = outbox.db["gg_sequence_enrollments"]
+    assert (first["is_new"], again["is_new"]) == (True, False)
+    assert row["status"] == "completed" and row["source_data"]["planner_time"] == ""
+
+
 def test_a_refused_send_starts_nothing(outbox, live):
     outbox.fail = ResendRefused("bad address")
     with pytest.raises(pr.NotSent) as e:

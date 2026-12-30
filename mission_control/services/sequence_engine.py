@@ -804,12 +804,13 @@ def _endure_plan_url(brand: str, race_slug, race_name, today=None) -> str | None
     """Endure sign-up link that opens onboarding with the lead's race filled
     in (the kit emails' {endure_plan_url}), or None when there is none.
 
-    None unless the brand has the offer (Gravel God, Roadie Labs; never XC
-    Ski Labs), the slug is canonical and the race has a name. Gravel God also
+    None unless the brand has the offer (Gravel God, Roadie Labs, XC Ski Labs),
+    the slug is canonical and the race has a name. Gravel God also
     needs the race's own race-data profile and a discipline Endure builds
     (gravel, mtb, road; bikepacking gets no link). The discipline follows the
     race page's rule (generate_neo_brutalist: rating, then vitals, else
-    gravel). race_date comes only from the published date and only when it is
+    gravel). XC Ski Labs maps to discipline=xc_ski; Roadie Labs maps to road.
+    race_date comes only from the published date and only when it is
     ahead and within two years; distance and climbing only from Gravel God
     race data. Every value is URL-encoded by urlencode; the template escapes
     the whole link again for the href.
@@ -842,6 +843,8 @@ def _endure_plan_url(brand: str, race_slug, race_name, today=None) -> str | None
             return None
         distance = _endure_number(vitals.get("distance_mi"))
         elevation = _endure_number(vitals.get("elevation_ft"))
+    elif brand == "xcskilabs":
+        discipline = "xc_ski"
     else:
         discipline = "road"
 

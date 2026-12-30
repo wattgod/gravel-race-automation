@@ -20,10 +20,11 @@ import logging
 import re
 import threading
 import time
-import urllib.request
 from datetime import datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
+
+import httpx
 
 from mission_control import supabase_client as db
 from mission_control.config import BRAND_SEQUENCE_SENDERS, BRAND_SITE_URLS, RESEND_API_KEY
@@ -226,9 +227,9 @@ _kept: dict[str, tuple[float, object]] = {}
 
 
 def _fetch(url: str) -> str:
-    req = urllib.request.Request(url, headers=race_countdown._fetch_headers())
-    with urllib.request.urlopen(req, timeout=_FETCH_TIMEOUT) as resp:
-        return resp.read().decode("utf-8")
+    resp = httpx.get(url, headers=race_countdown._fetch_headers(), timeout=_FETCH_TIMEOUT)
+    resp.raise_for_status()
+    return resp.text
 
 
 def _from_site(url: str, read):
@@ -336,7 +337,7 @@ def _drop(row: dict, send: dict) -> None:
     """Resend refused, so there was no email. The person's row goes too when it
     was only waiting on this one; an opt-out made meanwhile changed its status,
     and then it stays."""
-    db.delete("gg_sequence_sends", {"id": send["id"]})
+    db.delete("gg_sequence_sends", {"id": send["id"], "status": "sending"})
     if is_waiting(row) and not db.select("gg_sequence_sends", match={"enrollment_id": row["id"]}):
         db.delete("gg_sequence_enrollments", {"id": row["id"], "status": "paused"})
 

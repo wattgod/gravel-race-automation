@@ -288,7 +288,7 @@ MANUAL_ENTRIES = [
      "The definitive gravel cycling guide: bike setup, training, nutrition, race strategy, and everything between the start and finish line.",
      None, "gravel cycling guide"),
     (5016, "page", "training-plans",
-     f"Adaptive gravel training plans built for your goal race in Endure Labs. 14-day free trial, then {ENDURE_PRICE_SHORT} (or $199/yr).",
+     f"Adaptive gravel training plans built for your goal race in Endure Labs. 14-day free trial, no card required. {ENDURE_PRICE_SHORT} (or $199/yr) if you choose a plan.",
      "Gravel training plans built for your goal race. 16-week periodized programs with race-specific prep.",
      "gravel training plans"),
     (5017, "page", "questionnaire",

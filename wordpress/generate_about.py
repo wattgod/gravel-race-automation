@@ -200,7 +200,7 @@ def build_ctas() -> str:
       <div class="gg-about-ctas">
         <div class="gg-about-cta">
           <h3>Training Plans</h3>
-          <p data-ab="training_price">Race-specific adaptive training in Endure Labs. {esc(ENDURE_PRICE_SHORT)} after a 14-day free trial.</p>
+          <p data-ab="training_price">Race-specific adaptive training in Endure Labs. {esc(ENDURE_PRICE_SHORT)} if you choose a plan after the 14-day free trial.</p>
           <a href="{esc(endure_signup_url(medium='about', campaign='endure_plan'))}" class="gg-about-cta-btn gg-about-cta-btn--gold" data-cta="training_plans" data-ga="endure_plan_click" data-ga-surface="about" data-ga-discipline="gravel" data-ab="training_cta_btn">TRAIN IN ENDURE</a>
         </div>
         <div class="gg-about-cta">

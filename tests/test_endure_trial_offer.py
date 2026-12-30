@@ -90,7 +90,7 @@ OFFER = re.compile(r"free trial|full-access trial|days free|endure labs|endurela
 
 def test_no_page_source_describes_the_old_card_trial():
     found = []
-    for folder in ("wordpress", "web"):
+    for folder in ("scripts", "wordpress", "web"):
         for path in sorted((ROOT / folder).rglob("*")):
             if path.suffix not in {".py", ".html", ".js"}:
                 continue
@@ -98,4 +98,52 @@ def test_no_page_source_describes_the_old_card_trial():
             for m in OLD_CARD_TRIAL.finditer(text):
                 if OFFER.search(text[max(0, m.start() - 200):m.end() + 200]):
                     found.append(f"{path.relative_to(ROOT)}: {m.group(0)}")
+    assert found == []
+
+
+# A price that simply follows the trial ("14-day free trial, then $24/mo") reads as
+# an automatic charge. The same sentence must say "if you choose a plan". Needs a
+# dollar price or a price constant, so race prose ("time trial, then ...") never matches.
+_GAP = r"(?:\s|<[^>\n]*>)*"
+_PRICE = r"(?:\$\d|\{(?:esc\()?ENDURE_|''' ?\+ ?(?:esc\()?ENDURE_)"
+PRICE_FOLLOWS_TRIAL = re.compile(
+    rf"(?:trial|(?:days?|weeks?) free)\)?{_GAP}[,.;:]?{_GAP}then{_GAP}{_PRICE}(?:[^.<\"`\n]|\.\d)*"
+    rf"|(?:/(?:mo|month|yr|year)|ENDURE_PRICE_SHORT\)?(?:\}}| ?\+ ?''')){_GAP}(?:monthly)?,?{_GAP}"
+    r"after (?:a |the |your )?(?:free )?(?:14|two|2)[- ](?:day|week)",
+    re.I,
+)
+
+
+def price_follows_trial(text):
+    return [m.group(0) for m in PRICE_FOLLOWS_TRIAL.finditer(text) if "if you choose" not in m.group(0).lower()]
+
+
+def test_price_rule_catches_an_implied_charge_and_ignores_race_prose():
+    for bad in (
+        "14-day free trial, then $24/mo (or $199/yr).",
+        "14-day free trial, then {ENDURE_PRICE_SHORT}. Choose your race.",
+        "(14 days free, then ''' + ENDURE_PRICE_SHORT + ''')",
+        "<b>2 weeks free</b>, then <span>$24/mo</span>",
+        "or $24/mo monthly after 14-day free trial",
+        "{esc(ENDURE_PRICE_SHORT)} after a 14-day free trial.",
+    ):
+        assert len(price_follows_trial(bad)) == 1, bad
+    for good in (
+        "14-day free trial, no card required. $24/mo if you choose a plan.",
+        "$24/mo if you choose a plan after the 14-day free trial",
+        "14 days free with no card, then $24/mo if you choose a plan.",
+        "A 14 km individual time trial, then stacked a 105 km Saturday.",
+        "It was muddy after two days of rain.",
+    ):
+        assert price_follows_trial(good) == [], good
+
+
+def test_no_page_source_implies_a_charge_when_the_trial_ends():
+    found = []
+    for folder in ("scripts", "wordpress", "web"):
+        for path in sorted((ROOT / folder).rglob("*")):
+            if path.suffix not in {".py", ".html", ".js"}:
+                continue
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            found += [f"{path.relative_to(ROOT)}: {hit}" for hit in price_follows_trial(text)]
     assert found == []

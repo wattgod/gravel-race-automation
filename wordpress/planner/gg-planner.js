@@ -684,10 +684,11 @@
         .then(function (res) {
           if (!res.ok || res.d.sent !== true) { said.textContent = res.d.error || "That didn't send. Try again in a minute."; return; }
           /* They may have run new numbers or typed another address meanwhile. */
-          said.textContent = JSON.stringify(box.result) === JSON.stringify(body.planner_result)
-            ? "Sent. Check your inbox shortly." : "Sent, with the numbers from before you changed them.";
+          var same = email.value.trim() === to;
+          said.textContent = (same ? "Sent" : "Sent to " + to) + (JSON.stringify(box.result) === JSON.stringify(body.planner_result)
+            ? ". Check your inbox shortly." : ", with the numbers from before you changed them.");
           asked = "";
-          if (email.value.trim() === to) email.value = "";
+          if (same) email.value = "";
           if (typeof gtag === "function") gtag("event", "lead_capture", { lead_source: "planner_result", brand: "gravelgod", race_slug: cfg.slug });
         })
         .catch(function () { said.textContent = "Network error. Please try again."; })

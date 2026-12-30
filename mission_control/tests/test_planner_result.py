@@ -259,7 +259,6 @@ def test_what_is_kept_after_a_send(outbox, live):
 
 
 def test_no_kind_of_result_leaves_weight_or_watts_behind(outbox, live):
-    import re
     for i, (brand, slug, result, _) in enumerate(CASES):
         out = send(email=f"rider{i}@riders.test", brand=brand, slug=slug, result=result)
         assert out["is_new"] is True

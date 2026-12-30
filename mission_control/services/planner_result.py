@@ -452,8 +452,8 @@ async def deliver(email: str, brand: str, race_slug, raw_result, request_id) -> 
     is_new = not own and "planner_time" not in source_data
     # A grades-only page has no time: its headline is watts and W/kg, which
     # together give the rider's weight, so that is never stored.
-    time = "" if result["kind"] == "road_grades" else headline
-    new_data = {"brand": brand, "race_name": name, "race_slug": slug, "planner_time": time}
+    kept_time = "" if result["kind"] == "road_grades" else headline
+    new_data = {"brand": brand, "race_name": name, "race_slug": slug, "planner_time": kept_time}
     for tries_left in (1, 0):
         try:
             source_data = await asyncio.to_thread(_record, row, send, resend_id, html, new_data, own)

@@ -351,7 +351,8 @@ class TestLadderPricing:
         season = pricing.SEASON_PLAN
         coaching = pricing.PRICING["products"]["coaching"]
         assert "$24/mo · 14-day free trial" in page
-        assert "14-day free trial, then $24/mo (or $199/yr)." in page
+        assert "14-day free trial, no card required." in page
+        assert "$24/mo or $199/yr." in page
         assert "$49.99" not in page
         assert "paid once" not in page
         assert pricing.RACE_PLAN["weekly_rate_display"] + "/week" not in page

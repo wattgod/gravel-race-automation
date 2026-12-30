@@ -150,7 +150,8 @@ class TestHero:
 
     def test_delivery_promise_is_simple_and_specific(self):
         hero = build_hero()
-        assert "14-day free trial, then $24/mo (or $199/yr)." in hero
+        assert "14-day free trial, no card required." in hero
+        assert "$24/mo or $199/yr." in hero
         assert "$49.99" not in hero
         assert "24-hour clock" not in hero
         assert "delivery update" not in hero.lower()
@@ -375,7 +376,7 @@ class TestPricing:
     def test_refund_is_fine_print_only(self):
         section = build_pricing()
         assert 'class="gg-tp-fine"' in section and "Day Full Refund" not in section
-        assert "Cancel before the trial ends to avoid a charge." in section
+        assert "no card required. Nothing is charged when it ends unless you choose a plan" in section
 
     def test_questionnaire_trust_badges_carry_no_refund(self):
         html = (Path(__file__).resolve().parents[1] / "web" / "training-plans-questionnaire.html").read_text()

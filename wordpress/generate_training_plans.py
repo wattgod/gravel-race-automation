@@ -340,7 +340,7 @@ def build_pricing() -> str:
       <div class="gg-tp-pricing-header">Endure Labs Training Plan</div>
       <div class="gg-tp-price">{ENDURE_ANNUAL_PRICE}<span> ({ENDURE_ANNUAL_PER_MONTH} billed annually) or {ENDURE_PRICE_SHORT} after 14-day free trial</span></div>
       <ul class="gg-tp-pricing-list">
-        <li>14-day free trial. Card required; cancel before the trial ends to avoid a charge</li>
+        <li>14-day free trial. No card required; nothing is charged unless you choose a plan</li>
         <li>Adaptive training plan built for your gravel race, weekly hours, and current fitness</li>
         <li>Daily readiness check-ins that adjust workouts when fatigue, sleep, or work shifts</li>
         <li>Structured workouts with power, heart rate, or RPE targets</li>
@@ -382,7 +382,7 @@ FAQ_ITEMS = [
     ),
     (
         "How much does Endure Labs cost?",
-        f"Start with a 14-day free trial (card required). After the trial, Endure Labs is {ENDURE_PRICE_LINE} or $199 a year. Cancel online before your trial ends to avoid a charge.",
+        f"Start with a 14-day free trial, no card required. Nothing is charged when it ends unless you choose a plan: {ENDURE_PRICE_LINE} or $199 a year.",
     ),
     (
         "Is this 1:1 coaching?",

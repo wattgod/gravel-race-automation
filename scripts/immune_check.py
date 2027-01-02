@@ -86,6 +86,8 @@ class Finding:
     auto_fix: str | None = None   # the exact safe command (GREEN only), else None
     source: str = "audit_race_data"     # which detector raised it
     new: bool = True              # not in the accepted baseline (a new/worsening finding)
+    reappeared: bool = False      # in the all-time baseline, but absent from the
+                                   # immediately-previous run — cleared, then came back
 
 
 # ── Classification table ──────────────────────────────────────────────────────
@@ -552,12 +554,50 @@ def load_baseline() -> set[str]:
         return set()
 
 
-def mark_new(findings: list[Finding], baseline: set[str]) -> None:
+def load_previous_fingerprints() -> set[str] | None:
+    """Fingerprints from the run immediately before this one (the report.json
+    this run is about to overwrite). None means there is nothing to diff
+    against (first run ever, or a report written before this field existed) —
+    callers must never penalize for reappearance in that case, only once a
+    real prior run exists to compare to."""
+    if not REPORT_FILE.exists():
+        return None
+    try:
+        data = json.loads(REPORT_FILE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if "fingerprints" not in data:
+        return None
+    return set(data["fingerprints"])
+
+
+def mark_new(findings: list[Finding], baseline: set[str],
+             previous_fingerprints: set[str] | None = None) -> None:
     """Flag each finding new/known vs the baseline. SAFETY: RED findings (money
     path / security / systemic) are ALWAYS treated as new — you can never
-    accidentally baseline away an emergency."""
+    accidentally baseline away an emergency.
+
+    A fingerprint that's IN the all-time baseline can still be a live
+    regression: if a race's bad data is fixed and later regresses back to the
+    exact same bad state, the fingerprint string is byte-identical to the
+    original baseline entry, so set-membership alone would hide it forever.
+    `previous_fingerprints` (the immediately-previous run's live fingerprint
+    set, independent of the all-time baseline) catches that: a baselined
+    fingerprint that was absent last run and is present again now has
+    reappeared after clearing, and is flagged new regardless of baseline
+    membership. `previous_fingerprints=None` (no prior run to compare against)
+    disables this check for that run only — it never fires on a mass of
+    long-accepted backlog just because no prior report exists yet."""
     for f in findings:
-        f.new = f.lane == RED or fingerprint(f) not in baseline
+        fp = fingerprint(f)
+        in_baseline = fp in baseline
+        reappeared = (
+            previous_fingerprints is not None
+            and in_baseline
+            and fp not in previous_fingerprints
+        )
+        f.reappeared = reappeared
+        f.new = f.lane == RED or not in_baseline or reappeared
 
 
 def write_outputs(findings: list[Finding], mode: dict) -> dict:
@@ -572,6 +612,10 @@ def write_outputs(findings: list[Finding], mode: dict) -> dict:
         "mode": mode,
         "counts": {"total": len(findings), **lanes,
                    "new": new_ct, "backlog": len(findings) - new_ct},
+        # This run's live fingerprint set — read back by load_previous_fingerprints()
+        # on the NEXT run, before this file is overwritten, so a baselined finding
+        # that cleared and reappeared can be told apart from one that never left.
+        "fingerprints": sorted({fingerprint(f) for f in findings}),
         "findings": [asdict(f) for f in findings],
     }
     REPORT_FILE.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -676,7 +720,10 @@ def main() -> int:
             print(f"⚠️  {reds} RED finding(s) were NOT baselined — they will keep alerting.")
         return 0
 
-    mark_new(findings, load_baseline())
+    # Must read the previous run's fingerprints before write_outputs() below
+    # overwrites report.json with this run's.
+    previous_fingerprints = load_previous_fingerprints()
+    mark_new(findings, load_baseline(), previous_fingerprints)
     mode = {"live": args.live}
     report = write_outputs(findings, mode)
 

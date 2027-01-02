@@ -13,9 +13,8 @@ Templates never hard-code it: the engine supplies it as the server-derived
 ENDURE_SIGNUP_URL = "https://endurelabs.app/sign-up"
 
 ENDURE_TRIAL_TERMS = (
-    "14 days free. Card required. Then your selected plan bills automatically "
-    "unless you cancel. Cancel online before your trial ends to avoid a charge. "
-    "Available to eligible new subscribers."
+    "14 days free. No card required. Nothing is charged when the trial ends "
+    "unless you choose a plan. For new Endure accounts."
 )
 
 # utm_campaign on the kit email's sign-up link.

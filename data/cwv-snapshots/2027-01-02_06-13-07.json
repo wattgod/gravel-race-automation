@@ -1,0 +1,738 @@
+{
+  "timestamp": "2027-01-02T06:13:07Z",
+  "strategies": [
+    "mobile",
+    "desktop"
+  ],
+  "results": [
+    {
+      "url": "https://gravelgodcycling.com/",
+      "label": "Homepage",
+      "strategy": "mobile",
+      "metrics": {
+        "lcp_ms": 607,
+        "cls": 0.0,
+        "inp_ms": 71,
+        "fid_ms": null,
+        "fcp_ms": 1053.0,
+        "ttfb_ms": 79,
+        "speed_index_ms": 3115.1,
+        "performance_score": 99
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "PASS",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://gravelgodcycling.com/",
+      "label": "Homepage",
+      "strategy": "desktop",
+      "metrics": {
+        "lcp_ms": 459,
+        "cls": 0.0,
+        "inp_ms": 32,
+        "fid_ms": null,
+        "fcp_ms": 282.0,
+        "ttfb_ms": 65,
+        "speed_index_ms": 1398.8,
+        "performance_score": 98
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "PASS",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://gravelgodcycling.com/gravel-races/",
+      "label": "Race Search",
+      "strategy": "mobile",
+      "metrics": {
+        "lcp_ms": 607,
+        "cls": 0.0,
+        "inp_ms": 71,
+        "fid_ms": null,
+        "fcp_ms": 1052.1,
+        "ttfb_ms": 79,
+        "speed_index_ms": 1056.4,
+        "performance_score": 88
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "PASS",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://gravelgodcycling.com/gravel-races/",
+      "label": "Race Search",
+      "strategy": "desktop",
+      "metrics": {
+        "lcp_ms": 459,
+        "cls": 0.0,
+        "inp_ms": 32,
+        "fid_ms": null,
+        "fcp_ms": 281.0,
+        "ttfb_ms": 63,
+        "speed_index_ms": 293.6,
+        "performance_score": 78
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "PASS",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://gravelgodcycling.com/race/unbound-200/",
+      "label": "T1 Race",
+      "strategy": "mobile",
+      "metrics": {
+        "lcp_ms": 607,
+        "cls": 0.0,
+        "inp_ms": 71,
+        "fid_ms": null,
+        "fcp_ms": 1051.0,
+        "ttfb_ms": 136,
+        "speed_index_ms": 1487.8,
+        "performance_score": 98
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "PASS",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://gravelgodcycling.com/race/unbound-200/",
+      "label": "T1 Race",
+      "strategy": "desktop",
+      "metrics": {
+        "lcp_ms": 459,
+        "cls": 0.0,
+        "inp_ms": 32,
+        "fid_ms": null,
+        "fcp_ms": 281.0,
+        "ttfb_ms": 66,
+        "speed_index_ms": 419.2,
+        "performance_score": 99
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "PASS",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://gravelgodcycling.com/race/barry-roubaix/",
+      "label": "T2 Race",
+      "strategy": "mobile",
+      "metrics": {
+        "lcp_ms": 607,
+        "cls": 0.0,
+        "inp_ms": 71,
+        "fid_ms": null,
+        "fcp_ms": 1284.0,
+        "ttfb_ms": 104,
+        "speed_index_ms": 1462.8,
+        "performance_score": 100
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "PASS",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://gravelgodcycling.com/race/barry-roubaix/",
+      "label": "T2 Race",
+      "strategy": "desktop",
+      "metrics": {
+        "lcp_ms": 459,
+        "cls": 0.0,
+        "inp_ms": 32,
+        "fid_ms": null,
+        "fcp_ms": 295.0,
+        "ttfb_ms": 54,
+        "speed_index_ms": 594.5,
+        "performance_score": 99
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "PASS",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://gravelgodcycling.com/race/big-sugar/",
+      "label": "T3 Race",
+      "strategy": "mobile",
+      "metrics": {
+        "lcp_ms": 607,
+        "cls": 0.0,
+        "inp_ms": 71,
+        "fid_ms": null,
+        "fcp_ms": 1299.0,
+        "ttfb_ms": 75,
+        "speed_index_ms": 1467.5,
+        "performance_score": 99
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "PASS",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://gravelgodcycling.com/race/big-sugar/",
+      "label": "T3 Race",
+      "strategy": "desktop",
+      "metrics": {
+        "lcp_ms": 459,
+        "cls": 0.0,
+        "inp_ms": 32,
+        "fid_ms": null,
+        "fcp_ms": 350.0,
+        "ttfb_ms": 64,
+        "speed_index_ms": 532.5,
+        "performance_score": 100
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "PASS",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://gravelgodcycling.com/race/dirty-pecan/",
+      "label": "T4 Race",
+      "strategy": "mobile",
+      "metrics": {
+        "lcp_ms": 607,
+        "cls": 0.0,
+        "inp_ms": 71,
+        "fid_ms": null,
+        "fcp_ms": 1281.0,
+        "ttfb_ms": 57,
+        "speed_index_ms": 1373.9,
+        "performance_score": 100
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "PASS",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://gravelgodcycling.com/race/dirty-pecan/",
+      "label": "T4 Race",
+      "strategy": "desktop",
+      "metrics": {
+        "lcp_ms": 459,
+        "cls": 0.0,
+        "inp_ms": 32,
+        "fid_ms": null,
+        "fcp_ms": 349.0,
+        "ttfb_ms": 68,
+        "speed_index_ms": 456.6,
+        "performance_score": 100
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "PASS",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://gravelgodcycling.com/coaching/",
+      "label": "Coaching",
+      "strategy": "mobile",
+      "metrics": {
+        "lcp_ms": 607,
+        "cls": 0.0,
+        "inp_ms": 71,
+        "fid_ms": null,
+        "fcp_ms": 1051.0,
+        "ttfb_ms": 109,
+        "speed_index_ms": 1101.3,
+        "performance_score": 91
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "PASS",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://gravelgodcycling.com/coaching/",
+      "label": "Coaching",
+      "strategy": "desktop",
+      "metrics": {
+        "lcp_ms": 459,
+        "cls": 0.0,
+        "inp_ms": 32,
+        "fid_ms": null,
+        "fcp_ms": 281.0,
+        "ttfb_ms": 51,
+        "speed_index_ms": 281.0,
+        "performance_score": 100
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "PASS",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://gravelgodcycling.com/products/training-plans/",
+      "label": "GG Plans",
+      "strategy": "mobile",
+      "metrics": {
+        "lcp_ms": 607,
+        "cls": 0.0,
+        "inp_ms": 71,
+        "fid_ms": null,
+        "fcp_ms": 904.6,
+        "ttfb_ms": 123,
+        "speed_index_ms": 1759.5,
+        "performance_score": 100
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "PASS",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://gravelgodcycling.com/products/training-plans/",
+      "label": "GG Plans",
+      "strategy": "desktop",
+      "metrics": {
+        "lcp_ms": 459,
+        "cls": 0.0,
+        "inp_ms": 32,
+        "fid_ms": null,
+        "fcp_ms": 244.6,
+        "ttfb_ms": 58,
+        "speed_index_ms": 426.8,
+        "performance_score": 99
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "PASS",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://gravelgodcycling.com/race/unbound-200/training-plan/",
+      "label": "GG Race Plan",
+      "strategy": "mobile",
+      "metrics": {
+        "lcp_ms": 607,
+        "cls": 0.0,
+        "inp_ms": 71,
+        "fid_ms": null,
+        "fcp_ms": 951.5,
+        "ttfb_ms": 49,
+        "speed_index_ms": 951.5,
+        "performance_score": 100
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "PASS",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://gravelgodcycling.com/race/unbound-200/training-plan/",
+      "label": "GG Race Plan",
+      "strategy": "desktop",
+      "metrics": {
+        "lcp_ms": 459,
+        "cls": 0.0,
+        "inp_ms": 32,
+        "fid_ms": null,
+        "fcp_ms": 286.0,
+        "ttfb_ms": 209,
+        "speed_index_ms": 418.7,
+        "performance_score": 100
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "PASS",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://roadielabs.com/training-plans/",
+      "label": "RL Plans",
+      "strategy": "mobile",
+      "metrics": {
+        "lcp_ms": 906.2,
+        "cls": 0,
+        "inp_ms": null,
+        "fid_ms": null,
+        "fcp_ms": 906.2,
+        "ttfb_ms": 128,
+        "speed_index_ms": 1061.7,
+        "performance_score": 100
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "N/A",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://roadielabs.com/training-plans/",
+      "label": "RL Plans",
+      "strategy": "desktop",
+      "metrics": {
+        "lcp_ms": 373.7,
+        "cls": 0,
+        "inp_ms": null,
+        "fid_ms": null,
+        "fcp_ms": 373.7,
+        "ttfb_ms": 84,
+        "speed_index_ms": 596.1,
+        "performance_score": 94
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "N/A",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://roadielabs.com/race/oregon-gran-fondo/",
+      "label": "RL Race",
+      "strategy": "mobile",
+      "metrics": {
+        "lcp_ms": 2801.1,
+        "cls": 0,
+        "inp_ms": null,
+        "fid_ms": null,
+        "fcp_ms": 1051.2,
+        "ttfb_ms": 233,
+        "speed_index_ms": 1326.1,
+        "performance_score": 96
+      },
+      "grades": {
+        "lcp_ms": "FAIL",
+        "cls": "PASS",
+        "inp_ms": "N/A",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://roadielabs.com/race/oregon-gran-fondo/",
+      "label": "RL Race",
+      "strategy": "desktop",
+      "metrics": {
+        "lcp_ms": 287.1,
+        "cls": 0,
+        "inp_ms": null,
+        "fid_ms": null,
+        "fcp_ms": 287.1,
+        "ttfb_ms": 58,
+        "speed_index_ms": 606.2,
+        "performance_score": 70
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "N/A",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://roadielabs.com/coaching/",
+      "label": "RL Coaching",
+      "strategy": "mobile",
+      "metrics": {
+        "lcp_ms": 1052.1,
+        "cls": 0,
+        "inp_ms": null,
+        "fid_ms": null,
+        "fcp_ms": 1052.1,
+        "ttfb_ms": 121,
+        "speed_index_ms": 1230.6,
+        "performance_score": 100
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "N/A",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://roadielabs.com/coaching/",
+      "label": "RL Coaching",
+      "strategy": "desktop",
+      "metrics": {
+        "lcp_ms": 313.1,
+        "cls": 0,
+        "inp_ms": null,
+        "fid_ms": null,
+        "fcp_ms": 313.1,
+        "ttfb_ms": 55,
+        "speed_index_ms": 453.9,
+        "performance_score": 100
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "N/A",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://xcskilabs.com/training-plans/",
+      "label": "XC Plans",
+      "strategy": "mobile",
+      "metrics": {
+        "lcp_ms": 904.6,
+        "cls": 0.0,
+        "inp_ms": null,
+        "fid_ms": null,
+        "fcp_ms": 904.6,
+        "ttfb_ms": 130,
+        "speed_index_ms": 1353.4,
+        "performance_score": 100
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "N/A",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://xcskilabs.com/training-plans/",
+      "label": "XC Plans",
+      "strategy": "desktop",
+      "metrics": {
+        "lcp_ms": 1036.2,
+        "cls": 0.0887,
+        "inp_ms": null,
+        "fid_ms": null,
+        "fcp_ms": 796.2,
+        "ttfb_ms": 380,
+        "speed_index_ms": 1183.5,
+        "performance_score": 95
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "N/A",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://xcskilabs.com/race/american-birkebeiner/",
+      "label": "XC Race",
+      "strategy": "mobile",
+      "metrics": {
+        "lcp_ms": 3761.0,
+        "cls": 0.0004,
+        "inp_ms": null,
+        "fid_ms": null,
+        "fcp_ms": 1051.0,
+        "ttfb_ms": 103,
+        "speed_index_ms": 1400.7,
+        "performance_score": 88
+      },
+      "grades": {
+        "lcp_ms": "FAIL",
+        "cls": "PASS",
+        "inp_ms": "N/A",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://xcskilabs.com/race/american-birkebeiner/",
+      "label": "XC Race",
+      "strategy": "desktop",
+      "metrics": {
+        "lcp_ms": 281.0,
+        "cls": 0.0086,
+        "inp_ms": null,
+        "fid_ms": null,
+        "fcp_ms": 281.0,
+        "ttfb_ms": 78,
+        "speed_index_ms": 587.3,
+        "performance_score": 73
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "N/A",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://xcskilabs.com/coaching/",
+      "label": "XC Coaching",
+      "strategy": "mobile",
+      "metrics": {
+        "lcp_ms": 1051.1,
+        "cls": 0.0026,
+        "inp_ms": null,
+        "fid_ms": null,
+        "fcp_ms": 1051.1,
+        "ttfb_ms": 111,
+        "speed_index_ms": 1051.1,
+        "performance_score": 100
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "N/A",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    },
+    {
+      "url": "https://xcskilabs.com/coaching/",
+      "label": "XC Coaching",
+      "strategy": "desktop",
+      "metrics": {
+        "lcp_ms": 989.6,
+        "cls": 0.0272,
+        "inp_ms": null,
+        "fid_ms": null,
+        "fcp_ms": 281.1,
+        "ttfb_ms": 56,
+        "speed_index_ms": 453.2,
+        "performance_score": 99
+      },
+      "grades": {
+        "lcp_ms": "PASS",
+        "cls": "PASS",
+        "inp_ms": "N/A",
+        "fid_ms": "N/A",
+        "fcp_ms": "PASS",
+        "ttfb_ms": "PASS",
+        "speed_index_ms": "PASS"
+      }
+    }
+  ],
+  "summary": {
+    "total_checks": 30,
+    "errors": 0,
+    "avg_performance_score": 95.4,
+    "min_performance_score": 70,
+    "max_performance_score": 100,
+    "pass_count": 166,
+    "fail_count": 2
+  }
+}

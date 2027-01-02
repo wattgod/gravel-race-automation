@@ -2432,3 +2432,9 @@ values.
 ## Deployment Path Portability
 
 47. **Generated deploy shell paths must be shell words, not raw interpolation.** A full-suite run with an external `TMPDIR` exposed `cd /Volumes/Seagate Backup Plus Drive/...` splitting into arguments. The verify and promote builders now use `_remote_path_expr()` for literal paths, preserving only the supported leading `~/` expansion with a quoted suffix. Within these builders, reuse quoted variables for commands and missing-path diagnostics; never interpolate the raw path again in an error message. Execute regressions with real spaces, quotes, glob characters and literal shell syntax, retaining size/truncation/count checks, promotion exit markers and sibling-content protection.
+
+---
+
+## Privacy of Typed Numbers
+
+48. **A generic "headline" field is only as private as its least private case.** Dec 30 2026: the planner emails promised never to store weight or FTP, but saved each result's headline as `planner_time`. On Roadie pages with only climbing numbers the headline is "201 W · 2.79 W/kg", and dividing the two gives the rider's weight. The storage test used one kind of result, and the live test could not show it because sends to our own mailbox save nothing. Check a "we never store X" promise for every kind of result, look for values X can be worked out from, and list what a test address skips before trusting a live test.

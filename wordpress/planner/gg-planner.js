@@ -221,6 +221,7 @@
   /* ---------- result ---------- */
   function render(m) {
     stopAnim(); dropMap();
+    var typing = mail && mail.card.contains(document.activeElement) ? document.activeElement : null;
     out.hidden = false; out.removeAttribute("aria-busy"); clear(out);
     var stops = rider().stops;
     var lo = Math.min(m.fast, m.slow), hi = Math.max(m.fast, m.slow);
@@ -246,6 +247,8 @@
 
     if (geo) out.appendChild(mapCard(m));
     out.appendChild(fuelCard(m, stops));
+    out.appendChild(mailCard(m, stops));
+    if (typing) typing.focus({ preventScroll: true });
     out.appendChild(rowsCard(m));
     if (cfg.offer) out.appendChild(offerCard(m));
     out.appendChild(finePrint(m));
@@ -275,7 +278,7 @@
       effort,
       "Map and profile: dots mark the middle of your range at the end of each riding hour. The filled pin is the fast end of your range and the open pin the slow end, at the same moment. Profile colour is planned power against your day's average, from easy (light teal) to hardest (dark brown); grey where the course has no riding data. Click the map or drag along the profile to move through the ride.",
       "Wind and temperature in the line under the profile are the " + edYear + " race day's at that time, not a forecast. Route and elevation come from " + (cfg.route_source || "the race's public Ride with GPS route") + ".",
-      "Base map: " + cfg.map.credit + ". The map library and map tiles load from other sites; nothing you type here is sent anywhere."
+      "Base map: " + cfg.map.credit + ". The map library and map tiles load from other sites; nothing you type here is sent anywhere unless you email yourself the result."
     ].forEach(function (t) { det.appendChild(el("p", { cls: "gg-planner-fine", text: t })); });
     return det;
   }
@@ -546,6 +549,12 @@
     return card;
   }
 
+  function climbBits(P) {
+    var c = P.climb;
+    return { start: dist(c.start_km), length: dist1(c.len_m / 1000), grade: (c.grade * 100).toFixed(1) + "%",
+      time: c.t < 60 ? "under a minute" : "about " + mins(c.t) + " minutes", watts: P.climb_watts_shown ? String(Math.round(c.w)) : "" };
+  }
+
   function paceNotes(m) {
     var P = m.pace, ul = el("ul", { cls: "gg-planner-pace" });
     if (!P) { ul.appendChild(el("li", { text: "Pacing notes are not shown: the model could not work them out for this ride." })); return ul; }
@@ -566,9 +575,9 @@
     ul.appendChild(el("li", { text: P.r46 != null ? "On 4–6% grades this plan rides at about " + P.r46.toFixed(1) + "× your ride's average power."
       : "No 4–6% figure: " + (why.r46 || "the model could not work it out") + "." }));
     if (P.climb) {
-      var c = P.climb, len = units === "imp" ? (c.len_m / 1609.344).toFixed(1) + " mi" : (c.len_m / 1000).toFixed(1) + " km";
-      var tx = "Your longest climb starts at " + dist(c.start_km) + " (" + len + " at " + (c.grade * 100).toFixed(1) + "%): " + (c.t < 60 ? "under a minute" : "about " + mins(c.t) + " minutes");
-      tx += P.climb_watts_shown ? " at about " + Math.round(c.w) + " W." : ". Climb watts aren't printed at this effort: it is outside the range of race efforts the climb pacing was built from.";
+      var c = climbBits(P);
+      var tx = "Your longest climb starts at " + c.start + " (" + c.length + " at " + c.grade + "): " + c.time;
+      tx += c.watts ? " at about " + c.watts + " W." : ". Climb watts aren't printed at this effort: it is outside the range of race efforts the climb pacing was built from.";
       ul.appendChild(el("li", { text: tx }));
     } else {
       ul.appendChild(el("li", { text: "No longest-climb note: " + (why.climb || "the model could not work it out") + "." }));
@@ -583,12 +592,16 @@
     return { lo: b[1], hi: b[2], label: b[3], weeks: b[4], tlo: Math.round(h * b[1]), thi: Math.round(h * b[2]) };
   }
 
+  var SODIUM = "500–1,000 mg";
+  function fluid() { return units === "imp" ? "17–25 oz" : "500–750 ml"; }
+  function carbsBy(F, p) { return Math.round(F.lo * p.t / 3600) + "–" + Math.round(F.hi * p.t / 3600) + " g"; }
+
   function fuelCard(m, stops) {
     var day = m.mid + (stops || 0) * 60, F = fuelFor(day);
     var card = el("div", { cls: "gg-planner-card" }, [el("h3", { text: "Fuel for " + hm(day) + (stops != null ? " (riding plus stops)" : " of riding") })]);
     var kv = el("div", { cls: "gg-planner-kv" });
     [[F.lo + "–" + F.hi + " g", "carbs an hour"], [F.tlo + "–" + F.thi + " g", "carbs in total"],
-     [units === "imp" ? "17–25 oz" : "500–750 ml", "fluid an hour, more in heat"], ["500–1,000 mg", "sodium an hour"]]
+     [fluid(), "fluid an hour, more in heat"], [SODIUM, "sodium an hour"]]
       .forEach(function (p) { kv.appendChild(el("div", null, [el("b", { text: p[0] }), p[1]])); });
     card.appendChild(kv);
     card.appendChild(el("p", { cls: "gg-planner-fine", text: F.label + ": the fuelling range our race guides use for a day this long. General guidance, not medical advice: test it in training." }));
@@ -603,13 +616,85 @@
     var body = el("tbody");
     m.hours.forEach(function (p) {
       body.appendChild(el("tr", null, [el("td", { text: "h" + p.h }), el("td", { text: dist(p.km) }),
-        el("td", { text: Math.round(F.lo * p.t / 3600) + "–" + Math.round(F.hi * p.t / 3600) + " g" }), el("td", { text: temp(p.temp) })]));
+        el("td", { text: carbsBy(F, p) }), el("td", { text: temp(p.temp) })]));
     });
     tbl.appendChild(body);
     det.appendChild(el("div", { cls: "gg-planner-table" }, [tbl]));
     det.appendChild(el("p", { cls: "gg-planner-fine", text: "Times are riding time from the start, without stops. Temperatures are that past race day's hourly weather where you would be, not a forecast." }));
     card.appendChild(det);
     return card;
+  }
+
+  /* ---------- the result by email ----------
+     The one place anything typed here leaves the page, and only when the rider
+     asks. Every value is the text on screen; Mission Control checks each one
+     (mission_control/planner_result_contract.json), builds the email and sends
+     it. Only its sent: true counts as sent. */
+  function emailResult(m, stops) {
+    var kg = readKg(), F = fuelFor(m.mid + (stops || 0) * 60), extra = (stops || 0) * 60;
+    var lo = Math.min(m.fast, m.slow), hi = Math.max(m.fast, m.slow);
+    var r = {
+      kind: "gravel", riding_time: hm(lo) + "–" + hm(hi), effort_if: m.IF.toFixed(2), np_w: String(Math.round(m.np)),
+      weight: +(units === "imp" ? kg / LB : kg).toFixed(1) + (units === "imp" ? " lb" : " kg"),
+      carbs_hr: F.lo + "–" + F.hi + " g", carbs_total: F.tlo + "–" + F.thi + " g", fluid_hr: fluid(), sodium_hr: SODIUM
+    };
+    if (m.ftp.lo === m.ftp.hi) r.ftp_w = String(Math.round(m.ftp.mid));
+    if (stops != null) { r.finish_time = hm(lo + extra) + "–" + hm(hi + extra); r.stopped_min = String(Math.round(stops)); }
+    if (m.pace && m.pace.climb) {
+      var c = climbBits(m.pace);
+      r.climb_start = c.start; r.climb_length = c.length; r.climb_grade = c.grade; r.climb_time = c.time; r.climb_w = c.watts;
+    }
+    /* A table longer than 40 hours is left out of the email. */
+    if (m.hours.length <= 40) r.hours = m.hours.map(function (p) { return [String(p.h), dist(p.km), carbsBy(F, p)]; });
+    return r;
+  }
+
+  /* One card for the life of the page, so a typed address survives a new result. */
+  var mail = null;
+  function mailCard(m, stops) {
+    if (!mail) mail = buildMail();
+    mail.result = emailResult(m, stops);
+    mail.said.textContent = "";
+    return mail.card;
+  }
+  function buildMail() {
+    var email = el("input", { type: "email", name: "email", autocomplete: "email", placeholder: "you@example.com", "aria-label": "Email address" });
+    var trap = el("input", { type: "text", name: "website", tabindex: "-1", autocomplete: "off", "aria-hidden": "true", cls: "gg-planner-trap" });
+    var go = el("button", { type: "submit", cls: "gg-planner-go", text: "Email My Plan" });
+    var said = el("p", { cls: "gg-planner-said", role: "status" });
+    var ask = el("form", { cls: "gg-planner-mail", novalidate: "" }, [el("span", { cls: "gg-planner-in" }, [email]), trap, go]);
+    var box = { card: el("div", { cls: "gg-planner-card" }, [el("h3", { text: "Email me my " + cfg.race + " plan" }), ask, said]), said: said, result: null };
+    var asked = "", id = "";
+    ask.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var to = email.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) { said.textContent = "Enter a valid email address."; email.focus(); return; }
+      var body = { email: to, source: "planner_result", brand: "gravelgod", race_slug: cfg.slug, website: trap.value, planner_result: box.result };
+      /* The same id for the same request until it has gone, so trying again
+         after a failure cannot send it twice. */
+      if (asked !== JSON.stringify(body)) {
+        asked = JSON.stringify(body);
+        id = window.crypto && crypto.randomUUID ? crypto.randomUUID() : "r-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+      }
+      body.request_id = id;
+      go.disabled = true;
+      said.textContent = "Sending…";
+      fetch(cfg.lead_url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+        .then(function (resp) { return resp.json().catch(function () { return {}; }).then(function (d) { return { ok: resp.ok, d: d || {} }; }); })
+        .then(function (res) {
+          if (!res.ok || res.d.sent !== true) { said.textContent = res.d.error || "That didn't send. Try again in a minute."; return; }
+          /* They may have run new numbers or typed another address meanwhile. */
+          var same = email.value.trim() === to;
+          said.textContent = (same ? "Sent" : "Sent to " + to) + (JSON.stringify(box.result) === JSON.stringify(body.planner_result)
+            ? ". Check your inbox shortly." : ", with the numbers from before you changed them.");
+          asked = "";
+          if (same) email.value = "";
+          if (typeof gtag === "function") gtag("event", "lead_capture", { lead_source: "planner_result", brand: "gravelgod", race_slug: cfg.slug });
+        })
+        .catch(function () { said.textContent = "Network error. Please try again."; })
+        .then(function () { go.disabled = false; });
+    });
+    return box;
   }
 
   var gelPick = "";

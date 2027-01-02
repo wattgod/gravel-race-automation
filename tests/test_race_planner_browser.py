@@ -151,6 +151,88 @@ def test_reduced_motion_replay_jumps_to_the_finish(site):
         browser.close()
 
 
+def test_email_box_sends_the_result_on_screen(site):
+    """The box posts exactly what is shown, in values Mission Control accepts,
+    and says "Sent" only for sent: true."""
+    from playwright.sync_api import sync_playwright
+    sys.path.insert(0, str(ROOT))
+    pr = pytest.importorskip("mission_control.services.planner_result")
+    import json
+    posts, answers = [], []
+
+    def answer(route):
+        if route.request.method == "POST":
+            posts.append(json.loads(route.request.post_data))
+            status, body = answers.pop(0)
+        else:
+            status, body = 200, {}
+        route.fulfill(status=status, json=body, headers={
+            "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type"})
+
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        ctx = browser.new_context(viewport={"width": 390, "height": 844})
+        ctx.route("**/*", lambda route: route.continue_() if route.request.url.startswith("http://127.0.0.1") else route.abort())
+        ctx.route("https://fueling-lead-intake.gravelgodcoaching.workers.dev/**", answer)
+        page = ctx.new_page()
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(site)
+        assert page.locator("#finish-time .gg-planner-mail").count() == 0, "no box before there is a result"
+        q = _result(page)
+        box = page.locator(q(".gg-planner-card:has(.gg-planner-mail)"))
+        said, send = box.locator(".gg-planner-said"), box.locator("button")
+
+        def submit(expect):
+            send.click()
+            page.wait_for_function(
+                "([s, t]) => document.querySelector(s).textContent.startsWith(t)", arg=[q(".gg-planner-said"), expect])
+
+        submit("Enter a valid email address.")
+        assert posts == []
+        box.locator("input[name=email]").fill("rider@riders.test")
+        for status, body, expect in [
+            (200, {"success": True}, "That didn't send."), (503, {"sent": False}, "That didn't send."),
+            (429, {"sent": False, "error": "That address has had five today."}, "That address has had five"),
+            (200, {"sent": True}, "Sent. Check your inbox"),
+        ]:
+            answers.append((status, body))
+            submit(expect)
+        assert len({p["request_id"] for p in posts}) == 1, "trying again is the same request"
+        assert _events(page).count("lead_capture") == 1
+
+        body = posts[-1]
+        assert (body["source"], body["brand"], body["race_slug"], body["email"]) == (
+            "planner_result", "gravelgod", SLUG, "rider@riders.test")
+        r = pr.read_result(body["planner_result"], "gravelgod")
+        assert set(body["planner_result"]) - {k for k, v in body["planner_result"].items() if v in ("", None)} == set(r)
+        shown = page.locator("#finish-time").inner_text()
+        lo, hi = r["riding_time"].split("–")
+        assert lo in shown and hi in shown
+        for key in ("carbs_hr", "carbs_total", "fluid_hr", "sodium_hr", "climb_start", "climb_length", "climb_grade", "climb_time"):
+            assert r[key] in shown, key
+        table = page.locator("#finish-time").text_content()  # the hour table starts folded
+        assert r["hours"] and all(row[1] in table and row[2] in table for row in r["hours"])
+        assert (r["ftp_w"], r["weight"]) == ("250", "165 lb")
+
+        # New numbers: the typed address stays, the old "Sent" goes, and the
+        # next send is a new request in the units now on screen.
+        box.locator("input[name=email]").fill("rider@riders.test")
+        page.evaluate("s => document.querySelector(s).focus()", q(".gg-planner-mail input[name=email]"))
+        page.evaluate("s => [...document.querySelectorAll(s)].find(b => /km/.test(b.textContent)).click()", q(".gg-planner-units button"))
+        assert page.evaluate("document.activeElement.name") == "email", "a new result must not interrupt typing"
+        assert box.locator("input[name=email]").input_value() == "rider@riders.test"
+        assert said.text_content() == ""
+        answers.append((200, {"sent": True}))
+        submit("Sent. Check your inbox")
+        metric = pr.read_result(posts[-1]["planner_result"], "gravelgod")
+        assert metric["climb_start"].endswith(" km") and metric["weight"].endswith(" kg")
+        assert posts[-1]["request_id"] != body["request_id"]
+        assert errors == []
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        browser.close()
+
+
 # ---------- the map's loading rules, with a local stand-in for Leaflet ----------
 # CI cannot reach the real library, so these serve a small script that records
 # how the planner uses it. Each case gets its own SRI hash for that script, so

@@ -5,8 +5,8 @@ page can say "Sent" only when it was; the 15-minute job never touches these
 rows. The definitions live here so the sends, replies and dashboards resolve to
 a brand and a name like every other email.
 
-active False: the copy is waiting for Matti's read. While it is, only our own
-shared mailbox can receive one (see planner_result.is_own_mailbox).
+Set active to False to switch one off: then only our own shared mailbox can
+receive it (see planner_result.is_own_mailbox).
 """
 
 
@@ -17,7 +17,7 @@ def _definition(seq_id: str, name: str, brand: str, template: str) -> dict:
         "brand": brand,
         "description": "The visitor's own planner result, sent the moment they ask for it.",
         "trigger": "planner_result",
-        "active": False,
+        "active": True,
         "variants": {"A": {"weight": 100, "name": "Result", "steps": [
             {"delay_days": 0, "template": template, "subject": "your {race_name} time"},
         ]}},

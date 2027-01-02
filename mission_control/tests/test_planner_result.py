@@ -145,7 +145,7 @@ def engine_unescape(text):
 def test_optional_numbers_can_be_missing(outbox, live):
     send(brand="gravelgod", slug="unbound-200", result={"kind": "gravel", "riding_time": "11:42–13:05", "effort_if": "0.68"})
     text = text_of(outbox[0]["html"])
-    assert outbox[0]["subject"] == "your Unbound 200 time: 11:42–13:05"
+    assert outbox[0]["subject"] == "your Unbound 200 riding time: 11:42–13:05"
     assert "None" not in text and "Finish" not in text and "Worked out from" not in text
 
 
@@ -219,7 +219,9 @@ def test_the_last_good_race_list_survives_a_failed_reload(outbox, live):
 
 # ---------- who can get one ----------
 
-def test_until_approved_only_our_own_mailbox_can_receive(outbox):
+def test_switched_off_only_our_own_mailbox_can_receive(outbox, monkeypatch):
+    for seq in BY_BRAND.values():
+        monkeypatch.setitem(seq, "active", False)
     for email in (RIDER, "gravelgodcoaching@evil.test", "gravelgodcoachingx@gmail.com"):
         with pytest.raises(pr.NotSent) as e:
             send(email=email)
@@ -254,6 +256,22 @@ def test_what_is_kept_after_a_send(outbox, live):
     stored = json.dumps([v for k, v in outbox.db.items()], default=str, ensure_ascii=False)
     for private in ("72 kg", "250 W", "225 W", "3.13"):
         assert private not in stored, f"{private} was stored"
+
+
+def test_no_kind_of_result_leaves_weight_or_watts_behind(outbox, live):
+    for i, (brand, slug, result, _) in enumerate(CASES):
+        out = send(email=f"rider{i}@riders.test", brand=brand, slug=slug, result=result)
+        assert out["is_new"] is True
+    stored = json.dumps(list(outbox.db.values()), default=str, ensure_ascii=False)
+    assert not re.search(r"\d ?(W|kg|lb)\b|W/kg|IF 0", stored), stored
+
+
+def test_a_page_with_no_time_counts_as_new_once(outbox, live):
+    first = send(result=ROAD_GRADES, request_id="a" * 20)
+    again = send(result=ROAD_GRADES, request_id="b" * 20)
+    row, = outbox.db["gg_sequence_enrollments"]
+    assert (first["is_new"], again["is_new"]) == (True, False)
+    assert row["status"] == "completed" and row["source_data"]["planner_time"] == ""
 
 
 def test_a_refused_send_starts_nothing(outbox, live):

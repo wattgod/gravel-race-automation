@@ -200,7 +200,9 @@ def subject_for(r: dict, race_name: str) -> str:
         return f"your {race_name} climbs: {r['climbs_total']}"
     if r["kind"] == "road_grades":
         return f"your {race_name} climbing numbers"
-    return f"your {race_name} time: {r.get('finish_time') or r['riding_time']}"
+    if r.get("finish_time"):
+        return f"your {race_name} time: {r['finish_time']}"
+    return f"your {race_name} riding time: {r['riding_time']}"
 
 
 def build_email(r: dict, brand: str, race_slug: str, race_name: str, email: str) -> tuple[str, str]:
@@ -448,7 +450,10 @@ async def deliver(email: str, brand: str, race_slug, raw_result, request_id) -> 
 
     # It went. A failed bookkeeping write must not turn that into "not sent".
     is_new = not own and "planner_time" not in source_data
-    new_data = {"brand": brand, "race_name": name, "race_slug": slug, "planner_time": headline}
+    # A grades-only page has no time: its headline is watts and W/kg, which
+    # together give the rider's weight, so that is never stored.
+    kept_time = "" if result["kind"] == "road_grades" else headline
+    new_data = {"brand": brand, "race_name": name, "race_slug": slug, "planner_time": kept_time}
     for tries_left in (1, 0):
         try:
             source_data = await asyncio.to_thread(_record, row, send, resend_id, html, new_data, own)

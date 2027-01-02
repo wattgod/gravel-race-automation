@@ -67,8 +67,8 @@ the visitor tries again after a failure. See "Retries".
 
 - `mission_control/services/planner_result.py`: validate, store, send, record.
 - One registered sequence per brand (`gg_planner_result_v1`, `road_planner_result_v1`,
-  `xc_planner_result_v1`), trigger `planner_result`, one step. `active: False` until Matti has read the
-  emails. While inactive, only our own shared mailbox (the brand's `reply_to`, any +tag) can receive.
+  `xc_planner_result_v1`), trigger `planner_result`, one step. On once Matti has read the
+  emails. With `active: False`, only our own shared mailbox (the brand's `reply_to`, any +tag) can receive.
 - One row per person per brand. It starts `paused` with no race on it, which every other email job leaves
   alone. After the email went it becomes `completed` and gets the race slug and headline time; a race on a
   row is what starts the race-date emails. Our own mailbox's row stays paused with no race. While a row is
@@ -85,7 +85,8 @@ the visitor tries again after a failure. See "Retries".
 - Not enrolled in welcome (WS-E: one opener track per person). The stored race slug means the existing
   16-week, 8-week and after-race emails apply, as they do for a prep-kit sign-up, and an opt-out stops them.
 - Same deal record and new-lead alert to Matti as any new lead; neither for our own test mailbox.
-- Privacy: weight and FTP go in the email only. The stored record keeps the race and the headline time.
+- Privacy: weight and FTP go in the email only. The stored record keeps the race and the headline time. A `road_grades`
+  result has no time and stores an empty one, because its headline (W and W/kg) gives the weight away.
 
 ### Retries
 

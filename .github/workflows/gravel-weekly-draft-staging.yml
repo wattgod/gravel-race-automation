@@ -3,9 +3,10 @@ name: "Gravel Weekly Draft Staging"
 # The control plane owns evidence collection and model drafting. This workflow
 # closes the artifact handoff, but its token and permissions cannot approve,
 # commit, deploy, email, or mutate race data.
+# Manual only: the control plane stopped producing runs in late November 2026
+# and every staged draft was an empty quiet issue. The weekly cron now lives in
+# gravel-weekly-substack-draft.yml, which drafts from race-database changes.
 on:
-  schedule:
-    - cron: "0 18 * * 5"
   workflow_dispatch:
     inputs:
       source_run_id:

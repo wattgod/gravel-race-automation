@@ -919,7 +919,8 @@ def test_automatic_staging_rejects_a_noncanonical_weekly_window(tmp_path):
 
 def test_draft_staging_workflow_cannot_cross_the_publication_boundary():
     workflow = (ROOT / ".github" / "workflows" / "gravel-weekly-draft-staging.yml").read_text()
-    assert 'cron: "0 18 * * 5"' in workflow
+    assert "schedule:" not in workflow  # superseded by gravel-weekly-substack-draft.yml
+    assert "workflow_dispatch:" in workflow
     assert "contents: read" in workflow
     assert "issues: write" in workflow
     assert "stage_gravel_weekly_review.py" in workflow

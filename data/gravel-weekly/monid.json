@@ -1,0 +1,224 @@
+{
+  "cli": "npm install -g @monid-ai/cli@0.2.0",
+  "page_free": {
+    "provider": "tinyfish",
+    "endpoint": "/free/fetch",
+    "body": {
+      "urls": [
+        "{url}"
+      ],
+      "format": "markdown",
+      "per_url_timeout_ms": 60000
+    },
+    "price_usd": 0
+  },
+  "page": {
+    "provider": "firecrawl",
+    "endpoint": "/scrape",
+    "body": {
+      "url": "{url}",
+      "formats": [
+        "markdown"
+      ],
+      "onlyMainContent": false
+    },
+    "price_usd": 0.001
+  },
+  "search": {
+    "provider": "tinyfish",
+    "endpoint": "/free/search",
+    "query": {
+      "query": "{query}",
+      "after_date": "{since}",
+      "before_date": "{day_after}"
+    },
+    "price_usd": 0
+  },
+  "verify_max_usd": 0.25,
+  "leads_max_usd": 0.1,
+  "lead_queries": [
+    "gravel race cancelled",
+    "gravel race final edition",
+    "gravel race 2027 date announced",
+    "gravel race registration opens 2027",
+    "gravel race new course 2027",
+    "gravel race results"
+  ],
+  "culture": {
+    "max_usd": 0,
+    "transcripts": 3,
+    "endpoints": {
+      "youtube_channel": {
+        "provider": "sft",
+        "endpoint": "/free/youtube/channel-videos",
+        "body": {
+          "channel": "{target}",
+          "limit": 10
+        },
+        "price_usd": 0
+      },
+      "youtube_search": {
+        "provider": "sft",
+        "endpoint": "/free/youtube/search",
+        "body": {
+          "query": "{target}",
+          "limit": 10
+        },
+        "price_usd": 0
+      },
+      "youtube_transcript": {
+        "provider": "sft",
+        "endpoint": "/free/youtube/transcript",
+        "body": {
+          "video": "{target}",
+          "language": "en"
+        },
+        "price_usd": 0
+      },
+      "reddit_sub": {
+        "provider": "sft",
+        "endpoint": "/free/reddit/subreddit-posts",
+        "body": {
+          "subreddit": "{target}",
+          "sort": "top",
+          "postedWithin": "this-week",
+          "limit": 25
+        },
+        "price_usd": 0
+      },
+      "reddit_search": {
+        "provider": "sft",
+        "endpoint": "/free/reddit/search",
+        "body": {
+          "query": "{target}",
+          "postedWithin": "this-week",
+          "limit": 10
+        },
+        "price_usd": 0
+      },
+      "x_search": {
+        "provider": "sft",
+        "endpoint": "/free/x/search",
+        "body": {
+          "query": "{target} after:{since} before:{day_after}",
+          "limit": 10
+        },
+        "price_usd": 0
+      },
+      "instagram": {
+        "provider": "sft",
+        "endpoint": "/free/instagram/posts",
+        "body": {
+          "handle": "{target}",
+          "limit": 12
+        },
+        "price_usd": 0
+      },
+      "tiktok_search": {
+        "provider": "sft",
+        "endpoint": "/free/tiktok/search",
+        "body": {
+          "query": "{target}",
+          "postedWithin": "this-week",
+          "limit": 20
+        },
+        "price_usd": 0
+      },
+      "news_search": {
+        "provider": "tinyfish",
+        "endpoint": "/free/search",
+        "query": {
+          "query": "{target}",
+          "domain_type": "news",
+          "after_date": "{since}",
+          "before_date": "{day_after}",
+          "include_domains": "cyclingnews.com,velo.outsideonline.com,escapecollective.com,rouleur.cc,bikeradar.com,gravelcyclist.com,cyclingweekly.com"
+        },
+        "price_usd": 0
+      }
+    },
+    "sources": [
+      {
+        "label": "Bonk Bros",
+        "kind": "youtube_channel",
+        "target": "UCsoVYcqfnIc4F3oaIYxf7-Q",
+        "transcripts": true
+      },
+      {
+        "label": "Drew Dillman",
+        "kind": "youtube_channel",
+        "target": "UCiZguwuBYq9TtAQ8oGjWBcg",
+        "transcripts": true
+      },
+      {
+        "label": "Life Time Grand Prix",
+        "kind": "youtube_channel",
+        "target": "UCvkGUSKh_jplbgBZ6vjWNpQ"
+      },
+      {
+        "label": "YouTube: gravel race",
+        "kind": "youtube_search",
+        "target": "gravel race",
+        "transcripts": true
+      },
+      {
+        "label": "r/gravelcycling",
+        "kind": "reddit_sub",
+        "target": "gravelcycling"
+      },
+      {
+        "label": "r/peloton",
+        "kind": "reddit_sub",
+        "target": "peloton",
+        "match": "gravel|unbound|traka|life ?time|sbt|bwr|leadville"
+      },
+      {
+        "label": "r/cycling",
+        "kind": "reddit_sub",
+        "target": "cycling",
+        "match": "gravel"
+      },
+      {
+        "label": "X: gravel race",
+        "kind": "x_search",
+        "target": "gravel race"
+      },
+      {
+        "label": "X: gravel cycling",
+        "kind": "x_search",
+        "target": "gravel cycling"
+      },
+      {
+        "label": "Instagram: Unbound",
+        "kind": "instagram",
+        "target": "unboundgravel"
+      },
+      {
+        "label": "Instagram: Life Time Grand Prix",
+        "kind": "instagram",
+        "target": "lifetimegrandprix"
+      },
+      {
+        "label": "Instagram: The Traka",
+        "kind": "instagram",
+        "target": "thetraka"
+      },
+      {
+        "label": "Instagram: Bonk Bros",
+        "kind": "instagram",
+        "target": "bonkbros"
+      },
+      {
+        "label": "TikTok: gravel bike race",
+        "kind": "tiktok_search",
+        "target": "gravel bike race",
+        "match": "gravel ?bike|cycl|unbound|bikepack|#gravel(?!trap)"
+      },
+      {
+        "label": "Gravel press",
+        "kind": "news_search",
+        "target": "gravel"
+      }
+    ]
+  }
+}

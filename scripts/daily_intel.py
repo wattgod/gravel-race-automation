@@ -765,6 +765,7 @@ def collect_workflows() -> dict:
         try:
             r = subprocess.run(
                 ["gh", "run", "list", "--repo", repo, "--workflow", wf,
+                 "--branch", "main",
                  "--limit", "8", "--json", "conclusion,updatedAt,event"],
                 capture_output=True, text=True, timeout=30)
             summary = summarize_workflow_runs(json.loads(r.stdout or "[]"))
